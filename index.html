@@ -1385,6 +1385,33 @@ textarea{resize:vertical;min-height:76px;line-height:1.6}
 .admin-actions{display:flex;flex-wrap:wrap;gap:8px}
 .admin-actions .admin-btn-text{margin-left:0}
 .admin-trial-note{font-family:var(--font-b);font-size:.8rem;color:var(--warm-gray);background:var(--cream);border:1px dashed var(--light-gray);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;line-height:1.45}
+/* Activity tab: every scan, newest first */
+.act-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.act-filters .admin-btn-sm{flex:0 0 auto;min-height:34px;padding:6px 12px}
+.act-list{background:var(--ivory);border:1px solid var(--light-gray);border-radius:var(--rl);overflow:hidden}
+.act-day{font-family:var(--font-b);font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--warm-gray);background:var(--cream);padding:7px 14px;border-bottom:1px solid #f0ebe5}
+.act-row{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid #f0ebe5;align-items:flex-start}
+.act-row:last-child{border-bottom:none}
+.act-row.denied{background:#FBF5EF}
+.act-icon{font-size:1.05rem;line-height:1.35;width:22px;text-align:center;flex-shrink:0}
+.act-main{flex:1;min-width:0}
+.act-top{font-family:var(--font-b);font-size:.84rem;color:var(--charcoal);line-height:1.35}
+.act-who{background:none;border:none;padding:0;font:inherit;font-weight:600;color:var(--burgundy);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.act-what{font-family:var(--font-b);font-size:.82rem;color:var(--charcoal);margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+.act-row.failed .act-what{color:#b91c1c}
+.act-meta{font-family:var(--font-b);font-size:.7rem;color:var(--warm-gray);margin-top:3px}
+.act-side{font-family:var(--font-b);font-size:.72rem;color:var(--warm-gray);text-align:right;white-space:nowrap;flex-shrink:0}
+.act-more{width:100%;margin-top:10px;min-height:42px}
+.act-settings{background:var(--ivory);border:1px solid var(--light-gray);border-radius:var(--rl);margin-bottom:14px}
+.act-settings>summary{cursor:pointer;padding:12px 14px;font-family:var(--font-b);font-size:.86rem;font-weight:600;color:var(--charcoal);list-style:none}
+.act-settings>summary::-webkit-details-marker{display:none}
+.act-settings>summary::after{content:'\25BE';float:right;color:var(--warm-gray)}
+.act-settings[open]>summary::after{content:'\25B4'}
+.act-settings-body{padding:0 14px 14px;font-family:var(--font-b);font-size:.82rem;color:var(--charcoal)}
+.act-settings-body select{padding:7px 8px;border:1px solid var(--light-gray);border-radius:var(--r);font-family:var(--font-b);font-size:.82rem;background:var(--cream);color:var(--charcoal);min-height:38px}
+.act-check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;line-height:1.35}
+.act-check input{width:18px;height:18px;margin-top:1px;accent-color:var(--burgundy);flex-shrink:0}
+.act-check small{display:block;color:var(--warm-gray);font-size:.72rem}
 
 /* ── Request Access section (replaces Create Account tab) ── */
 .auth-request-section{margin-top:4px}
@@ -10123,6 +10150,7 @@ function updateKeyBadge() {
     </div>
     <div class="admin-tabs" role="tablist">
       <button class="admin-tab active" data-admin-tab="people" onclick="switchAdminTab('people')">People</button>
+      <button class="admin-tab" data-admin-tab="activity" onclick="switchAdminTab('activity')">Activity</button>
       <button class="admin-tab" data-admin-tab="cellars" onclick="switchAdminTab('cellars')">Cellars</button>
       <button class="admin-tab" data-admin-tab="usage" onclick="switchAdminTab('usage')">Usage</button>
       <button class="admin-tab" data-admin-tab="intel" onclick="switchAdminTab('intel')">Intel</button>
@@ -10196,6 +10224,12 @@ function updateKeyBadge() {
       </div>
 
       <!-- AI usage and limits tab (filled in by loadAdminUsageTab) -->
+      <!-- Activity tab: every scan as it happens, plus alert and daily summary settings -->
+      <div class="admin-tab-body" id="adminTabActivity">
+        <div id="adminAlertSettings"></div>
+        <div id="adminActivityBody"><div class="admin-empty">Loading…</div></div>
+      </div>
+
       <div class="admin-tab-body" id="adminTabUsage">
         <div id="adminUsageBody"><div class="admin-empty">Loading…</div></div>
       </div>
@@ -11115,7 +11149,7 @@ function switchAdminTab(tab) {
   let addPerson = false;
   if (tab === 'create') { tab = 'people'; addPerson = true; }
   if (tab === 'users' || tab === 'members') tab = 'people';
-  if (!['people', 'cellars', 'usage', 'intel', 'requests'].includes(tab)) tab = 'people';
+  if (!['people', 'activity', 'cellars', 'usage', 'intel', 'requests'].includes(tab)) tab = 'people';
   if (tab === 'requests') { const rb = document.getElementById('adminRequestsTabBtn'); if (rb) rb.hidden = false; }
   document.querySelectorAll('.admin-tab').forEach(t => { const on = t.dataset.adminTab === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
   document.getElementById('adminTabPeople').classList.toggle('active', tab === 'people');
@@ -11123,7 +11157,9 @@ function switchAdminTab(tab) {
   document.getElementById('adminTabCellars').classList.toggle('active', tab === 'cellars');
   document.getElementById('adminTabIntel').classList.toggle('active', tab === 'intel');
   document.getElementById('adminTabUsage').classList.toggle('active', tab === 'usage');
+  document.getElementById('adminTabActivity').classList.toggle('active', tab === 'activity');
   if (tab === 'people') { showPeopleList(); loadAdminPeople(); if (addPerson) toggleAddPerson(true); }
+  if (tab === 'activity') { loadAdminActivity(); loadAlertSettings(); }
   if (tab === 'usage') loadAdminUsageTab();
   if (tab === 'requests') loadAdminRequests();
   if (tab === 'cellars') loadAdminCellars();
@@ -11207,6 +11243,232 @@ async function startBulkEnrich() {
   stopBtn.style.display = 'none';
   status.textContent = (_bulkEnrichStop ? 'Stopped. ' : 'Finished. ') + ok + ' enriched' + (failed ? ', ' + failed + ' failed' : '');
   loadAdminIntelTab();
+}
+
+/* ── Activity tab: every scan, newest first, and alert settings ──────────
+   Data: GET /api/admin/activity (worker.js "SCAN ACTIVITY"). Needs
+   supabase-scan-activity.sql. "Guest a3f9" = someone trying the app without
+   an account; the letters are the start of their id, so one visitor can be followed. */
+var _act = { who: 'all', feature: 'all', user: null, userLabel: '', items: [], next: null, today: null, todayDate: null, loading: false };
+var ACT_ICONS = { label: '📷', shelf: '🛒', research: '🔎' };
+var ACT_NAMES = { label: 'Label scan', shelf: 'Shelf scan', research: 'Wine Intel' };
+
+async function loadAdminActivity(more) {
+  const box = document.getElementById('adminActivityBody');
+  if (!box || _act.loading) return;
+  _act.loading = true;
+  if (!more) box.innerHTML = '<div class="admin-empty">Loading…</div>';
+  try {
+    const q = new URLSearchParams({ who: _act.who, feature: _act.feature, limit: '40' });
+    if (_act.user) q.set('user', _act.user);
+    if (more && _act.next) q.set('before', _act.next);
+    const res = await _adminFetch('/api/admin/activity?' + q.toString());
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || data.reason || 'Failed');
+    if (data.needs_setup) {
+      box.innerHTML = '<div class="admin-trial-note">Scan activity isn’t switched on yet. Run <strong>supabase-scan-activity.sql</strong> in Supabase (SQL Editor), then come back here.</div>';
+      return;
+    }
+    _act.items = more ? _act.items.concat(data.items || []) : (data.items || []);
+    _act.next = data.next_before || null;
+    if (!more) { _act.today = data.today || null; _act.todayDate = data.today_date || null; }
+    renderAdminActivity();
+  } catch (e) {
+    if (!more) box.innerHTML = '<div class="admin-empty">' + escHtml('Could not load activity: ' + (e.message || 'unknown error')) + '</div>';
+    else showToast('Could not load more');
+  } finally {
+    _act.loading = false;
+  }
+}
+
+function _actDayLabel(d) {
+  const key = (x) => x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate();
+  const now = new Date(), y = new Date(now.getTime() - 864e5);
+  if (key(d) === key(now)) return 'Today';
+  if (key(d) === key(y)) return 'Yesterday';
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+// What happened, in words: [icon, text, isProblem]
+function _actWhat(i) {
+  if (i.kind === 'denied') {
+    const n = i.limit != null && i.used != null ? ' (' + i.used + ' of ' + i.limit + ' used)' : '';
+    if (i.reason === 'trial_busy') return ['⛔', 'Turned away: the daily limit for all guests was reached', true];
+    if (i.trial) return ['🚫', 'Turned away: free trial used up' + n, true];
+    return ['🚫', 'Turned away: monthly limit reached' + n, true];
+  }
+  if (i.status === 'failed') return ['⚠️', 'Failed' + (i.summary ? ': ' + i.summary : ''), true];
+  if (i.status === 'pending') {
+    const old = Date.now() - Date.parse(i.created_at) > 15 * 60 * 1000;
+    return [old ? '⚠️' : '⏳', old ? 'Never finished' : 'In progress…', old];
+  }
+  return [ACT_ICONS[i.feature] || '•', i.summary || (i.feature === 'label' ? 'Scanned (no details: before activity tracking)' : 'Done'), false];
+}
+
+function _actStat(n, label) {
+  return '<div class="admin-stat"><div class="admin-stat-n">' + escHtml(String(n)) + '</div><div class="admin-stat-l">' + escHtml(label) + '</div></div>';
+}
+
+function renderAdminActivity() {
+  const box = document.getElementById('adminActivityBody');
+  if (!box) return;
+  let h = '';
+  // Today's numbers (whole app, not filtered)
+  const t = _act.today;
+  if (t) {
+    const cost = Number(t.cost) || 0;
+    h += '<div class="admin-section-h">Today so far</div><div class="admin-summary">' +
+      _actStat(t.scans || 0, 'Scans') +
+      _actStat(t.guests || 0, 'Guests' + (t.new_guests ? ' (' + t.new_guests + ' new)' : '')) +
+      _actStat(t.members || 0, 'Members') +
+      _actStat(t.failed || 0, 'Failed') +
+      _actStat(t.denied || 0, 'Turned away') +
+      _actStat('$' + (cost < 1 ? cost.toFixed(3) : cost.toFixed(2)), 'AI cost') + '</div>';
+  }
+  // Filters
+  const chip = (group, key, label) => '<button class="admin-btn-sm' + (_act[group] === key ? '' : ' admin-btn-dismiss') +
+    '" data-act-filter="' + group + '" data-act-key="' + key + '">' + label + '</button>';
+  h += '<div class="act-filters">' + chip('who', 'all', 'Everyone') + chip('who', 'guests', 'Guests') + chip('who', 'members', 'Members') + '</div>';
+  h += '<div class="act-filters">' + chip('feature', 'all', 'All scans') + chip('feature', 'label', 'Label') + chip('feature', 'shelf', 'Shelf') + chip('feature', 'research', 'Wine Intel') +
+    '<button class="admin-btn-text" data-act-refresh style="margin-left:auto">Refresh</button></div>';
+  if (_act.user) {
+    h += '<div class="act-filters"><button class="admin-btn-sm" data-act-clear-user>Only ' + escHtml(_act.userLabel) + ' ✕</button></div>';
+  }
+  // The feed
+  if (!_act.items.length) {
+    h += '<div class="admin-empty">No scans to show' + (_act.who !== 'all' || _act.feature !== 'all' || _act.user ? ' for this filter' : ' yet') + '.</div>';
+  } else {
+    h += '<div class="act-list">';
+    let lastDay = '';
+    _act.items.forEach((i) => {
+      const d = new Date(i.created_at);
+      const day = _actDayLabel(d);
+      if (day !== lastDay) { h += '<div class="act-day">' + escHtml(day) + '</div>'; lastDay = day; }
+      const [icon, text, problem] = _actWhat(i);
+      let chips = '';
+      if (i.guest) chips += '<span class="admin-chip trial">Guest</span>';
+      else if (i.trial) chips += '<span class="admin-chip trial">as guest</span>';
+      if (i.admin) chips += '<span class="admin-chip admin">Admin</span>';
+      const who = i.user_id
+        ? '<button class="act-who" data-act-user="' + escHtml(i.user_id) + '" data-act-label="' + escHtml(i.who) + '"' + (i.email ? ' title="' + escHtml(i.email) + '"' : '') + '>' + escHtml(i.who) + '</button>'
+        : escHtml(i.who || 'Deleted account');
+      const meta = [i.place, i.kind === 'scan' && i.cost_usd ? _fmtCost(i.cost_usd) : ''].filter(Boolean).join(' · ');
+      h += '<div class="act-row' + (i.kind === 'denied' ? ' denied' : '') + (problem && i.kind !== 'denied' ? ' failed' : '') + '">' +
+        '<div class="act-icon" aria-hidden="true">' + icon + '</div>' +
+        '<div class="act-main"><div class="act-top">' + who + chips + ' · ' + escHtml(ACT_NAMES[i.feature] || i.feature) + '</div>' +
+        '<div class="act-what">' + escHtml(text) + '</div>' +
+        (meta ? '<div class="act-meta">' + escHtml(meta) + '</div>' : '') + '</div>' +
+        '<div class="act-side">' + escHtml(d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) + '</div></div>';
+    });
+    h += '</div>';
+    if (_act.next) h += '<button class="admin-btn-sm admin-btn-dismiss act-more" data-act-more>Show older</button>';
+  }
+  box.innerHTML = h;
+}
+
+// One click handler for the whole tab (no inline handlers, so names can't break the page)
+document.addEventListener('click', function (e) {
+  const box = document.getElementById('adminActivityBody');
+  if (!box || !box.contains(e.target)) return;
+  const el = e.target.closest('button');
+  if (!el) return;
+  if (el.dataset.actFilter) { _act[el.dataset.actFilter] = el.dataset.actKey; loadAdminActivity(); }
+  else if (el.dataset.actUser) { _act.user = el.dataset.actUser; _act.userLabel = el.dataset.actLabel || 'this person'; loadAdminActivity(); }
+  else if (el.hasAttribute('data-act-clear-user')) { _act.user = null; _act.userLabel = ''; loadAdminActivity(); }
+  else if (el.hasAttribute('data-act-refresh')) loadAdminActivity();
+  else if (el.hasAttribute('data-act-more')) { el.disabled = true; el.textContent = 'Loading…'; loadAdminActivity(true); }
+});
+
+/* Alert and daily summary settings (per admin) */
+var _alerts = null;
+var _alertsOpen = false;
+
+async function _thisDeviceHasPush() {
+  try {
+    if (!('PushManager' in window) || !navigator.serviceWorker) return null;   // null = can't on this browser
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 3000))]);
+    if (!reg || !reg.pushManager) return null;
+    return !!(await reg.pushManager.getSubscription());
+  } catch (e) { return null; }
+}
+
+async function loadAlertSettings() {
+  const box = document.getElementById('adminAlertSettings');
+  if (!box) return;
+  try {
+    const res = await _adminFetch('/api/admin/alerts');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || data.reason || 'Failed');
+    _alerts = data;
+    _alerts.thisDevice = await _thisDeviceHasPush();
+    renderAlertSettings();
+  } catch (e) {
+    box.innerHTML = '';
+  }
+}
+
+function renderAlertSettings() {
+  const box = document.getElementById('adminAlertSettings');
+  const a = _alerts;
+  if (!box || !a) return;
+  if (!a.ready) { box.innerHTML = ''; return; }
+  const s = a.settings || {};
+  const opt = (v, label) => '<option value="' + v + '"' + (s.digest === v ? ' selected' : '') + '>' + label + '</option>';
+  const check = (k, label, help) => '<label class="act-check"><input type="checkbox" data-alert-flag="' + k + '"' + (s[k] ? ' checked' : '') + '/><span>' + label + '<small>' + help + '</small></span></label>';
+  let phones;
+  if (a.phones) phones = 'Phone alerts go to ' + (a.phones === 1 ? 'the 1 device' : 'the ' + a.phones + ' devices') + ' where you’ve turned on notifications.';
+  else phones = 'No devices get phone alerts yet. On your phone, open the app from the home screen and turn notifications on.';
+  const deviceBtn = a.thisDevice === false ? '<button class="admin-btn-text" data-alert-device style="margin-left:0">Turn on notifications on this device</button>' : '';
+  box.innerHTML = '<details class="act-settings"' + (_alertsOpen ? ' open' : '') + '><summary>🔔 Alerts and daily summary</summary><div class="act-settings-body">' +
+    '<div class="admin-section-h" style="margin-top:0">Daily summary, about 8am</div>' +
+    '<select data-alert-digest aria-label="Daily summary">' + opt('email', 'By email' + (a.email ? ' (' + escHtml(a.email) + ')' : '')) + opt('push', 'On my phone') + opt('both', 'Email and phone') + opt('off', 'Off') + '</select>' +
+    '<div class="admin-section-h">Phone alerts when</div>' +
+    check('alert_new_guest', 'A new guest scans for the first time', 'Someone trying the app without an account') +
+    check('alert_limit', 'Someone runs out of scans', 'A guest uses up the free trial, a member hits a monthly limit, or the daily limit for all guests is reached') +
+    check('alert_failed', 'A scan fails', 'For example when the AI can’t read a photo') +
+    check('alert_every_scan', 'Every scan', 'Can be a lot on a busy day. Several at once are grouped into one alert') +
+    '<p class="admin-form-help" style="margin:8px 0">' + escHtml(phones) + ' Your own scans, and other admins’, never send alerts.</p>' +
+    '<div class="admin-actions">' + deviceBtn +
+    '<button class="admin-btn-text" data-alert-test="push" style="margin-left:0">Send a test alert</button>' +
+    '<button class="admin-btn-text" data-alert-test="digest" style="margin-left:0">Send yesterday’s summary now</button></div>' +
+    '</div></details>';
+  const det = box.querySelector('details');
+  det.addEventListener('toggle', () => { _alertsOpen = det.open; });
+  box.querySelector('[data-alert-digest]').onchange = (e) => saveAlertSettings({ digest: e.target.value }, 'Daily summary: ' + e.target.selectedOptions[0].textContent);
+  box.querySelectorAll('[data-alert-flag]').forEach((c) => {
+    c.onchange = () => saveAlertSettings({ [c.dataset.alertFlag]: c.checked }, c.checked ? 'Alert turned on' : 'Alert turned off');
+  });
+  box.querySelectorAll('[data-alert-test]').forEach((b) => { b.onclick = () => testAlert(b.dataset.alertTest, b); });
+  const dev = box.querySelector('[data-alert-device]');
+  if (dev) dev.onclick = async () => { await registerPush(); loadAlertSettings(); };
+}
+
+async function saveAlertSettings(changes, label) {
+  try {
+    const res = await _adminFetch('/api/admin/alerts', { method: 'PUT', body: changes });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    Object.assign(_alerts.settings, changes);
+    showToast(label);
+  } catch (e) {
+    showToast('Could not save: ' + (e.message || 'unknown error'));
+    renderAlertSettings();
+  }
+}
+
+async function testAlert(what, btn) {
+  const was = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const res = await _adminFetch('/api/admin/alerts/test', { method: 'POST', body: { what } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    if (what === 'push') showToast(data.sent ? 'Test alert sent to ' + data.sent + (data.sent === 1 ? ' device' : ' devices') : 'No devices to send to. Turn notifications on first.');
+    else showToast(data.sent && data.sent.length ? 'Summary sent by ' + data.sent.join(' and ') : 'Could not send the summary (is email set up, or notifications on?)');
+  } catch (e) {
+    showToast('Could not send: ' + (e.message || 'unknown error'));
+  }
+  btn.disabled = false; btn.textContent = was;
 }
 
 /* ── Usage tab: AI usage, estimated cost and monthly limits per person ── */

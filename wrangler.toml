@@ -7,3 +7,8 @@ workers_dev = true
 
 # Don't delete any variables set in the Cloudflare dashboard when deploying
 keep_vars = true
+
+# Every minute: scan alerts to admins' phones, and (once a day, from 8am UK time)
+# the daily scan summary. See "SCAN ACTIVITY" in worker.js.
+[triggers]
+crons = ["* * * * *"]

@@ -832,11 +832,42 @@ function usageNumbers(model, usage) {
   return n;
 }
 __name(usageNumbers, "usageNumbers");
-// Returns { allowed, id, used, limit, resets_at }, or { allowed: true } if the check couldn't run
-async function claimUsage(env, userId, feature) {
+// Roughly where a request came from, as Cloudflare sees it (no IP addresses are kept)
+function scanPlace(request) {
+  const cf = (request && request.cf) || {};
+  return {
+    city: cf.city ? String(cf.city).slice(0, 80) : null,
+    country: cf.country ? String(cf.country).slice(0, 2).toUpperCase() : null
+  };
+}
+__name(scanPlace, "scanPlace");
+// The features shown in the admin Activity tab and alerts
+var ACTIVITY_FEATURES = ["label", "shelf", "research"];
+// Note a scan that a limit turned away (supabase-scan-activity.sql). Best effort.
+async function recordDenial(env, userId, feature, claim, place) {
+  if (!ACTIVITY_FEATURES.includes(feature)) return;
+  try {
+    await sb_fetch(env, "/usage_denials", { method: "POST", body: {
+      user_id: userId, feature, reason: claim.reason || "limit", trial: !!claim.trial,
+      used: Number.isFinite(claim.used) ? claim.used : null, limit: Number.isFinite(claim.limit) ? claim.limit : null,
+      city: place.city, country: place.country
+    } });
+  } catch (e) {
+    console.warn("recordDenial: not saved (run supabase-scan-activity.sql?):", e.message);
+  }
+}
+__name(recordDenial, "recordDenial");
+// Returns { allowed, id, used, limit, resets_at }, or { allowed: true } if the check couldn't run.
+// claim.note collects details for the Activity tab (where from, and later what was found).
+async function claimUsage(env, userId, feature, request) {
+  const place = scanPlace(request);
   try {
     const r = await sb_fetch(env, "/rpc/claim_usage", { method: "POST", body: { p_user: userId, p_feature: feature }, prefer: "return=representation" });
-    if (r && typeof r.allowed === "boolean") return r;
+    if (r && typeof r.allowed === "boolean") {
+      if (r.allowed) r.note = { city: place.city, country: place.country, summary: null };
+      else await recordDenial(env, userId, feature, r, place);
+      return r;
+    }
     console.error("claimUsage: unexpected answer", JSON.stringify(r));
   } catch (e) {
     console.error("claimUsage: check failed, allowing the call:", e.message);
@@ -844,12 +875,29 @@ async function claimUsage(env, userId, feature) {
   return { allowed: true, id: null };
 }
 __name(claimUsage, "claimUsage");
+// The Activity-tab columns for a claim, or null if there's nothing to add
+function usageNote(claim) {
+  const n = claim && claim.note;
+  if (!n || !(n.summary || n.city || n.country)) return null;
+  return { summary: n.summary ? String(n.summary).slice(0, 200) : null, city: n.city || null, country: n.country || null };
+}
+__name(usageNote, "usageNote");
 // Record how the call went. data = the Anthropic response body (or null if there wasn't one).
 async function finishUsage(env, claim, data, ok, fallbackModel) {
   if (!claim || !claim.id) return;
   try {
     const n = usageNumbers((data && data.model) || fallbackModel, data && data.usage);
-    await sb_fetch(env, "/api_usage?id=eq." + encodeURIComponent(claim.id), { method: "PATCH", body: { ...n, status: ok ? "ok" : "failed" } });
+    const body = { ...n, status: ok ? "ok" : "failed" };
+    const path = "/api_usage?id=eq." + encodeURIComponent(claim.id);
+    const note = usageNote(claim);
+    try {
+      // One write, so the alerts job never sees a finished scan without its details
+      await sb_fetch(env, path, { method: "PATCH", body: note ? { ...body, ...note } : body });
+    } catch (e) {
+      if (!note) throw e;
+      // The detail columns aren't there yet (supabase-scan-activity.sql not run): save the rest
+      await sb_fetch(env, path, { method: "PATCH", body });
+    }
   } catch (e) {
     console.error("finishUsage: could not record usage:", e.message);
   }
@@ -860,6 +908,273 @@ function usageLimitResponse(claim, cors) {
   return new Response(JSON.stringify({ error: "USAGE_LIMIT", used: claim.used, limit: claim.limit, resets_at: claim.resets_at, trial: !!claim.trial, reason: claim.reason || "limit" }), { status: 429, headers: cors });
 }
 __name(usageLimitResponse, "usageLimitResponse");
+
+/* ═══════════════════════════════════════════════════════════════
+   SCAN ACTIVITY: the admin Activity tab, instant alerts and the daily summary
+   Tables and functions: supabase-scan-activity.sql
+   - Each scan row in api_usage also gets what was found (summary) and
+     roughly where from (city, country). Turned-away scans go in usage_denials.
+   - A Cloudflare cron runs every minute (wrangler.toml [triggers]):
+       runScanAlerts   pushes new scans to admins' phones, per their settings
+       runDailyDigest  from 8am UK time, yesterday's summary, once a day per admin
+   - Admins' own scans appear in the feed and summary but never alert.
+═══════════════════════════════════════════════════════════════ */
+var ALERT_DEFAULTS = { digest: "email", alert_new_guest: true, alert_limit: true, alert_failed: false, alert_every_scan: false, last_digest: null };
+var ALERT_FLAGS = ["alert_new_guest", "alert_limit", "alert_failed", "alert_every_scan"];
+var DIGEST_CHOICES = ["off", "email", "push", "both"];
+var FEATURE_WORDS = { label: "label scan", shelf: "shelf scan", research: "Wine Intel lookup" };
+var FEATURE_ICONS = { label: "\u{1F4F7}", shelf: "\u{1F6D2}", research: "\u{1F50E}" };
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// "Château Musar Hochar 2019" from a label scan's answer
+function labelScanSummary(p) {
+  if (!p || typeof p !== "object") return "No wine found";
+  const name = String(p.name || "").trim(), winery = String(p.winery || "").trim();
+  const parts = [];
+  if (winery && name && !name.toLowerCase().includes(winery.toLowerCase()) && !winery.toLowerCase().includes(name.toLowerCase())) parts.push(winery);
+  if (name) parts.push(name); else if (winery) parts.push(winery);
+  if (p.vintage) parts.push(String(p.vintage));
+  return parts.join(" ").slice(0, 200) || "No wine found";
+}
+__name(labelScanSummary, "labelScanSummary");
+// "Dave", or "Guest a3f9" for someone without an account (the start of their id, so one visitor can be followed)
+function activityWho(r) {
+  if (!r || !r.user_id) return "Deleted account";
+  if (r.guest) return "Guest " + String(r.user_id).slice(0, 4);
+  return (r.name && String(r.name).trim()) || "Member";
+}
+__name(activityWho, "activityWho");
+function placeText(r) { return [r && r.city, r && r.country].filter(Boolean).join(", "); }
+__name(placeText, "placeText");
+function capFirst(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+__name(capFirst, "capFirst");
+// Dates and hours in UK time
+function ukDate(d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(d); }
+__name(ukDate, "ukDate");
+function ukHour(d) { return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hourCycle: "h23" }).format(d)); }
+__name(ukHour, "ukHour");
+function dayBefore(isoDate) { return new Date(Date.parse(isoDate + "T12:00:00Z") - 864e5).toISOString().slice(0, 10); }
+__name(dayBefore, "dayBefore");
+function longDate(isoDate) { return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(isoDate + "T12:00:00Z")); }
+__name(longDate, "longDate");
+function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
+__name(plural, "plural");
+
+// Every admin with their alert settings (defaults when they have none) and their phones' push addresses
+async function adminAlertTargets(env) {
+  const admins = await sb_fetch(env, "/profiles?is_admin=eq.true&select=id", { prefer: "return=representation" }) || [];
+  if (!admins.length) return [];
+  const ids = admins.map((a) => a.id).join(",");
+  const [rows, subs] = await Promise.all([
+    sb_fetch(env, "/admin_alert_settings?user_id=in.(" + ids + ")&select=*", { prefer: "return=representation" }).catch(() => []),
+    sb_fetch(env, "/push_subscriptions?user_id=in.(" + ids + ")&select=user_id,subscription", { prefer: "return=representation" }).catch(() => [])
+  ]);
+  return admins.map((a) => {
+    const seen = new Set();
+    const mine = (subs || []).filter((s) => s.user_id === a.id && s.subscription && s.subscription.endpoint && !seen.has(s.subscription.endpoint) && seen.add(s.subscription.endpoint));
+    return { id: a.id, ...ALERT_DEFAULTS, ...((rows || []).find((r) => r.user_id === a.id) || {}), subs: mine.map((s) => s.subscription) };
+  });
+}
+__name(adminAlertTargets, "adminAlertTargets");
+
+// The phone alerts one admin should get for a batch of events: [{ title, body }]
+function alertMessagesFor(admin, events) {
+  const out = [];
+  for (const e of events.scans || []) {
+    if (e.admin) continue;   // an admin's own scans never alert
+    const who = activityWho(e), where = placeText(e), what = FEATURE_WORDS[e.feature] || e.feature;
+    if (e.status !== "ok") {
+      if (admin.alert_failed || admin.alert_every_scan) {
+        out.push({ title: "⚠️ " + capFirst(what) + " failed: " + who,
+          body: (e.status === "pending" ? "It never finished" : (e.summary || "No details")) + (where ? " \xB7 " + where : "") });
+      }
+      continue;
+    }
+    const tail = [e.summary, where].filter(Boolean).join(" \xB7 ");
+    if (e.first_guest_scan && (admin.alert_new_guest || admin.alert_every_scan)) {
+      out.push({ title: "\u{1F195} New guest: " + who, body: "First " + what + (tail ? ": " + tail : "") });
+    } else if (admin.alert_every_scan) {
+      out.push({ title: (FEATURE_ICONS[e.feature] || "") + " " + capFirst(what) + ": " + who, body: tail || "No details" });
+    }
+  }
+  if (admin.alert_limit) {
+    for (const d of events.denials || []) {
+      if (d.admin || d.repeat) continue;
+      const who = activityWho(d), what = FEATURE_WORDS[d.feature] || d.feature, where = placeText(d);
+      const count = d.limit != null && d.used != null ? d.used + " of " + d.limit + " used" : "";
+      if (d.reason === "trial_busy") {
+        out.push({ title: "⛔ Daily guest limit reached", body: "Guests can't do any more " + what + "s today. " + who + " was turned away" + (where ? " (" + where + ")" : "") + "." });
+      } else if (d.trial) {
+        out.push({ title: "\u{1F6AB} " + who + " used up their free trial", body: "Tried another " + what + (count ? " (" + count + ")" : "") + (where ? " \xB7 " + where : "") });
+      } else {
+        out.push({ title: "\u{1F6AB} " + who + " ran out of " + what + "s", body: (count ? count + " this month" : "Limit reached") + (where ? " \xB7 " + where : "") });
+      }
+    }
+  }
+  return out;
+}
+__name(alertMessagesFor, "alertMessagesFor");
+
+// More than 3 alerts in one go become one "N new events" alert, so a busy minute doesn't flood the phone
+function squashAlerts(msgs) {
+  if (msgs.length <= 3) return msgs;
+  return [{ title: "\u{1F4CA} " + msgs.length + " new scan events", body: msgs.slice(0, 3).map((m) => m.title.replace(/^\S+\s/, "")).join("; ") + "…" }];
+}
+__name(squashAlerts, "squashAlerts");
+
+// Cron, every minute: hand new scans to admins' phones
+async function runScanAlerts(env) {
+  const ev = await sb_fetch(env, "/rpc/take_scan_events", { method: "POST", body: { p_limit: 200 }, prefer: "return=representation" });
+  if (!ev || (!(ev.scans || []).length && !(ev.denials || []).length)) return 0;
+  const targets = await adminAlertTargets(env);
+  let sent = 0, n = 0;
+  for (const a of targets) {
+    if (!a.subs.length) continue;
+    const msgs = squashAlerts(alertMessagesFor(a, ev));
+    for (const m of msgs) {
+      // A different tag each time, so alerts stack instead of replacing each other
+      const payload = JSON.stringify({ title: m.title, body: m.body, url: "/?admin=activity", tag: "scan-" + Date.now() + "-" + n++ });
+      sent += await dispatch_pushes(env, a.subs, payload).catch(() => 0);
+    }
+  }
+  return sent;
+}
+__name(runScanAlerts, "runScanAlerts");
+
+// The daily summary, as an email and as a one-line phone alert
+function digestContent(s, day) {
+  s = s || {};
+  const f = s.by_feature || {};
+  const row = (k) => f[k] || { guest: 0, member: 0, failed: 0, cost: 0 };
+  const scans = Number(s.scans) || 0;
+  const cost = Number(s.cost) || 0;
+  const costText = "$" + (cost < 1 ? cost.toFixed(3) : cost.toFixed(2));
+  const when = longDate(day);
+  const guestBits = [];
+  if (s.new_guests) guestBits.push(s.new_guests + " new");
+  if (s.returning_guests) guestBits.push(s.returning_guests + " came back");
+  const pushParts = [plural(scans, "scan")];
+  if (s.guests) pushParts.push(plural(s.guests, "guest") + (s.new_guests ? " (" + s.new_guests + " new)" : ""));
+  if (s.members) pushParts.push(plural(s.members, "member"));
+  if (s.failed) pushParts.push(s.failed + " failed");
+  if (s.denied) pushParts.push(s.denied + " turned away");
+  pushParts.push(costText);
+  const p = (html, muted) => `<p style="font-family:Georgia,serif;font-size:${muted ? ".88rem" : ".95rem"};color:${muted ? "#6B5D58" : "#2C2420"};line-height:1.6;margin:0 0 10px">${html}</p>`;
+  const td = (v, head) => `<td style="padding:7px 6px;border-bottom:1px solid #E8DDD6;font-family:Georgia,serif;font-size:.88rem;color:#2C2420;${head ? "font-weight:600;" : ""}text-align:${head === "l" || head === "lb" ? "left" : "right"}">${v}</td>`;
+  let html = p(`<strong>${escEmail(when)}</strong>: ${scans ? plural(scans, "scan") : "a quiet day, no scans"}.`);
+  if (scans || s.failed || s.denied) {
+    html += `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:6px 0 16px"><tr>${td("", "lb")}${td("Guests", true)}${td("Members", true)}${td("Failed", true)}</tr>`;
+    for (const k of ACTIVITY_FEATURES) {
+      const r = row(k);
+      html += `<tr>${td(capFirst(FEATURE_WORDS[k]) + "s", "l")}${td(r.guest)}${td(r.member)}${td(r.failed)}</tr>`;
+    }
+    html += `</table>`;
+    html += p(`<strong>Guests:</strong> ${s.guests || 0}${guestBits.length ? " (" + guestBits.join(", ") + ")" : ""} &nbsp; <strong>Members:</strong> ${s.members || 0}`);
+    if (s.denied) html += p(`<strong>Turned away by a limit:</strong> ${s.denied}${s.denied_guests ? " (" + s.denied_guests + " guests)" : ""}`);
+    if (s.guest_cap_hit) html += p(`⛔ The daily limit for all guests was reached (${plural(s.guest_cap_hit, "scan")} turned away). You can raise it in Usage.`);
+    const wines = (s.top_wines || []).filter((w) => w && w.wine);
+    if (wines.length) html += p(`<strong>Most-scanned wines:</strong><br>` + wines.map((w) => escEmail(w.wine) + (w.n > 1 ? " \xD7" + w.n : "")).join("<br>"));
+    const places = (s.places || []).filter((x) => x && x.place);
+    if (places.length) html += p(`<strong>Where from:</strong> ` + places.map((x) => escEmail(x.place) + " (" + x.n + ")").join(", "));
+  }
+  html += p(`AI cost: ${costText}`, true);
+  html += btn(APP_URL + "/?admin=activity", "Open Activity");
+  return {
+    subject: `\u{1F377} ${capFirst(when)}: ${scans ? plural(scans, "scan") : "no scans"}${s.guests ? " (" + plural(s.guests, "guest") + ")" : ""}`,
+    html: baseEmail(html),
+    pushTitle: "\u{1F4CA} Scans on " + when,
+    pushBody: pushParts.join(" \xB7 ")
+  };
+}
+__name(digestContent, "digestContent");
+
+// Send one admin the summary for a day, by email and/or phone. Returns what was sent.
+async function sendDigest(env, target, content) {
+  const done = [];
+  if ((target.digest === "email" || target.digest === "both") && target.email) {
+    await sendEmail(env, { to: target.email, subject: content.subject, html: content.html }).then(() => done.push("email")).catch((e) => console.error("digest email:", e.message));
+  }
+  if (target.digest === "push" || target.digest === "both") {
+    const payload = JSON.stringify({ title: content.pushTitle, body: content.pushBody, url: "/?admin=activity", tag: "scan-digest" });
+    if (await dispatch_pushes(env, target.subs || [], payload).catch(() => 0)) done.push("push");
+  }
+  return done;
+}
+__name(sendDigest, "sendDigest");
+
+// Cron: from 8am UK time, yesterday's summary to each admin who wants it (once a day each)
+async function runDailyDigest(env, now = new Date()) {
+  if (ukHour(now) < 8) return 0;
+  const today = ukDate(now);
+  const due = await sb_fetch(env, "/rpc/take_due_digests", { method: "POST", body: { p_today: today }, prefer: "return=representation" }) || [];
+  if (!due.length) return 0;
+  const day = dayBefore(today);
+  const summary = await sb_fetch(env, "/rpc/scan_activity_summary_day", { method: "POST", body: { p_day: day }, prefer: "return=representation" });
+  const content = digestContent(summary, day);
+  const needPush = due.some((d) => d.digest === "push" || d.digest === "both");
+  const targets = needPush ? await adminAlertTargets(env) : [];
+  for (const d of due) {
+    const t = targets.find((x) => x.id === d.user_id);
+    await sendDigest(env, { digest: d.digest, email: d.email, subs: t ? t.subs : [] }, content);
+  }
+  return due.length;
+}
+__name(runDailyDigest, "runDailyDigest");
+
+async function runScheduledJobs(env) {
+  try { await runScanAlerts(env); } catch (e) { console.error("scan alerts:", e.message); }
+  try { await runDailyDigest(env); } catch (e) { console.error("daily digest:", e.message); }
+}
+__name(runScheduledJobs, "runScheduledJobs");
+
+// GET /api/admin/activity: the newest scans and turned-away scans, plus today's numbers
+async function adminActivity(env, url) {
+  const lim = Math.min(100, Math.max(10, parseInt(url.searchParams.get("limit"), 10) || 40));
+  const who = url.searchParams.get("who");
+  const feature = url.searchParams.get("feature");
+  const userId = url.searchParams.get("user");
+  const before = url.searchParams.get("before");
+  let filters = ACTIVITY_FEATURES.includes(feature) ? "&feature=eq." + feature : "&feature=in.(" + ACTIVITY_FEATURES.join(",") + ")";
+  if (who === "guests") filters += "&trial=eq.true";
+  else if (who === "members") filters += "&trial=eq.false";
+  if (userId && UUID_RE.test(userId)) filters += "&user_id=eq." + userId;
+  if (before && !isNaN(Date.parse(before))) filters += "&created_at=lt." + encodeURIComponent(new Date(before).toISOString());
+  const order = "&order=created_at.desc,id.desc&limit=" + lim;
+  let scans, denials;
+  try {
+    [scans, denials] = await Promise.all([
+      sb_fetch(env, "/api_usage?select=id,user_id,feature,status,trial,summary,city,country,cost_usd,created_at" + filters + order, { prefer: "return=representation" }),
+      sb_fetch(env, "/usage_denials?select=id,user_id,feature,reason,trial,used,max:limit,city,country,created_at" + filters + order, { prefer: "return=representation" })
+    ]);
+  } catch (e) {
+    console.warn("admin activity (scan activity not set up?):", e.message);
+    return { needs_setup: true, items: [] };
+  }
+  const merged = [
+    ...(scans || []).map((r) => ({ kind: "scan", ...r, cost_usd: Number(r.cost_usd) || 0 })),
+    ...(denials || []).map(({ max, ...r }) => ({ kind: "denied", ...r, limit: max }))
+  ].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const items = merged.slice(0, lim);
+  const ids = [...new Set(items.map((i) => i.user_id).filter(Boolean))];
+  const today = ukDate(new Date());
+  const [kinds, todaySummary] = await Promise.all([
+    ids.length ? sb_fetch(env, "/rpc/scan_user_kinds", { method: "POST", body: { p_ids: ids }, prefer: "return=representation" }).catch(() => []) : [],
+    before ? null : sb_fetch(env, "/rpc/scan_activity_summary_day", { method: "POST", body: { p_day: today }, prefer: "return=representation" }).catch(() => null)
+  ]);
+  const byId = new Map((kinds || []).map((k) => [k.id, k]));
+  for (const i of items) {
+    const k = byId.get(i.user_id) || {};
+    i.guest = !!k.guest;
+    i.admin = !!k.admin;
+    i.name = k.name || null;
+    i.email = k.guest ? null : (k.email || null);
+    i.who = activityWho({ user_id: i.user_id, guest: k.guest, name: k.name });
+    i.place = placeText(i);
+  }
+  const more = merged.length > lim || (scans || []).length === lim || (denials || []).length === lim;
+  return { items, next_before: more && items.length ? items[items.length - 1].created_at : null, today: todaySummary, today_date: today };
+}
+__name(adminActivity, "adminActivity");
 
 /* ═══════════════════════════════════════════════════════════════
    PUBLIC WINE PAGE RENDERERS
@@ -1370,6 +1685,10 @@ __name(render_404, "render_404");
 /* ═══════════════════════════════════════════════════════════════ */
 
 var worker_default = {
+  // Cloudflare cron (wrangler.toml [triggers]): scan alerts and the daily summary
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runScheduledJobs(env));
+  },
   async fetch(request, env, ctx) {
     const cors = {
       "Access-Control-Allow-Origin": "*",
@@ -2054,6 +2373,65 @@ var worker_default = {
       }
     }
 
+    // ── GET /api/admin/activity — the scan activity feed (see SCAN ACTIVITY) ──
+    if (url.pathname.endsWith("/api/admin/activity") && request.method === "GET") {
+      const { user: admin, reason: _authReason } = await verifyAdmin(env, request);
+      if (!admin) return new Response(JSON.stringify({ error: "Unauthorized", reason: _authReason }), { status: 401, headers: cors });
+      try {
+        return new Response(JSON.stringify(await adminActivity(env, url)), { status: 200, headers: cors });
+      } catch (e) {
+        console.error("admin activity:", e.message);
+        return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: cors });
+      }
+    }
+
+    // ── GET/PUT /api/admin/alerts — this admin's daily summary and phone alert choices ──
+    // ── POST /api/admin/alerts/test {what:"push"|"digest"} — try them out now ──
+    if (/\/api\/admin\/alerts(\/test)?$/.test(url.pathname)) {
+      const { user: admin, reason: _authReason } = await verifyAdmin(env, request);
+      if (!admin) return new Response(JSON.stringify({ error: "Unauthorized", reason: _authReason }), { status: 401, headers: cors });
+      const isTest = url.pathname.endsWith("/test");
+      try {
+        if (!isTest && request.method === "GET") {
+          const [targets, rows] = await Promise.all([
+            adminAlertTargets(env),
+            sb_fetch(env, "/admin_alert_settings?select=user_id&limit=1", { prefer: "return=representation" }).then(() => true).catch(() => false)
+          ]);
+          const me = targets.find((t) => t.id === admin.id) || { ...ALERT_DEFAULTS, subs: [] };
+          const settings = { digest: me.digest };
+          for (const k of ALERT_FLAGS) settings[k] = !!me[k];
+          return new Response(JSON.stringify({ ready: rows, settings, phones: me.subs.length, email: admin.email || null }), { status: 200, headers: cors });
+        }
+        if (!isTest && request.method === "PUT") {
+          const b = await request.json().catch(() => ({}));
+          const row = { user_id: admin.id, updated_at: new Date().toISOString() };
+          if (DIGEST_CHOICES.includes(b.digest)) row.digest = b.digest;
+          for (const k of ALERT_FLAGS) if (typeof b[k] === "boolean") row[k] = b[k];
+          await sb_fetch(env, "/admin_alert_settings?on_conflict=user_id", { method: "POST", body: row, prefer: "resolution=merge-duplicates,return=minimal" });
+          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: cors });
+        }
+        if (isTest && request.method === "POST") {
+          const b = await request.json().catch(() => ({}));
+          const targets = await adminAlertTargets(env);
+          const me = targets.find((t) => t.id === admin.id) || { ...ALERT_DEFAULTS, subs: [] };
+          if (b.what === "digest") {
+            // Yesterday's summary, sent the way this admin chose (or by email if they turned it off)
+            const day = dayBefore(ukDate(new Date()));
+            const summary = await sb_fetch(env, "/rpc/scan_activity_summary_day", { method: "POST", body: { p_day: day }, prefer: "return=representation" });
+            const sent = await sendDigest(env, { digest: me.digest === "off" ? "email" : me.digest, email: admin.email, subs: me.subs }, digestContent(summary, day));
+            return new Response(JSON.stringify({ ok: sent.length > 0, sent }), { status: 200, headers: cors });
+          }
+          const payload = JSON.stringify({ title: "\u{1F514} Scan alerts are working", body: "This is how scan alerts will look on this phone.", url: "/?admin=activity", tag: "scan-test" });
+          const sent = await dispatch_pushes(env, me.subs, payload);
+          return new Response(JSON.stringify({ ok: sent > 0, sent, phones: me.subs.length }), { status: 200, headers: cors });
+        }
+        return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: cors });
+      } catch (e) {
+        console.error("admin alerts:", e.message);
+        return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: cors });
+      }
+    }
+
     // ── GET /api/admin/usage?period=month|last-month|all — AI usage and limits per user ──
     if (url.pathname.endsWith("/api/admin/usage") && request.method === "GET") {
       const { user: admin, reason: _authReason } = await verifyAdmin(env, request);
@@ -2602,7 +2980,7 @@ var worker_default = {
         enrichMember = await verifyMember(env, request);
         if (!enrichMember) return new Response(JSON.stringify({ error: "MEMBERS_ONLY" }), { status: 401, headers: cors });
         if (wineParts.length < 2) return new Response(JSON.stringify({ error: "Not enough wine info to research" }), { status: 400, headers: cors });
-        enrichClaim = await claimUsage(env, enrichMember.id, "research");
+        enrichClaim = await claimUsage(env, enrichMember.id, "research", request);
         if (!enrichClaim.allowed) return usageLimitResponse(enrichClaim, cors);
         try {
           const sbKey = env.SUPABASE_SERVICE_KEY;
@@ -2633,9 +3011,11 @@ var worker_default = {
       if (wineParts.length < 2) return new Response(JSON.stringify({ error: "Not enough wine info to research" }), { status: 400, headers: cors });
       // Within this person's monthly research limit? (Already checked when refreshing.)
       if (!enrichClaim) {
-        enrichClaim = await claimUsage(env, enrichMember.id, "research");
+        enrichClaim = await claimUsage(env, enrichMember.id, "research", request);
         if (!enrichClaim.allowed) return usageLimitResponse(enrichClaim, cors);
       }
+      // For the admin Activity tab: which wine was looked up
+      if (enrichClaim.note) enrichClaim.note.summary = [winery, name, vintage].filter(Boolean).join(" ") || null;
 
       const enrichPromptText = `You are a wine research assistant. ${photoBase64 ? "I have attached an image of the wine's front label — use it together with the metadata below to identify the exact wine and producer." : "Given the wine details below, identify the wine and producer."}
 
@@ -2853,7 +3233,7 @@ Rules:
       if (!dealsMember) return new Response(JSON.stringify({ error: "MEMBERS_ONLY" }), { status: 401, headers: cors });
       const dealsKey = env?.ANTHROPIC_API_KEY || ANTHROPIC_API_KEY;
       if (!dealsKey) return new Response(JSON.stringify({ error: "NO_KEY" }), { status: 500, headers: cors });
-      const dealsClaim = await claimUsage(env, dealsMember.id, "deals");
+      const dealsClaim = await claimUsage(env, dealsMember.id, "deals", request);
       if (!dealsClaim.allowed) return usageLimitResponse(dealsClaim, cors);
       const recordDeals = (d, ok) => { const p = finishUsage(env, dealsClaim, d, ok, "claude-sonnet-4-6"); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; };
       const todayUK = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }); // YYYY-MM-DD
@@ -2974,9 +3354,13 @@ Rules:
     const { imageBase64, backImageBase64 = null, mimeType = "image/jpeg" } = body;
     if (!imageBase64) return new Response(JSON.stringify({ error: "imageBase64 required" }), { status: 400, headers: cors });
     // Within this person's monthly label-scan limit?
-    const scanClaim = await claimUsage(env, scanMember.id, "label");
+    const scanClaim = await claimUsage(env, scanMember.id, "label", request);
     if (!scanClaim.allowed) return usageLimitResponse(scanClaim, cors);
-    const recordScan = (d, ok) => { const p = finishUsage(env, scanClaim, d, ok, "claude-haiku-5-5"); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; };
+    // summary = what the admin Activity tab shows: the wine found, or why the scan failed
+    const recordScan = (d, ok, summary) => {
+      if (summary && scanClaim.note) scanClaim.note.summary = summary;
+      const p = finishUsage(env, scanClaim, d, ok, "claude-haiku-5-5"); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p;
+    };
     const imageBlocks = [{ type: "image", source: { type: "base64", media_type: mimeType, data: imageBase64 } }];
     if (backImageBase64) imageBlocks.push({ type: "image", source: { type: "base64", media_type: mimeType, data: backImageBase64 } });
     const PROMPT = `Return ONLY a valid JSON object \u2014 no markdown, no explanation, nothing else.
@@ -2997,11 +3381,11 @@ Return exactly:
         body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 800, thinking: { type: "disabled" }, messages: [{ role: "user", content: [...imageBlocks, { type: "text", text: (backImageBase64 ? "First image = FRONT, second = BACK. Use both.\n\n" : "Examine carefully.\n\n") + PROMPT }] }] })
       });
     } catch (e) {
-      recordScan(null, false);
+      recordScan(null, false, "AI unreachable");
       return new Response(JSON.stringify({ error: "Failed to reach Anthropic: " + e.message }), { status: 502, headers: cors });
     }
     if (!anthropicResp.ok) {
-      recordScan(null, false);
+      recordScan(null, false, "AI error " + anthropicResp.status);
       const errBody = await anthropicResp.json().catch(() => ({}));
       const status = anthropicResp.status;
       if (status === 401) return new Response(JSON.stringify({ error: "INVALID_KEY" }), { status: 401, headers: cors });
@@ -3016,15 +3400,15 @@ Return exactly:
     try {
       parsed = JSON.parse(match ? match[0] : cleaned);
     } catch {
-      recordScan(data, false);
+      recordScan(data, false, "Couldn't read the AI's answer");
       return new Response(JSON.stringify({ error: "PARSE_ERROR", raw: rawText }), { status: 422, headers: cors });
     }
-    recordScan(data, true);
     // Safety net: a wine named only after its estate sometimes comes back with no name.
     // Use the producer/estate name so the Name field is never left empty.
     if (parsed && !String(parsed.name || "").trim() && String(parsed.winery || "").trim()) {
       parsed.name = parsed.winery;
     }
+    recordScan(data, true, labelScanSummary(parsed));
     return new Response(JSON.stringify(parsed), { status: 200, headers: cors });
   }
 };

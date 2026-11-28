@@ -138,15 +138,51 @@ async function sbService(env, path, method, body) {
   return text ? JSON.parse(text) : null;
 }
 
-// Returns { allowed, id, used, limit, resets_at }, or { allowed: true } if the check couldn't run
-async function claimUsage(env, userId, feature) {
+// Roughly where a request came from, as Cloudflare sees it (no IP addresses are kept)
+function scanPlace(request) {
+  const cf = (request && request.cf) || {};
+  return {
+    city: cf.city ? String(cf.city).slice(0, 80) : null,
+    country: cf.country ? String(cf.country).slice(0, 2).toUpperCase() : null
+  };
+}
+
+// Returns { allowed, id, used, limit, resets_at }, or { allowed: true } if the check couldn't run.
+// claim.note collects details for the admin Activity tab (supabase-scan-activity.sql).
+// A scan turned away by a limit is noted in usage_denials (best effort).
+async function claimUsage(env, userId, feature, request) {
+  const place = scanPlace(request);
   try {
     const r = await sbService(env, "/rpc/claim_usage", "POST", { p_user: userId, p_feature: feature });
-    if (r && typeof r.allowed === "boolean") return r;
+    if (r && typeof r.allowed === "boolean") {
+      if (r.allowed) {
+        r.note = { city: place.city, country: place.country, summary: null };
+      } else {
+        try {
+          await sbService(env, "/usage_denials", "POST", {
+            user_id: userId, feature, reason: r.reason || "limit", trial: !!r.trial,
+            used: Number.isFinite(r.used) ? r.used : null, limit: Number.isFinite(r.limit) ? r.limit : null,
+            city: place.city, country: place.country
+          });
+        } catch (e) {
+          console.warn("usage_denials: not saved (run supabase-scan-activity.sql?):", e.message);
+        }
+      }
+      return r;
+    }
   } catch (e) {
     console.error("claimUsage: check failed, allowing the scan:", e.message);
   }
   return { allowed: true, id: null };
+}
+
+// "Tesco · 24 wines · top pick: Viña Esmeralda £7.50", for the admin Activity tab
+function shelfScanSummary(result) {
+  const wines = (result && result.wines) || [];
+  const bits = [result && result.shop ? result.shop : "Shop not known", wines.length + (wines.length === 1 ? " wine" : " wines")];
+  const top = result && result.picks && result.picks[0] && wines.find((w) => w.id === result.picks[0].wine_id);
+  if (top) bits.push("top pick: " + top.name + (top.price ? " £" + Number(top.price).toFixed(2) : ""));
+  return bits.join(" · ").slice(0, 200);
 }
 
 async function finishUsage(env, claim, data, ok) {
@@ -168,7 +204,18 @@ async function finishUsage(env, claim, data, ok) {
       n.cache_write_tokens * p.in * 1.25) / 1e6;
     n.cost_usd = Math.round((tokenCost + n.web_searches * WEB_SEARCH_PRICE) * 1e6) / 1e6;
     n.status = ok ? "ok" : "failed";
-    await sbService(env, "/api_usage?id=eq." + encodeURIComponent(claim.id), "PATCH", n);
+    const path = "/api_usage?id=eq." + encodeURIComponent(claim.id);
+    const c = claim.note;
+    if (c && (c.summary || c.city || c.country)) {
+      // One write, so the alerts job never sees a finished scan without its details
+      try {
+        await sbService(env, path, "PATCH", { ...n, summary: c.summary ? String(c.summary).slice(0, 200) : null, city: c.city || null, country: c.country || null });
+        return;
+      } catch (e) {
+        // The detail columns aren't there yet (supabase-scan-activity.sql not run): save the rest
+      }
+    }
+    await sbService(env, path, "PATCH", n);
   } catch (e) {
     console.error("finishUsage: could not record usage:", e.message);
   }
@@ -499,10 +546,14 @@ async function handleScan(request, env, ctx) {
   content.push({ type: "text", text: buildPrompt(photos.length, body.loyaltyCard === true, shop, want, mode, budget) });
 
   // Within this person's monthly shelf-scan limit?
-  const claim = await claimUsage(env, caller.user.id, "shelf");
+  const claim = await claimUsage(env, caller.user.id, "shelf", request);
   // trial: a visitor on the free trial; reason "trial_busy" = the daily cap for all trial visitors was hit
   if (!claim.allowed) return reply(request, 429, { error: "USAGE_LIMIT", used: claim.used, limit: claim.limit, resets_at: claim.resets_at, trial: !!claim.trial, reason: claim.reason || "limit" });
-  const record = (d, ok) => { const p = finishUsage(env, claim, d, ok); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; };
+  // summary = what the admin Activity tab shows: what was found, or why the scan failed
+  const record = (d, ok, summary) => {
+    if (summary && claim.note) claim.note.summary = summary;
+    const p = finishUsage(env, claim, d, ok); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p;
+  };
 
   let res;
   try {
@@ -516,11 +567,11 @@ async function handleScan(request, env, ctx) {
       body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: "medium" }, fallbacks: "default", messages: [{ role: "user", content }] })
     });
   } catch (e) {
-    record(null, false);
+    record(null, false, "AI unreachable");
     return reply(request, 502, { error: "AI_UNREACHABLE" });
   }
   if (!res.ok) {
-    record(null, false);
+    record(null, false, "AI error " + res.status);
     const err = await res.json().catch(() => ({}));
     console.error("shelf scan: Anthropic error", res.status, JSON.stringify(err));
     if (res.status === 401) return reply(request, 500, { error: "INVALID_KEY" });
@@ -534,13 +585,13 @@ async function handleScan(request, env, ctx) {
 
   // The AI ran out of room before finishing, so the answer is cut off mid-way.
   if (stop === "max_tokens") {
-    record(data, false);
+    record(data, false, "Answer cut off (" + photos.length + (photos.length === 1 ? " photo)" : " photos)"));
     console.error("shelf scan: answer cut off at max_tokens", { photos: photos.length, outTokens });
     return reply(request, 422, { error: "ANSWER_TOO_LONG" });
   }
   // The AI declined to answer (very rare for shelf photos).
   if (stop === "refusal") {
-    record(data, false);
+    record(data, false, "AI declined");
     console.error("shelf scan: AI declined", { photos: photos.length });
     return reply(request, 422, { error: "AI_DECLINED" });
   }
@@ -548,14 +599,20 @@ async function handleScan(request, env, ctx) {
   const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
   const parsed = readJson(text);
   if (!parsed) {
-    record(data, false);
+    record(data, false, "Couldn't read the AI's answer");
     // Log the start AND the end, so the Cloudflare logs show where it went wrong
     console.error("shelf scan: could not read AI answer", { stop, outTokens, length: text.length, start: text.slice(0, 300), end: text.slice(-300) });
     return reply(request, 422, { error: "UNREADABLE_ANSWER" });
   }
-  record(data, true);
 
-  const result = cleanResult(parsed, photos.length, want, mode, budget, body.loyaltyCard === true);
+  let result;
+  try {
+    result = cleanResult(parsed, photos.length, want, mode, budget, body.loyaltyCard === true);
+  } catch (e) {
+    record(data, false, "Couldn't tidy the AI's answer");
+    throw e;
+  }
+  record(data, true, shelfScanSummary({ ...result, shop: shop || result.shop }));
   result.photo_count = photos.length;
   result.loyalty_card = body.loyaltyCard === true;
   // If the person chose the shop, always show their choice. Otherwise mark the AI's answer as a guess.
