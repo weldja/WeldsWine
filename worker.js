@@ -857,8 +857,162 @@ async function finishUsage(env, claim, data, ok, fallbackModel) {
 __name(finishUsage, "finishUsage");
 function usageLimitResponse(claim, cors) {
   // trial: a visitor on the free trial; reason "trial_busy" = the daily cap for all trial visitors was hit
-  return new Response(JSON.stringify({ error: "USAGE_LIMIT", used: claim.used, limit: claim.limit, resets_at: claim.resets_at, trial: !!claim.trial, reason: claim.reason || "limit" }), { status: 429, headers: cors });
+  // plan: free | free_forever | … (supabase-plans.sql), so the app can offer a Shelf Pass
+  return new Response(JSON.stringify({ error: "USAGE_LIMIT", used: claim.used, limit: claim.limit, resets_at: claim.resets_at, trial: !!claim.trial, reason: claim.reason || "limit",
+    plan: claim.plan || null, source: claim.source || null, credits_left: claim.credits_left ?? null }), { status: 429, headers: cors });
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   SHELF PASSES AND FREE MEMBERS (payments through Stripe)
+   Tables and functions: supabase-plans.sql. Who gets what:
+     - your cellar members, free friends and launch-day members: free, unlimited
+     - everyone else: the Free plan's monthly limits; when their shelf scans run
+       out they can buy a Shelf Pass (10 more scans that never expire)
+   Worker secrets (Cloudflare → this worker → Settings → Variables):
+     STRIPE_SECRET_KEY        sk_live_… (or sk_test_… while testing)
+     STRIPE_WEBHOOK_SECRET    whsec_… from the webhook you add in Stripe
+     STRIPE_PRICE_SHELF_PASS  price_… for the Shelf Pass, £2.49 one-off
+   Until those are set, the plan screen says payments aren't switched on yet.
+   ═══════════════════════════════════════════════════════════════ */
+// Shown in the app. Keep in step with the price in Stripe and on terms.html.
+var SHELF_PASS_PRICE = "£2.49";
+var SHELF_PASS_CREDITS = 10;   // shelf scans in one Shelf Pass
+// Requests to Stripe use this API version, so the replies always have the shape this code expects
+var STRIPE_API_VERSION = "2024-06-20";
+
+// Stripe takes form fields, with nested objects written as a[b][c]
+function stripeForm(obj, prefix, out = []) {
+  for (const [k, v] of Object.entries(obj || {})) {
+    if (v === undefined || v === null) continue;
+    const key = prefix ? `${prefix}[${k}]` : k;
+    if (Array.isArray(v)) {
+      v.forEach((item, i) => {
+        if (item !== null && typeof item === "object") stripeForm(item, `${key}[${i}]`, out);
+        else out.push([`${key}[${i}]`, String(item)]);
+      });
+    } else if (typeof v === "object") stripeForm(v, key, out);
+    else out.push([key, String(v)]);
+  }
+  return out;
+}
+__name(stripeForm, "stripeForm");
+
+async function stripeApi(env, method, path, params) {
+  const key = env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error("STRIPE_SECRET_KEY not set in Worker secrets");
+  const form = params ? new URLSearchParams(stripeForm(params)).toString() : "";
+  const res = await fetch("https://api.stripe.com/v1" + path + (method === "GET" && form ? "?" + form : ""), {
+    method,
+    headers: { Authorization: "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": STRIPE_API_VERSION },
+    body: method === "GET" ? undefined : form
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error("Stripe " + res.status + ": " + ((data.error && data.error.message) || res.statusText));
+  return data;
+}
+__name(stripeApi, "stripeApi");
+
+// Check that a webhook really came from Stripe: header "t=<time>,v1=<signature>,…"
+async function verifyStripeSignature(payload, header, secret, toleranceSeconds = 300, nowSeconds = Math.floor(Date.now() / 1000)) {
+  if (!header || !secret) return false;
+  let t = null;
+  const sigs = [];
+  for (const part of header.split(",")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    const k = part.slice(0, i).trim(), v = part.slice(i + 1).trim();
+    if (k === "t") t = v;
+    else if (k === "v1") sigs.push(v);
+  }
+  if (!t || !/^\d+$/.test(t) || !sigs.length) return false;
+  if (Math.abs(nowSeconds - Number(t)) > toleranceSeconds) return false;   // too old: could be a replay
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(t + "." + payload)));
+  const expected = Array.from(mac, (b) => b.toString(16).padStart(2, "0")).join("");
+  // Compare every character, so the time taken doesn't give the answer away
+  return sigs.some((s) => {
+    if (s.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < s.length; i++) diff |= s.charCodeAt(i) ^ expected.charCodeAt(i);
+    return diff === 0;
+  });
+}
+__name(verifyStripeSignature, "verifyStripeSignature");
+
+async function upsertBillingCustomer(env, row) {
+  await sb_fetch(env, "/billing_customers?on_conflict=user_id", {
+    method: "POST",
+    body: { ...row, updated_at: new Date().toISOString() },
+    prefer: "resolution=merge-duplicates,return=minimal"
+  });
+}
+__name(upsertBillingCustomer, "upsertBillingCustomer");
+
+// The person's Stripe customer, made the first time they buy (so their receipts and refunds stay together)
+async function stripeCustomerFor(env, user) {
+  const rows = await sb_fetch(env, "/billing_customers?user_id=eq." + encodeURIComponent(user.id) + "&select=stripe_customer_id", { prefer: "return=representation" }) || [];
+  if (rows[0] && rows[0].stripe_customer_id) return rows[0].stripe_customer_id;
+  const prof = await sb_fetch(env, "/profiles?id=eq." + encodeURIComponent(user.id) + "&select=display_name", { prefer: "return=representation" }).catch(() => []) || [];
+  const customer = await stripeApi(env, "POST", "/customers", {
+    email: user.email || undefined,
+    name: (prof[0] && prof[0].display_name) || undefined,
+    metadata: { user_id: user.id }
+  });
+  await upsertBillingCustomer(env, { user_id: user.id, stripe_customer_id: customer.id });
+  return customer.id;
+}
+__name(stripeCustomerFor, "stripeCustomerFor");
+
+// Act on one webhook event from Stripe: a Shelf Pass has been paid for
+async function handleStripeEvent(env, event) {
+  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") return;
+  const s = event.data && event.data.object;
+  if (!s || s.mode !== "payment") return;
+  const userId = s.client_reference_id || (s.metadata && s.metadata.user_id);
+  if (!userId) { console.warn("stripe: checkout " + s.id + " has no person"); return; }
+  if (s.payment_status !== "paid") return;   // a slower payment method: wait for async_payment_succeeded
+  // Not a UK billing address: give the money back and add nothing.
+  // (Shelf Passes are UK-only for now, so there's no EU VAT to register for.)
+  const country = s.customer_details && s.customer_details.address && s.customer_details.address.country;
+  if (country && country !== "GB") {
+    try {
+      if (s.payment_intent) await stripeApi(env, "POST", "/refunds", { payment_intent: s.payment_intent, reason: "requested_by_customer", metadata: { why: "not_uk" } });
+    } catch (e) {
+      console.error("stripe: could not refund non-UK checkout " + s.id + ":", e.message);
+      await notifyAdmins(env, { title: "Refund needed", body: "A non-UK Shelf Pass payment couldn't be refunded automatically. Refund it in Stripe: " + s.id }).catch(() => {});
+    }
+    await upsertBillingCustomer(env, { user_id: userId, stripe_customer_id: s.customer || undefined, last_notice: "refused_country" });
+    return;
+  }
+  if (!(s.metadata && s.metadata.item === "shelf_pass")) return;
+  // stripe_session_id is unique, so Stripe sending this twice adds the scans once
+  await sb_fetch(env, "/shelf_credit_purchases?on_conflict=stripe_session_id", {
+    method: "POST",
+    body: { user_id: userId, credits: SHELF_PASS_CREDITS, stripe_session_id: s.id, note: "Shelf Pass" },
+    prefer: "resolution=ignore-duplicates,return=minimal"
+  });
+  await upsertBillingCustomer(env, { user_id: userId, stripe_customer_id: s.customer || undefined, last_notice: null }).catch(() => {});
+}
+__name(handleStripeEvent, "handleStripeEvent");
+
+// Same rules as user_plan() in supabase-plans.sql, for the admin panel's list of everyone
+function planFor(userId, ctx) {
+  if (ctx.adminIds.has(userId)) return { plan: "admin" };
+  const free = ctx.freeById.get(userId);
+  if (free) return { plan: "free_forever", reason: free.reason };
+  if ((ctx.cellarsByUser[userId] || []).some((c) => ctx.adminCellarIds.has(c.id))) return { plan: "free_forever", reason: "cellar" };
+  return { plan: "free" };
+}
+__name(planFor, "planFor");
+
+// A friend link code: 10 letters and numbers that are easy to read out (no 0/O, 1/I/L)
+function makeFriendCode() {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+__name(makeFriendCode, "makeFriendCode");
 __name(usageLimitResponse, "usageLimitResponse");
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1506,6 +1660,146 @@ var worker_default = {
     /* ═══════════════════════════════════════════════════════════
        END PUBLIC WINE PAGES
        ═══════════════════════════════════════════════════════════ */
+
+    /* ═══════════════════════════════════════════════════════════
+       SHELF PASSES AND FREE MEMBERS (see the section of that name near the top)
+       ═══════════════════════════════════════════════════════════ */
+    // ── POST /api/stripe/webhook — Stripe tells us a Shelf Pass has been paid for ──
+    // In Stripe: Developers → Webhooks → Add endpoint
+    //   URL: https://aged-wave-00c3.james-weld.workers.dev/api/stripe/webhook
+    //   Events: checkout.session.completed, checkout.session.async_payment_succeeded
+    if (url.pathname.endsWith("/api/stripe/webhook") && request.method === "POST") {
+      const raw = await request.text();
+      const ok = await verifyStripeSignature(raw, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET).catch(() => false);
+      if (!ok) return new Response(JSON.stringify({ error: "Bad signature" }), { status: 400, headers: { "Content-Type": "application/json" } });
+      let event;
+      try { event = JSON.parse(raw); } catch (e) { return new Response(JSON.stringify({ error: "Bad JSON" }), { status: 400, headers: { "Content-Type": "application/json" } }); }
+      try {
+        await handleStripeEvent(env, event);
+      } catch (e) {
+        // A 500 makes Stripe try again later, so nothing is lost if Supabase or Stripe hiccups
+        console.error("stripe webhook " + event.type + " " + event.id + ":", e.message);
+        return new Response(JSON.stringify({ error: "Could not process" }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ received: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+
+    // ── GET /api/billing/status — the person's plan, this month's use, and Shelf Pass scans ──
+    if (url.pathname.endsWith("/api/billing/status") && request.method === "GET") {
+      const me = await verifyMember(env, request);
+      if (!me) return new Response(JSON.stringify({ error: "MEMBERS_ONLY" }), { status: 401, headers: cors });
+      try {
+        const status = await sb_fetch(env, "/rpc/plan_status", { method: "POST", body: { p_user: me.id }, prefer: "return=representation" });
+        const ready = !!(env.STRIPE_SECRET_KEY && env.STRIPE_PRICE_SHELF_PASS);
+        return new Response(JSON.stringify({ ...status, shelf_pass_price: SHELF_PASS_PRICE, shelf_pass_scans: SHELF_PASS_CREDITS, payments_ready: ready, is_trial: !!me.is_anonymous }), { status: 200, headers: cors });
+      } catch (e) {
+        console.error("billing status:", e.message);
+        return new Response(JSON.stringify({ error: "Plans aren't set up yet (run supabase-plans.sql)", detail: e.message }), { status: 500, headers: cors });
+      }
+    }
+
+    // ── POST /api/billing/checkout — buy a Shelf Pass. Returns { url } of Stripe's payment page. ──
+    if (url.pathname.endsWith("/api/billing/checkout") && request.method === "POST") {
+      const me = await verifyMember(env, request);
+      if (!me) return new Response(JSON.stringify({ error: "MEMBERS_ONLY" }), { status: 401, headers: cors });
+      if (me.is_anonymous) return new Response(JSON.stringify({ error: "SIGN_UP_FIRST" }), { status: 403, headers: cors });
+      try {
+        const priceId = env.STRIPE_PRICE_SHELF_PASS;
+        if (!env.STRIPE_SECRET_KEY || !priceId) return new Response(JSON.stringify({ error: "PAYMENTS_NOT_SET_UP" }), { status: 503, headers: cors });
+        const plan = await sb_fetch(env, "/rpc/user_plan", { method: "POST", body: { p_user: me.id }, prefer: "return=representation" });
+        if (plan && (plan.plan === "admin" || plan.plan === "free_forever")) return new Response(JSON.stringify({ error: "ALREADY_FREE" }), { status: 400, headers: cors });
+        const customer = await stripeCustomerFor(env, me);
+        const session = await stripeApi(env, "POST", "/checkout/sessions", {
+          mode: "payment",
+          customer,
+          client_reference_id: me.id,
+          line_items: [{ price: priceId, quantity: 1 }],
+          success_url: APP_URL + "/?billing=success",
+          cancel_url: APP_URL + "/?billing=cancelled",
+          billing_address_collection: "required",
+          customer_update: { address: "auto", name: "auto" },
+          allow_promotion_codes: true,
+          locale: "en-GB",
+          metadata: { user_id: me.id, item: "shelf_pass" },
+          payment_intent_data: { metadata: { user_id: me.id, item: "shelf_pass" } },
+          custom_text: { submit: { message: "Shelf Passes are for UK customers only, for now. A payment with a billing address outside the UK is refunded automatically." } }
+        });
+        return new Response(JSON.stringify({ url: session.url }), { status: 200, headers: cors });
+      } catch (e) {
+        console.error("billing checkout:", e.message);
+        return new Response(JSON.stringify({ error: "Could not start the payment. Please try again." }), { status: 500, headers: cors });
+      }
+    }
+
+    // ── POST /api/billing/redeem-friend — signed up through a friend link. body: { code } ──
+    if (url.pathname.endsWith("/api/billing/redeem-friend") && request.method === "POST") {
+      const me = await verifyMember(env, request);
+      if (!me) return new Response(JSON.stringify({ error: "MEMBERS_ONLY" }), { status: 401, headers: cors });
+      try {
+        const { code } = await request.json().catch(() => ({}));
+        if (!code || typeof code !== "string" || code.length > 40) return new Response(JSON.stringify({ ok: false, error: "INVALID_LINK" }), { status: 400, headers: cors });
+        const r = await sb_fetch(env, "/rpc/redeem_friend_link", { method: "POST", body: { p_user: me.id, p_code: code.trim().toLowerCase() }, prefer: "return=representation" });
+        return new Response(JSON.stringify(r || { ok: false }), { status: r && r.ok ? 200 : 400, headers: cors });
+      } catch (e) {
+        console.error("redeem friend link:", e.message);
+        return new Response(JSON.stringify({ ok: false, error: "FAILED" }), { status: 500, headers: cors });
+      }
+    }
+
+    // ── PUT /api/admin/free — make someone free for good, or not. body: { user_id, free: true | false } ──
+    // (Your cellar members are free anyway; this is for friends with their own cellar.)
+    if (url.pathname.endsWith("/api/admin/free") && request.method === "PUT") {
+      const { user: admin, reason: _authReason } = await verifyAdmin(env, request);
+      if (!admin) return new Response(JSON.stringify({ error: "Unauthorized", reason: _authReason }), { status: 401, headers: cors });
+      try {
+        const { user_id, free } = await request.json();
+        if (!user_id || typeof free !== "boolean") return new Response(JSON.stringify({ error: "user_id and free (true or false) are required" }), { status: 400, headers: cors });
+        if (free) {
+          await sb_fetch(env, "/free_members?on_conflict=user_id", {
+            method: "POST",
+            body: { user_id, reason: "admin", note: "Set by an admin" },
+            prefer: "resolution=ignore-duplicates,return=minimal"
+          });
+        } else {
+          await sb_fetch(env, "/free_members?user_id=eq." + encodeURIComponent(user_id), { method: "DELETE" });
+        }
+        return new Response(JSON.stringify({ ok: true, free }), { status: 200, headers: cors });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: cors });
+      }
+    }
+
+    // ── Friend links: GET (list), POST { label } (new link), DELETE /api/admin/friend-links/<code> (stop it working) ──
+    if (url.pathname.endsWith("/api/admin/friend-links") && (request.method === "GET" || request.method === "POST")) {
+      const { user: admin, reason: _authReason } = await verifyAdmin(env, request);
+      if (!admin) return new Response(JSON.stringify({ error: "Unauthorized", reason: _authReason }), { status: 401, headers: cors });
+      try {
+        if (request.method === "POST") {
+          const { label } = await request.json().catch(() => ({}));
+          const made = await sb_fetch(env, "/friend_links", {
+            method: "POST",
+            body: { code: makeFriendCode(), label: label ? String(label).slice(0, 80) : null },
+            prefer: "return=representation"
+          });
+          return new Response(JSON.stringify({ ok: true, link: made && made[0] }), { status: 200, headers: cors });
+        }
+        const links = await sb_fetch(env, "/friend_links?select=code,label,uses,created_at,revoked_at&order=created_at.desc", { prefer: "return=representation" }) || [];
+        return new Response(JSON.stringify({ links, base: APP_URL + "/?friend=" }), { status: 200, headers: cors });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: cors });
+      }
+    }
+    if (url.pathname.match(/\/api\/admin\/friend-links\/[^/]+$/) && request.method === "DELETE") {
+      const { user: admin, reason: _authReason } = await verifyAdmin(env, request);
+      if (!admin) return new Response(JSON.stringify({ error: "Unauthorized", reason: _authReason }), { status: 401, headers: cors });
+      try {
+        const code = decodeURIComponent(url.pathname.split("/").pop());
+        await sb_fetch(env, "/friend_links?code=eq." + encodeURIComponent(code), { method: "PATCH", body: { revoked_at: new Date().toISOString() } });
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers: cors });
+      } catch (e) {
+        return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: cors });
+      }
+    }
 
     /* ═══════════════════════════════════════════════════════════
        ACCESS REQUEST (public, no auth)
@@ -2182,17 +2476,24 @@ var worker_default = {
       try {
         const optional = (p) => p.catch((e) => { console.warn("admin people (optional part):", e.message); return null; });
         const monthStart = await sb_fetch(env, "/rpc/usage_month_start", { method: "POST", body: { p_months_back: 0 }, prefer: "return=representation" }).catch(() => null);
-        const [authUsers, profiles, members, cellars, wineRows, usageRows, overrides, defaultRows, trialRows] = await Promise.all([
+        const [authUsers, profiles, members, cellars, wineRows, usageRows, overrides, defaultRows, trialRows, freeRows, passRows] = await Promise.all([
           listAuthUsers(env),
           sbAll(env, "/profiles?select=id,display_name,is_admin"),
           sbAll(env, "/cellar_members?select=cellar_id,user_id,role"),
-          sbAll(env, "/cellars?select=id,name"),
+          sbAll(env, "/cellars?select=id,name,owner_id"),
           sbAll(env, "/wines?select=user_id,created_at"),
           optional(monthStart ? sb_fetch(env, "/rpc/usage_summary", { method: "POST", body: { p_from: monthStart, p_to: null }, prefer: "return=representation" }) : Promise.resolve(null)),
           optional(sb_fetch(env, "/usage_limits?select=user_id,feature,monthly_limit", { prefer: "return=representation" })),
           optional(sb_fetch(env, "/usage_limit_defaults?select=feature,monthly_limit", { prefer: "return=representation" })),
-          optional(sbAll(env, "/api_usage?trial=eq.true&select=user_id"))
+          optional(sbAll(env, "/api_usage?trial=eq.true&select=user_id")),
+          // Plans (supabase-plans.sql); left out if that hasn't been run yet
+          optional(sbAll(env, "/free_members?select=user_id,reason")),
+          optional(sbAll(env, "/shelf_credit_purchases?select=user_id,credits"))
         ]);
+        const plansReady = freeRows !== null && passRows !== null;
+        // Shelf Passes bought, per person and in total
+        const passesBy = {};
+        for (const r of passRows || []) passesBy[r.user_id] = (passesBy[r.user_id] || 0) + 1;
         const profileById = new Map(profiles.map((p) => [p.id, p]));
         const cellarName = new Map(cellars.map((c) => [c.id, c.name]));
         const cellarsByUser = {};
@@ -2216,6 +2517,13 @@ var worker_default = {
         for (const r of defaultRows || []) defaults[r.feature] = r.monthly_limit;
         const overrideMap = {};
         for (const o of overrides || []) overrideMap[o.user_id + ":" + o.feature] = o.monthly_limit;
+        const adminIds = new Set(profiles.filter((p) => p.is_admin).map((p) => p.id));
+        const planCtx = {
+          adminIds,
+          freeById: new Map((freeRows || []).map((r) => [r.user_id, r])),
+          adminCellarIds: new Set(cellars.filter((c) => adminIds.has(c.owner_id)).map((c) => c.id)),
+          cellarsByUser
+        };
         const now = Date.now(), week = 7 * 864e5;
         const trialUsed = new Set((trialRows || []).map((r) => r.user_id));
         const people = [];
@@ -2231,11 +2539,14 @@ var worker_default = {
           if (u.created_at && now - Date.parse(u.created_at) < week) newThisWeek++;
           const fromTrial = trialUsed.has(u.id);
           if (fromTrial) converted++;
+          const plan = plansReady ? planFor(u.id, planCtx) : null;
           const limits = {};
           for (const f of USAGE_FEATURES) {
             const key = u.id + ":" + f;
             limits[f] = key in overrideMap ? { limit: overrideMap[key], source: "user" }
-              : isAdmin ? { limit: null, source: "admin" } : { limit: defaults[f], source: "default" };
+              : isAdmin ? { limit: null, source: "admin" }
+              : plan && plan.plan === "free_forever" ? { limit: null, source: "free_forever" }
+              : { limit: defaults[f], source: "default" };
           }
           const us = usage[u.id] || {};
           people.push({
@@ -2252,7 +2563,9 @@ var worker_default = {
             cellars: cellarsByUser[u.id] || [],
             usage_month: us,
             cost_month: Object.values(us).reduce((s, x) => s + (x.cost_usd || 0), 0),
-            limits
+            limits,
+            plan,
+            shelf_passes: passesBy[u.id] || 0
           });
         }
         const summary = {
@@ -2261,9 +2574,10 @@ var worker_default = {
           trials_active: trialsActive,
           trials_total: trialsTotal,
           converted: trialRows ? converted : null,
-          ai_cost_month: usageRows ? Math.round(aiCostMonth * 100) / 100 : null
+          ai_cost_month: usageRows ? Math.round(aiCostMonth * 100) / 100 : null,
+          shelf_passes: plansReady ? (passRows || []).length : null
         };
-        return new Response(JSON.stringify({ summary, defaults, features: USAGE_FEATURES, people }), { status: 200, headers: cors });
+        return new Response(JSON.stringify({ summary, defaults, plans_ready: plansReady, features: USAGE_FEATURES, people }), { status: 200, headers: cors });
       } catch (e) {
         console.error("admin people:", e.message);
         return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: cors });

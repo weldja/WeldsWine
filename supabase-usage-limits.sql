@@ -1,6 +1,9 @@
 -- Welds Wine Wisdoms — AI usage tracking and per-user limits
 -- Run this once in: supabase.com → your project → SQL Editor → New query
 -- Safe to run again (it only creates what is missing and replaces the functions).
+-- IMPORTANT: if you run this again later, then run supabase-free-trial.sql and
+-- supabase-plans.sql again too, in that order. They replace claim_usage() and
+-- effective_usage_limit(), and the last one run wins.
 --
 -- What it adds:
 --   api_usage             one row for every call the app makes to Claude

@@ -381,6 +381,8 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
         <button class="btn-main" id="retryBtn">Try again</button>
         <a class="btn-main" id="joinBtn" href="/?signup=1" hidden>Create a free account</a>
+        <!-- Out of shelf scans on the free plan: the plan screen in the journal, to buy a Shelf Pass -->
+        <a class="btn-main" id="plusBtn" href="/?plans=1" hidden>Get more shelf scans</a>
         <button class="btn-line" id="errorBackBtn">Back to my photos</button>
       </div>
     </div>
@@ -1079,7 +1081,16 @@ function usageLimitText(b) {
   const used = b && b.limit === 0
     ? 'Shelf scanning is switched off for your account.'
     : 'You’ve used all ' + (b && b.limit) + ' of your shelf scans this month.';
-  return used + (reset && !(b && b.limit === 0) ? ' They reset on ' + reset + '.' : '') + ' Ask an admin if you need more.';
+  // Free plan: a Shelf Pass. A limit an admin set (or an older worker): ask the admin.
+  const more = !b || b.source === 'user' || b.limit === 0 ? ' Ask an admin if you need more.'
+    : b.plan === 'free' ? ' A Shelf Pass adds 10 more, and they never expire.'
+    : ' Ask an admin if you need more.';
+  return used + (reset && !(b && b.limit === 0) ? ' They start again on ' + reset + '.' : '') + more;
+}
+
+// Out of shelf scans on the free plan (not a limit an admin set): offer a Shelf Pass
+function canBuyMore(b) {
+  return !!(b && !b.trial && b.limit !== 0 && b.source !== 'user' && b.plan === 'free');
 }
 
 // The "that didn't work" card, also used for "scanning is for members"
@@ -1104,6 +1115,7 @@ function showScanProblem(code, detail) {
   $('workingLead').hidden = true;
   $('retryBtn').hidden = needsSignIn || code === 'ADMIN_ONLY' || code === 'USAGE_LIMIT';
   $('joinBtn').hidden = !needsSignIn;
+  $('plusBtn').hidden = !(code === 'USAGE_LIMIT' && canBuyMore(lastLimit));
   $('errorCard').hidden = false;
 }
 

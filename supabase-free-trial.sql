@@ -1,6 +1,9 @@
 -- Welds Wine Wisdoms — free trial for visitors (run AFTER supabase-usage-limits.sql)
 -- Run this once in: supabase.com → your project → SQL Editor → New query
 -- Safe to run again.
+-- IMPORTANT: if you've already run supabase-plans.sql, run supabase-plans.sql again
+-- after this file. Both define claim_usage() and effective_usage_limit(), and the
+-- last one run wins: running this one on its own would switch the plans off.
 --
 -- Visitors can try the scanners without an account. Behind the scenes the app
 -- signs them in as a Supabase "anonymous" user (Authentication → Sign In /

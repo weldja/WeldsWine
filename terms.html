@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Terms, Prices and Refunds | Welds Wine Wisdoms</title>
+<meta name="description" content="The terms for Welds Wine Wisdoms: what's free, what a Shelf Pass costs, and refunds."/>
+<link rel="canonical" href="https://weldswine.co.uk/terms.html"/>
+<meta name="robots" content="index, follow"/>
+<meta name="theme-color" content="#5C1525"/>
+<link rel="icon" href="/favicon.ico" sizes="32x32"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  BEFORE TAKING LIVE PAYMENTS: UK consumer law says you must tell customers who
+  they're buying from and give a postal address. Fill in the "Who we are" section
+  below (your name or business name, and an address where letters reach you), and
+  read the whole page through: it's a plain-English starting point, not legal advice.
+  Keep the price here the same as in Stripe and in worker.js (SHELF_PASS_PRICE).
+-->
+<style>
+:root{--burgundy:#8B2439;--burgundy-deep:#5C1525;--cream:#F9F5F0;--charcoal:#2D2420;--text-2:#5F5450;--light-gray:#E8DDD4;--gold-lt:#E2C070}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;font-size:1.0625rem;line-height:1.65;background:var(--cream);color:var(--charcoal);-webkit-font-smoothing:antialiased}
+a{color:var(--burgundy)}
+.hdr{background:var(--burgundy-deep);padding:calc(12px + env(safe-area-inset-top,0px)) 20px 12px}
+.hdr a{font-family:'Lora',Georgia,serif;font-weight:600;color:#F5EDE2;text-decoration:none}
+main{max-width:42rem;margin:0 auto;padding:28px 20px 56px}
+h1{font-family:'Lora',Georgia,serif;font-weight:600;font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.15;color:var(--burgundy-deep)}
+.updated{color:var(--text-2);font-size:.88rem;margin-top:6px}
+h2{font-family:'Lora',Georgia,serif;font-weight:600;font-size:1.3rem;color:var(--burgundy-deep);margin:32px 0 8px}
+p,ul{margin-top:10px}
+ul{padding-left:1.3em}
+li{margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--light-gray);vertical-align:top}
+th{font-weight:600}
+footer{background:var(--burgundy-deep);color:#E8C6CE;font-size:.86rem;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+footer a{color:var(--gold-lt)}
+footer div{max-width:42rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 18px}
+</style>
+</head>
+<body>
+<header class="hdr"><a href="/">Welds Wine Wisdoms</a></header>
+<main>
+  <h1>Terms, prices and refunds</h1>
+  <p class="updated">Last updated 28 November 2026</p>
+
+  <h2>What’s free</h2>
+  <p>Welds Wine Wisdoms is free to use. Some features use paid AI every time, so a free account has monthly allowances:</p>
+  <table>
+    <thead><tr><th>Each month, free</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Wine journal, ratings, map and sharing</td><td>Unlimited</td></tr>
+      <tr><td>Label scans</td><td>100</td></tr>
+      <tr><td>Wine Intel lookups</td><td>10</td></tr>
+      <tr><td>Shelf scans</td><td>2</td></tr>
+    </tbody>
+  </table>
+  <p>Allowances start again on the 1st of each month (UK time). Unused ones don’t carry over.</p>
+  <p>Some people are free members, for example members of our own cellar and friends we’ve invited. Free members have unlimited use and never pay.</p>
+
+  <h2>Shelf Pass: £2.49</h2>
+  <ul>
+    <li>A Shelf Pass gives you 10 extra shelf scans. They’re used only when your free monthly shelf scans have run out, and they never expire.</li>
+    <li>It’s a one-off payment, not a subscription. Nothing renews and you’re never charged again unless you buy another.</li>
+    <li>Payments are taken by <a href="https://stripe.com/gb" rel="noopener">Stripe</a>. We never see or store your card details.</li>
+    <li>Shelf Passes are only available to customers with a UK billing address for now. If you pay with a billing address outside the UK, the payment is refunded automatically and no scans are added.</li>
+    <li>The price includes any VAT that applies.</li>
+  </ul>
+
+  <h2>Refunds</h2>
+  <ul>
+    <li><strong>Changed your mind?</strong> Email us within 14 days of buying a Shelf Pass and we’ll refund it in full, as long as you haven’t used any of its scans.</li>
+    <li><strong>A scan that fails</strong> (for example, if the AI can’t read the photo) doesn’t use up a scan.</li>
+    <li><strong>Charged by mistake?</strong> Email us and we’ll put it right.</li>
+    <li>This doesn’t affect your legal rights as a consumer.</li>
+  </ul>
+
+  <h2>The AI can make mistakes</h2>
+  <p>The scanners use AI (Claude, made by Anthropic) to read labels and price tags and to judge value. It’s usually right, but it can misread a label or a price. Always check the price on the shelf before you buy. Value scores and Wine Intel are opinions to help you choose, not guarantees.</p>
+
+  <h2>Your account</h2>
+  <p>Keep your sign-in details to yourself. You can export your wines at any time from the menu, and ask us to delete your account. Unused Shelf Pass scans can’t be moved to another account.</p>
+
+  <h2>Who we are</h2>
+  <!-- Fill in before taking live payments: your name or business name, and a postal address -->
+  <p>Welds Wine Wisdoms, weldswine.co.uk. Email <a href="mailto:hello@weldswine.co.uk">hello@weldswine.co.uk</a> for anything about payments or refunds; we aim to reply within two working days.</p>
+  <p>These terms are governed by the law of England and Wales.</p>
+</main>
+<footer>
+  <div><span>Welds Wine Wisdoms</span><a href="/">Wine journal</a><a href="/wine-label-scanner.html">Wine label scanner</a><a href="/wine-shelf-scanner.html">Shelf Scanner</a><a href="/terms.html">Terms</a></div>
+</footer>
+</body>
+</html>

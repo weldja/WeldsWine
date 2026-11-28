@@ -501,7 +501,9 @@ async function handleScan(request, env, ctx) {
   // Within this person's monthly shelf-scan limit?
   const claim = await claimUsage(env, caller.user.id, "shelf");
   // trial: a visitor on the free trial; reason "trial_busy" = the daily cap for all trial visitors was hit
-  if (!claim.allowed) return reply(request, 429, { error: "USAGE_LIMIT", used: claim.used, limit: claim.limit, resets_at: claim.resets_at, trial: !!claim.trial, reason: claim.reason || "limit" });
+  // plan (free | free_forever | …) and credits_left (Shelf Pass scans) let the page offer a Shelf Pass
+  if (!claim.allowed) return reply(request, 429, { error: "USAGE_LIMIT", used: claim.used, limit: claim.limit, resets_at: claim.resets_at, trial: !!claim.trial, reason: claim.reason || "limit",
+    plan: claim.plan || null, source: claim.source || null, credits_left: claim.credits_left ?? null });
   const record = (d, ok) => { const p = finishUsage(env, claim, d, ok); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; };
 
   let res;
@@ -565,6 +567,8 @@ async function handleScan(request, env, ctx) {
   result.mode = mode;
   result.budget = budget;
   result.scanned_at = new Date().toISOString();
+  // Paid for with a Shelf Pass scan (the monthly ones had run out): say how many are left
+  if (claim && claim.credit) result.shelf_pass = { used: true, left: claim.credits_left ?? null };
   return reply(request, 200, result);
 }
 

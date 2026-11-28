@@ -52,7 +52,7 @@
   {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://weldswine.co.uk/#organization","name":"Welds Wine Wisdoms","url":"https://weldswine.co.uk/","logo":{"@type":"ImageObject","url":"https://weldswine.co.uk/icon-512.png","width":512,"height":512},"email":"hello@weldswine.co.uk"},{"@type":"WebSite","@id":"https://weldswine.co.uk/#website","name":"Welds Wine Wisdoms","url":"https://weldswine.co.uk/","inLanguage":"en-GB","publisher":{"@id":"https://weldswine.co.uk/#organization"}},{"@type":"WebApplication","@id":"https://weldswine.co.uk/#app","name":"Welds Wine Wisdoms","alternateName":"Welds Wine Scanner","url":"https://weldswine.co.uk/","description":"A free wine scanner and personal wine journal. Photograph any wine label and AI reads the name, region, grape and vintage. Rate wines 1–10, record tasting notes, find the best-value wine on a shop shelf, and share recommendations.","applicationCategory":"LifestyleApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"featureList":["AI wine label scanner","Wine shelf scanner for the best-value bottle","1–10 wine rating system","Tasting notes journal","Wine collection tracker","Interactive map of wine origins","Share wine recommendations"],"inLanguage":"en-GB","publisher":{"@id":"https://weldswine.co.uk/#organization"},"isPartOf":{"@id":"https://weldswine.co.uk/#website"}}]}
   </script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Welds Wine Wisdoms free?","acceptedAnswer":{"@type":"Answer","text":"Yes, it is free. You can try the bottle and shelf scanners straight away without signing up. Create a free account whenever you want to keep your journal: anything you saved while trying it comes with you."}},{"@type":"Question","name":"How does the wine label scanner work?","acceptedAnswer":{"@type":"Answer","text":"Point your phone or laptop camera at the front and back of any wine bottle. AI reads the label and automatically extracts the wine name, region, grape variety, vintage and tasting notes — no typing required."}},{"@type":"Question","name":"What devices does it work on?","acceptedAnswer":{"@type":"Answer","text":"It works on any device with a camera — iPhone, Android, iPad, laptop or desktop. Install it as an app from your browser for the best experience, or use it directly in any modern web browser."}},{"@type":"Question","name":"Can I share wines with friends?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can share individual wine recommendations and join a shared cellar with friends to see each other's finds, ratings, comments and tasting events."}}]}
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Welds Wine Wisdoms free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The wine journal and label scanner are free, and you can try the bottle and shelf scanners straight away without signing up. A free account includes 100 label scans and 2 shelf scans a month. If you need more shelf scans, a Shelf Pass gives you 10 more for £2.49, with no subscription."}},{"@type":"Question","name":"How does the wine label scanner work?","acceptedAnswer":{"@type":"Answer","text":"Point your phone or laptop camera at the front and back of any wine bottle. AI reads the label and automatically extracts the wine name, region, grape variety, vintage and tasting notes — no typing required."}},{"@type":"Question","name":"What devices does it work on?","acceptedAnswer":{"@type":"Answer","text":"It works on any device with a camera — iPhone, Android, iPad, laptop or desktop. Install it as an app from your browser for the best experience, or use it directly in any modern web browser."}},{"@type":"Question","name":"Can I share wines with friends?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can share individual wine recommendations and join a shared cellar with friends to see each other's finds, ratings, comments and tasting events."}}]}
   </script>
   <!-- Preconnect to all external origins to cut DNS/TLS time -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2599,7 +2599,7 @@ body{
         <div class="landing-faq">
           <div class="landing-step-body" style="margin-bottom:16px">
             <h3 class="landing-step-title">Is Welds Wine Wisdoms free?</h3>
-            <div class="landing-step-text">Yes, it is free. You can try the bottle and shelf scanners straight away without signing up. Create a free account whenever you want to keep your journal: anything you saved while trying it comes with you.</div>
+            <div class="landing-step-text">Yes. The wine journal and label scanner are free, and you can try the bottle and shelf scanners straight away without signing up. A free account includes 100 label scans and 2 shelf scans a month. If you need more shelf scans, a Shelf Pass gives you 10 more for £2.49, with no subscription.</div>
           </div>
           <div class="landing-step-body" style="margin-bottom:16px">
             <h3 class="landing-step-title">How does the wine label scanner work?</h3>
@@ -3891,6 +3891,9 @@ async function showApp() {
   // Free trial visitors: show the "create a free account" banner
   updateTrialBanner();
 
+  // Plans: use a friend link, and handle coming back from paying (the YOUR PLAN script)
+  if (typeof _plansAfterSignIn === 'function') _plansAfterSignIn().catch(() => {});
+
   // A new member's first sign-in: let the admins know (the worker announces each person once)
   if (!_isTrialUser() && !(_currentUser.user_metadata && _currentUser.user_metadata.admin_notified) &&
       typeof Scanner !== 'undefined' && Scanner.hasUrl()) {
@@ -4361,6 +4364,20 @@ function closeSignupOverlay() {
 }
 // Arrived with ?signup=1 (e.g. from the Shelf Scanner's "Create free account")
 var _wantSignup = /[?&]signup=1\b/.test(window.location.search);
+
+// Arrived through a friend link (/?friend=<code>): remember it until they have an account.
+// Once they're signed in, _plansAfterSignIn (the YOUR PLAN script) makes them free for good.
+(function () {
+  const m = /[?&]friend=([a-z0-9]{4,40})\b/i.exec(window.location.search);
+  if (!m) return;
+  try { localStorage.setItem('ww_friend_code', m[1].toLowerCase()); } catch (_) {}
+  const q = new URLSearchParams(window.location.search);
+  q.delete('friend');
+  try { history.replaceState(history.state, '', window.location.pathname + (q.toString() ? '?' + q : '')); } catch (_) {}
+  // Tell them on the landing page
+  const eyebrow = document.querySelector('.landing-eyebrow');
+  if (eyebrow) eyebrow.textContent = '🎁 You’ve been invited: create an account and it’s free for good';
+})();
 
 /* ── Forgot password ─────────────────────────────────────── */
 async function handleSendLink() {
@@ -9294,7 +9311,12 @@ function usageLimitText(b, what) {
     : 'You’ve used your free trial ' + what + '. Create a free account to keep going: it takes a minute, and everything you’ve saved is kept.';
   if (b.limit === 0) return 'This is switched off for your account. Ask an admin if you need it.';
   const reset = b.resets_at ? new Date(b.resets_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/London' }) : null;
-  return 'You’ve used all ' + b.limit + ' of your ' + what + ' this month.' + (reset ? ' They reset on ' + reset + '.' : '') + ' Ask an admin if you need more.';
+  // Free plan: a Shelf Pass for shelf scans; other scans just start again next month.
+  // A limit an admin set (or an older worker that doesn't say the plan): ask the admin.
+  const more = b.source === 'user' ? ' Ask an admin if you need more.'
+    : b.plan === 'free' ? (what === 'shelf scans' ? ' A Shelf Pass adds 10 more.' : '')
+    : ' Ask an admin if you need more.';
+  return 'You’ve used all ' + b.limit + ' of your ' + what + ' this month.' + (reset ? ' They start again on ' + reset + '.' : '') + more;
 }
 
 function showScanErrorUI(err) {
@@ -9318,6 +9340,14 @@ function showScanErrorUI(err) {
     setScanFooter([
       {label:'Not now',             cls:'btn-secondary', action:closeScanModal},
       {label:'Create free account', cls:'btn-primary',   action:() => { closeScanModal(); openSignupOverlay(); }}
+    ]);
+    return;
+  }
+  // Out of label scans on the free plan: there's no "Try again" until next month, so show their plan
+  if (m === 'USAGE_LIMIT' && err.limitInfo && err.limitInfo.plan === 'free') {
+    setScanFooter([
+      {label:'Close',     cls:'btn-secondary', action:closeScanModal},
+      {label:'Your plan', cls:'btn-primary',   action:() => { closeScanModal(); openPlans(); }}
     ]);
     return;
   }
@@ -10138,7 +10168,9 @@ function updateKeyBadge() {
           <div class="admin-people-tools">
             <input type="search" id="adminPeopleSearch" placeholder="Search by name or email" aria-label="Search people" oninput="renderAdminPeople()"/>
             <button class="admin-btn-sm admin-btn-create admin-btn-auto" id="adminAddPersonBtn" onclick="toggleAddPerson()">＋ Add person</button>
+            <button class="admin-btn-sm admin-btn-dismiss admin-btn-auto" id="adminFriendLinksBtn" onclick="toggleFriendLinks()">🎁 Friend links</button>
           </div>
+          <div id="adminFriendLinks" class="admin-add-person" hidden></div>
           <div class="admin-people-filters" id="adminPeopleFilters"></div>
           <div id="adminAddPerson" class="admin-add-person" hidden>
             <div class="admin-add-person-title">Add a person</div>
@@ -10234,6 +10266,217 @@ function updateKeyBadge() {
   </div>
 </div>
 
+<!-- ══════════════════════════════════════════════════════════════
+     YOUR PLAN: the free plan, free members, and the Shelf Pass
+     Prices and payments: worker.js ("PLANS AND PAYMENTS"); who pays what:
+     supabase-plans.sql. Opened from the menu, from "limit reached"
+     messages, and with /?plans=1 (the Shelf Scanner links here).
+     ══════════════════════════════════════════════════════════════ -->
+<style>
+.plans-modal{max-width:520px}
+.plans-loading{font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);text-align:center;padding:28px 0}
+.plans-current{background:var(--cream);border:1px solid var(--light-gray);border-radius:var(--r);padding:14px 16px;font-family:var(--font-b);font-size:.9rem;line-height:1.55;color:var(--charcoal)}
+.plans-current strong{font-family:var(--font-d);font-size:1.05rem;color:var(--burgundy-deep);display:block;margin-bottom:2px}
+.plans-notice{margin-top:12px;background:#FFF4E5;border:1px solid #F0C27A;border-radius:var(--r);padding:12px 14px;font-family:var(--font-b);font-size:.86rem;line-height:1.5;color:#6B4A12}
+.plans-h{font-family:var(--font-d);font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--burgundy);margin:20px 0 8px}
+.plans-usage{display:grid;gap:6px;font-family:var(--font-b);font-size:.88rem}
+.plans-usage div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--light-gray)}
+.plans-usage span:last-child{font-weight:600;color:var(--charcoal);white-space:nowrap}
+.plans-usage .full{color:#B23B3B}
+.plans-buy{display:grid;gap:10px;margin-top:14px}
+.plans-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 16px;border-radius:var(--r);border:1.5px solid var(--burgundy);background:var(--ivory);color:var(--burgundy-deep);font-family:var(--font-b);font-size:.92rem;cursor:pointer;text-align:left}
+.plans-btn strong{font-family:var(--font-d);font-size:1rem}
+.plans-btn small{display:block;color:var(--warm-gray);font-size:.78rem;margin-top:2px}
+.plans-btn.main{background:var(--burgundy);color:#fff}
+.plans-btn.main small{color:rgba(255,255,255,.8)}
+.plans-btn:disabled{opacity:.55;cursor:wait}
+.plans-small{font-family:var(--font-b);font-size:.78rem;color:var(--warm-gray);line-height:1.55;margin-top:14px}
+.plans-small a{color:var(--burgundy)}
+.plans-err{font-family:var(--font-b);font-size:.84rem;color:#B23B3B;margin-top:10px;min-height:1em}
+/* Admin panel: plan chips and friend links */
+.admin-chip.plan-free{background:#E2F0E6;color:#1D6438}
+.friend-link-row{border:1px solid var(--light-gray);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;background:var(--ivory)}
+.friend-link-row.stopped{opacity:.6}
+.friend-link-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-family:var(--font-b);font-size:.84rem;margin-bottom:6px}
+.friend-link-top span{color:var(--warm-gray);font-size:.78rem}
+.friend-link-row input{width:100%;font-family:var(--font-b);font-size:.8rem;padding:8px 10px;border:1px solid var(--light-gray);border-radius:8px;background:var(--cream);color:var(--charcoal)}
+.friend-link-btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+</style>
+<div class="modal-overlay" id="plansOverlay" role="dialog" aria-modal="true" aria-labelledby="plansTitle" onclick="if(event.target===this)closePlans()">
+  <div class="modal plans-modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="plansTitle">⭐ Your plan</h2>
+      <button class="modal-close" onclick="closePlans()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="plansBody"><div class="plans-loading">Loading…</div></div>
+  </div>
+</div>
+<script>
+var _planStatus = null;
+
+async function _billingFetch(path, opts) {
+  opts = opts || {};
+  const base = (typeof Scanner !== 'undefined' && Scanner.getProxyUrl) ? Scanner.getProxyUrl() : '';
+  if (!base) throw new Error('Not set up yet');
+  const res = await fetch(base.replace(/\/$/, '') + path, {
+    method: opts.method || 'GET',
+    headers: await _authHeaders(),
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  return { res, data };
+}
+
+async function loadPlanStatus() {
+  const { res, data } = await _billingFetch('/api/billing/status');
+  if (!res.ok) throw new Error(data.error || 'Could not load your plan');
+  _planStatus = data;
+  return data;
+}
+
+function openPlans() {
+  const o = document.getElementById('plansOverlay');
+  o.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  const body = document.getElementById('plansBody');
+  if (_planStatus) renderPlans(); else body.innerHTML = '<div class="plans-loading">Loading…</div>';
+  return loadPlanStatus().then(renderPlans).catch(e => {
+    body.innerHTML = '<div class="plans-loading">' + escHtml(e.message || 'Could not load your plan') + '</div>';
+  });
+}
+function closePlans() {
+  document.getElementById('plansOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function _planDate(s) {
+  return s ? new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }) : '';
+}
+
+function renderPlans() {
+  const s = _planStatus || {};
+  const p = s.plan || {};
+  const body = document.getElementById('plansBody');
+  const scans = s.shelf_pass_scans || 10;
+  let html = '';
+
+  // Where they are now
+  let head;
+  if (p.plan === 'free_forever') {
+    head = p.reason === 'cellar' ? ['You’re a cellar member', 'Everything is free and unlimited for members of the Welds cellar. Nothing to pay, ever.']
+      : p.reason === 'early' ? ['You’re a founding member', 'Thank you for joining early: everything is free and unlimited for you, for good.']
+      : ['You’re a free member', 'A friend of Welds Wine Wisdoms: everything is free and unlimited for you. Nothing to pay, ever.'];
+  } else if (p.plan === 'admin') {
+    head = ['You’re an admin', 'Everything is unlimited, and there’s nothing to pay.'];
+  } else if (p.plan === 'trial') {
+    head = ['You’re trying Welds Wine Wisdoms', 'Create a free account to keep your journal and carry on scanning. Anything you’ve saved comes with you.'];
+  } else {
+    head = ['You’re on the free plan', 'Your journal, label scans and Wine Intel are free each month, with 2 shelf scans. Need more shelf scans? A Shelf Pass adds ' + scans + '.'];
+  }
+  html += '<div class="plans-current"><strong>' + escHtml(head[0]) + '</strong>' + escHtml(head[1]) + '</div>';
+  if (s.last_notice === 'refused_country') {
+    html += '<div class="plans-notice">Your last payment was refunded: Shelf Passes are only for UK billing addresses at the moment.</div>';
+  }
+
+  // This month's use (not needed when everything is unlimited)
+  if (p.plan !== 'admin' && p.plan !== 'free_forever') {
+    const names = { label: 'Label scans', shelf: 'Shelf scans', research: 'Wine Intel lookups' };
+    const f = s.features || {};
+    html += '<div class="plans-h">' + (p.plan === 'trial' ? 'Your free trial' : 'This month') + '</div><div class="plans-usage">';
+    Object.keys(names).forEach(k => {
+      const x = f[k] || {};
+      const full = x.limit !== null && x.limit !== undefined && x.used >= x.limit;
+      const val = (x.limit === null || x.limit === undefined) ? (x.used || 0) + ' used · unlimited' : (x.used || 0) + ' of ' + x.limit;
+      html += '<div><span>' + names[k] + '</span><span' + (full ? ' class="full"' : '') + '>' + escHtml(val) + '</span></div>';
+    });
+    if (s.credits_left > 0) html += '<div><span>Shelf Pass scans left</span><span>' + s.credits_left + '</span></div>';
+    html += '</div>';
+    if (s.resets_at && p.plan !== 'trial') html += '<div class="plans-small" style="margin-top:6px">Monthly scans start again on ' + escHtml(_planDate(s.resets_at)) + '. Shelf Pass scans never run out.</div>';
+  }
+
+  // What they can do next
+  if (p.plan === 'trial') {
+    html += '<div class="plans-buy"><button class="plans-btn main" onclick="closePlans();openSignupOverlay()"><span><strong>Create a free account</strong><small>Keep your journal and carry on scanning</small></span><span>→</span></button></div>';
+  } else if (p.plan === 'free') {
+    const ready = !!s.payments_ready;
+    html += '<div class="plans-buy"><button class="plans-btn main" data-item="shelf_pass"' + (ready ? '' : ' disabled') + '><span><strong>Buy a Shelf Pass</strong><small>' +
+      escHtml(s.shelf_pass_price || '') + ' for ' + scans + ' extra shelf scans, used when your monthly ones run out. They never expire.</small></span><span>→</span></button></div>' +
+      '<div class="plans-err" id="plansErr" role="alert"></div>' +
+      '<div class="plans-small">' + (ready ? '' : '<strong>Payments aren’t switched on yet.</strong> ') +
+      'A one-off payment, handled securely by Stripe: no subscription. For UK customers only, for now. ' +
+      '<a href="/terms.html" target="_blank" rel="noopener">Terms and refunds</a>.</div>';
+  }
+  body.innerHTML = html;
+  body.querySelectorAll('[data-item]').forEach(b => b.onclick = () => startCheckout(b));
+}
+
+async function startCheckout(btn) {
+  const err = document.getElementById('plansErr');
+  if (err) err.textContent = '';
+  if (btn) btn.disabled = true;
+  try {
+    const { res, data } = await _billingFetch('/api/billing/checkout', { method: 'POST', body: { item: 'shelf_pass' } });
+    if (res.ok && data.url) {
+      try { sessionStorage.setItem('ww_credits_before', String((_planStatus && _planStatus.credits_left) || 0)); } catch (_) {}
+      window.location.href = data.url;
+      return;
+    }
+    const why = {
+      SIGN_UP_FIRST: 'Create a free account first, then you can buy a Shelf Pass.',
+      ALREADY_FREE: 'Good news: everything is already free for you.',
+      PAYMENTS_NOT_SET_UP: 'Payments aren’t switched on yet. Please try again soon.'
+    };
+    throw new Error(why[data.error] || data.error || 'Could not start the payment. Please try again.');
+  } catch (e) {
+    if (err) err.textContent = e.message;
+    if (btn) btn.disabled = false;
+  }
+}
+
+// After sign-in (called from showApp): use a friend link, and handle coming back from Stripe
+async function _plansAfterSignIn() {
+  // 1. Signed up through a friend link: make them free for good
+  let code = null;
+  try { code = localStorage.getItem('ww_friend_code'); } catch (_) {}
+  if (code && !_isTrialUser()) {
+    try {
+      const { res, data } = await _billingFetch('/api/billing/redeem-friend', { method: 'POST', body: { code } });
+      if (res.ok && data.ok) {
+        try { localStorage.removeItem('ww_friend_code'); } catch (_) {}
+        _planStatus = null;
+        if (!data.already) showToast('🎁 You’re a free member: everything is unlimited, with nothing to pay');
+      } else if (data.error === 'INVALID_LINK') {
+        try { localStorage.removeItem('ww_friend_code'); } catch (_) {}
+        showToast('That friend link isn’t working any more. Ask your friend for a new one.');
+      }
+    } catch (_) { /* try again next time */ }
+  }
+  // 2. Back from Stripe, or sent here to see the plans
+  const q = new URLSearchParams(window.location.search);
+  const billing = q.get('billing');
+  if (!billing && q.get('plans') !== '1') return;
+  ['billing', 'item', 'plans'].forEach(k => q.delete(k));
+  try { history.replaceState(history.state, '', window.location.pathname + (q.toString() ? '?' + q : '')); } catch (_) {}
+  if (billing === 'cancelled') { showToast('Payment cancelled: nothing was charged'); return; }
+  if (billing === 'success') {
+    showToast('Thank you! Your Shelf Pass is on its way');
+    // Stripe tells the worker a few seconds later: check a few times until the new scans show.
+    // (startCheckout saved how many they had before going to Stripe.)
+    let before = 0;
+    try { before = parseInt(sessionStorage.getItem('ww_credits_before') || '0', 10) || 0; sessionStorage.removeItem('ww_credits_before'); } catch (_) {}
+    await openPlans();
+    for (let i = 0; i < 8; i++) {
+      const s = _planStatus || {};
+      if ((s.credits_left || 0) > before) break;
+      await new Promise(r => setTimeout(r, 2500));
+      try { await loadPlanStatus(); if (document.getElementById('plansOverlay').classList.contains('open')) renderPlans(); } catch (_) {}
+    }
+    return;
+  }
+  openPlans();
+}
+</script>
+
 <!-- MOBILE MENU -->
 <div class="modal-overlay" id="mobileMenuOverlay" style="align-items:flex-end;padding:0">
   <div style="background:var(--ivory);border-radius:var(--rl) var(--rl) 0 0;width:100%;padding:20px 24px 36px;box-shadow:0 -8px 40px rgba(44,20,36,.25)">
@@ -10247,6 +10490,7 @@ function updateKeyBadge() {
     <div style="display:flex;flex-direction:column;gap:4px">
       <button onclick="document.getElementById('openAddModal').click();closeMobileMenu()" style="background:none;border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--charcoal);cursor:pointer;text-align:left;margin-top:4px">➕ Add Wine</button>
       <button onclick="document.getElementById('openQuickAdd').click();closeMobileMenu()" style="background:none;border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--charcoal);cursor:pointer;text-align:left">⚡ Quick Add</button>
+      <button onclick="closeMobileMenu();openPlans()" style="background:none;border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--charcoal);cursor:pointer;text-align:left">⭐ Your plan</button>
       <button id="mobileMenuCellarBtn" onclick="openCellarSettings();closeMobileMenu()" style="background:none;border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--charcoal);cursor:pointer;text-align:left">🍾 Cellar &amp; Members</button>
       <button onclick="document.getElementById('exportBtn').click();closeMobileMenu()" style="background:none;border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--charcoal);cursor:pointer;text-align:left">⬇ Export data</button>
       <button id="mobileMenuAdminBtn" onclick="openAdminPanel();closeMobileMenu()" style="background:none;border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--charcoal);cursor:pointer;text-align:left;display:none">👤 User Management</button>
@@ -11708,7 +11952,22 @@ function renderAdminPeopleSummary() {
     stat(s.new_this_week, 'new this week') +
     stat(s.trials_active, 'free-trial visitors this week') +
     stat(s.converted, 'trials that became members') +
+    (s.shelf_passes === null || s.shelf_passes === undefined ? '' : stat(s.shelf_passes, 'Shelf Passes sold')) +
     stat(s.ai_cost_month === null || s.ai_cost_month === undefined ? null : _fmtCost(s.ai_cost_month), 'AI cost this month (estimate)');
+}
+
+// Plans (supabase-plans.sql): why someone is free, and a chip for the list
+function _freeWhy(reason) {
+  return reason === 'cellar' ? 'they’re in one of your cellars'
+    : reason === 'early' ? 'they had an account on launch day'
+    : reason === 'friend' ? 'they signed up with a friend link'
+    : 'you made them a free member';
+}
+function _planChip(p) {
+  const pl = p.plan;
+  if (!pl || pl.plan === 'admin') return '';
+  if (pl.plan === 'free_forever') return '<span class="admin-chip plan-free" title="Free for good: ' + escHtml(_freeWhy(pl.reason)) + '">Free member</span>';
+  return '';
 }
 
 function _statusChip(p) {
@@ -11765,7 +12024,7 @@ function renderAdminPeople() {
       '<div class="admin-member-avatar" style="background:' + (p.is_admin ? 'var(--burgundy)' : 'var(--warm-gray)') + '">' + escHtml(name.slice(0, 2).toUpperCase()) + '</div>' +
       '<div class="admin-member-details">' +
         '<div class="admin-member-name">' + escHtml(name) +
-          (p.is_admin ? '<span class="admin-chip admin">Admin</span>' : '') + _statusChip(p) +
+          (p.is_admin ? '<span class="admin-chip admin">Admin</span>' : '') + _statusChip(p) + _planChip(p) +
           (isNew(p) ? '<span class="admin-chip">New</span>' : '') + '</div>' +
         '<div class="admin-member-email">' + escHtml(p.email) + '</div>' +
         '<div class="admin-person-facts">' + escHtml('Joined ' + _fmtDate(p.created_at) + ' · last signed in ' + _fmtAgo(p.last_sign_in_at).toLowerCase() + (cellars ? ' · ' + cellars : '')) + '</div>' +
@@ -11814,7 +12073,7 @@ function openPerson(id) {
   const head = document.createElement('div');
   head.className = 'admin-person-head';
   head.innerHTML = '<div class="admin-member-avatar" style="background:' + (p.is_admin ? 'var(--burgundy)' : 'var(--warm-gray)') + '">' + escHtml(name.slice(0, 2).toUpperCase()) + '</div>' +
-    '<div style="min-width:0"><div class="admin-person-name">' + escHtml(name) + (p.is_admin ? '<span class="admin-chip admin">Admin</span>' : '') + _statusChip(p) + (isMe ? '<span class="admin-chip">You</span>' : '') + '</div>' +
+    '<div style="min-width:0"><div class="admin-person-name">' + escHtml(name) + (p.is_admin ? '<span class="admin-chip admin">Admin</span>' : '') + _statusChip(p) + _planChip(p) + (isMe ? '<span class="admin-chip">You</span>' : '') + '</div>' +
     '<div class="admin-member-email">' + escHtml(p.email) + '</div></div>';
   d.appendChild(head);
 
@@ -11838,6 +12097,30 @@ function openPerson(id) {
     d.appendChild(n);
   }
 
+  // Their plan, and the switch that makes a friend free for good
+  if (p.plan && !p.is_admin) {
+    const ph = document.createElement('div'); ph.className = 'admin-section-h'; ph.textContent = 'Plan';
+    d.appendChild(ph);
+    const pl = p.plan;
+    const box = document.createElement('div'); box.className = 'admin-trial-note';
+    if (pl.plan === 'free_forever') {
+      box.textContent = 'Free member: ' + _freeWhy(pl.reason) + '. Everything is unlimited and they never pay.' +
+        (pl.reason === 'cellar' ? ' To change that, remove them from your cellar (Cellars tab).' : '');
+    } else {
+      box.textContent = 'On the free plan.' + (p.shelf_passes ? ' They’ve bought ' + p.shelf_passes + ' Shelf Pass' + (p.shelf_passes === 1 ? '' : 'es') + '.' : '');
+    }
+    d.appendChild(box);
+    if (!(pl.plan === 'free_forever' && pl.reason === 'cellar')) {
+      const makeFree = pl.plan !== 'free_forever';
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'admin-btn-text' + (makeFree ? '' : ' danger');
+      b.style.marginTop = '8px';
+      b.textContent = makeFree ? '🎁 Make ' + name + ' a free member' : 'Remove free membership';
+      b.onclick = () => setFreeMember(p, makeFree);
+      d.appendChild(b);
+    }
+  }
+
   // This month's AI use, with their limits (same controls as the Usage tab)
   const uh = document.createElement('div'); uh.className = 'admin-section-h'; uh.textContent = 'AI use this month and limits';
   d.appendChild(uh);
@@ -11854,7 +12137,9 @@ function openPerson(id) {
     usedEl.className = 'usage-used' + (lim.limit !== null && used >= lim.limit ? ' full' : '');
     usedEl.textContent = lim.limit === null ? 'no limit' : used + ' / ' + lim.limit;
     row.appendChild(usedEl);
-    const defText = p.is_admin ? 'Default (admin: unlimited)' : 'Default (' + _limitWords(defaults[f]) + ')';
+    const defText = p.is_admin ? 'Default (admin: unlimited)'
+      : lim.source === 'free_forever' || (lim.source === 'user' && p.plan && p.plan.plan === 'free_forever') ? 'Default (free member: unlimited)'
+      : 'Default (' + _limitWords(defaults[f]) + ')';
     row.appendChild(_limitControl(lim.limit, lim.source === 'user', defText, async (v) => {
       await _saveUsageLimit('/api/admin/usage-limits', { user_id: p.id, feature: f, limit: v },
         name + ' · ' + USAGE_FEATURE_NAMES[f].toLowerCase() + ': ' + (v === 'default' ? 'default' : _limitWords(v)));
@@ -11891,6 +12176,114 @@ function openPerson(id) {
     n.textContent = 'To delete an admin’s account, remove their admin rights first.';
     d.appendChild(n);
   }
+}
+
+function setFreeMember(p, makeFree) {
+  const name = p.display_name || p.email;
+  adminConfirm({
+    icon: makeFree ? '🎁' : '⚠️',
+    title: makeFree ? 'Make ' + name + ' a free member?' : 'Remove ' + name + '’s free membership?',
+    msg: makeFree
+      ? 'Everything becomes unlimited for them, and they never pay.'
+      : 'They go onto the free plan, with its monthly limits. Any Shelf Pass scans they’ve bought stay theirs.',
+    action: makeFree ? 'Make free member' : 'Remove', danger: !makeFree, busy: 'Saving', failText: 'Could not change their plan',
+    run: async () => {
+      const res = await _adminFetch('/api/admin/free', { method: 'PUT', body: { user_id: p.id, free: makeFree } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || data.reason || 'Failed');
+      showToast(makeFree ? name + ' is now a free member' : name + ' is no longer a free member');
+      loadAdminPeople();
+    }
+  });
+}
+
+/* Friend links: anyone who signs up through one is a free member for good */
+function toggleFriendLinks(force) {
+  const box = document.getElementById('adminFriendLinks');
+  const open = force === undefined ? box.hidden : !!force;
+  box.hidden = !open;
+  document.getElementById('adminFriendLinksBtn').textContent = open ? 'Close' : '🎁 Friend links';
+  if (open) loadFriendLinks();
+}
+
+async function loadFriendLinks() {
+  const box = document.getElementById('adminFriendLinks');
+  box.innerHTML = '<div class="admin-add-person-title">Friend links</div>' +
+    '<div class="admin-form-help" style="margin-bottom:10px">Send a friend one of these links. When they create an account through it, they’re a free member for good: unlimited, never pays. Stop a link at any time; people who already used it stay free.</div>' +
+    '<div class="admin-people-tools" style="margin-bottom:10px"><input type="text" id="adminFriendLabel" maxlength="80" placeholder="Who it’s for (optional), e.g. Book club" aria-label="Who the link is for"/>' +
+    '<button class="admin-btn-sm admin-btn-create admin-btn-auto" id="adminFriendCreateBtn" onclick="createFriendLink()">＋ New link</button></div>' +
+    '<div id="adminFriendList"><div class="admin-empty">Loading…</div></div>';
+  try {
+    const res = await _adminFetch('/api/admin/friend-links');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || data.reason || 'Failed');
+    renderFriendLinks(data.links || [], data.base || (location.origin + '/?friend='));
+  } catch (e) {
+    document.getElementById('adminFriendList').innerHTML = '<div class="admin-empty">' + escHtml('Could not load friend links: ' + (e.message || 'unknown error') + '. Run supabase-plans.sql and deploy the latest worker.js.') + '</div>';
+  }
+}
+
+function renderFriendLinks(links, base) {
+  const list = document.getElementById('adminFriendList');
+  if (!links.length) { list.innerHTML = '<div class="admin-empty">No friend links yet</div>'; return; }
+  list.innerHTML = '';
+  links.forEach(l => {
+    const url = base + l.code;
+    const row = document.createElement('div');
+    row.className = 'friend-link-row' + (l.revoked_at ? ' stopped' : '');
+    row.innerHTML = '<div class="friend-link-top"><strong>' + escHtml(l.label || 'Friend link') + '</strong><span>' +
+      escHtml((l.uses || 0) + (l.uses === 1 ? ' person' : ' people') + ' joined · made ' + _fmtDate(l.created_at) + (l.revoked_at ? ' · stopped' : '')) + '</span></div>' +
+      '<input type="text" readonly value="' + escHtml(url) + '" aria-label="Friend link" onclick="this.select()"/>';
+    if (!l.revoked_at) {
+      const btns = document.createElement('div'); btns.className = 'friend-link-btns';
+      const copy = document.createElement('button');
+      copy.type = 'button'; copy.className = 'admin-btn-sm admin-btn-create admin-btn-auto'; copy.textContent = 'Copy link';
+      copy.onclick = () => _copyFriendLink(url, copy);
+      const stop = document.createElement('button');
+      stop.type = 'button'; stop.className = 'admin-btn-text danger'; stop.textContent = 'Stop this link';
+      stop.onclick = () => stopFriendLink(l);
+      btns.appendChild(copy); btns.appendChild(stop);
+      row.appendChild(btns);
+    }
+    list.appendChild(row);
+  });
+}
+
+function _copyFriendLink(url, btn) {
+  const done = () => { if (btn) { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = 'Copy link'; }, 2000); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(() => showToast(url));
+  else showToast(url);
+}
+
+async function createFriendLink() {
+  const btn = document.getElementById('adminFriendCreateBtn');
+  const label = (document.getElementById('adminFriendLabel').value || '').trim();
+  btn.disabled = true;
+  try {
+    const res = await _adminFetch('/api/admin/friend-links', { method: 'POST', body: { label } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || data.reason || 'Failed');
+    await loadFriendLinks();
+    if (data.link) { _copyFriendLink(location.origin + '/?friend=' + data.link.code); showToast('New friend link made and copied'); }
+  } catch (e) {
+    showToast('Could not make a friend link: ' + (e.message || 'unknown error'));
+    btn.disabled = false;
+  }
+}
+
+function stopFriendLink(l) {
+  adminConfirm({
+    icon: '⚠️', title: 'Stop this friend link?',
+    msg: 'Nobody new can use it to become a free member. The ' + (l.uses || 0) + ' who already joined through it stay free.',
+    action: 'Stop link', danger: true, busy: 'Stopping', failText: 'Could not stop the link',
+    run: async () => {
+      const res = await _adminFetch('/api/admin/friend-links/' + encodeURIComponent(l.code), { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || data.reason || 'Failed');
+      showToast('Friend link stopped');
+      loadFriendLinks();
+    }
+  });
 }
 
 function setAdminFlag(p, makeAdmin) {
