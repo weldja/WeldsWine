@@ -505,8 +505,10 @@ async function sb_fetch(env, path, opts = {}) {
     const err = await res.json().catch(() => ({}));
     throw new Error(`Supabase ${res.status}: ${err.message || res.statusText}`);
   }
-  if (opts.method === "DELETE" || (opts.prefer || "return=minimal") === "return=minimal") return null;
-  return res.json();
+  // "return=minimal" (also inside e.g. "resolution=merge-duplicates,return=minimal") = Supabase sends no body
+  if (opts.method === "DELETE" || /return=minimal/.test(opts.prefer || "return=minimal")) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
 }
 __name(sb_fetch, "sb_fetch");
 function baseEmail(content) {
