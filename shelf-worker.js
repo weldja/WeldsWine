@@ -32,7 +32,7 @@ const ADMIN_ONLY = false;
 const MODEL = "claude-sonnet-5-5";
 
 // Same Supabase project as the journal. The publishable key is public
-// (it is already in index.html), so it is fine to keep it here.
+// (it is already in app.html), so it is fine to keep it here.
 const SUPABASE_URL = "https://phcnswuwrqarikzjvfqd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6FvpnoWmZ8pSFy-GWZfFQw_ciawP5aA";
 

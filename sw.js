@@ -9,11 +9,12 @@
    - Fonts and libraries from other sites: cache-first (they never change)
 ══════════════════════════════════════════════════════════ */
 // Bump this number whenever you want every visitor's saved copies cleared
-const CACHE_NAME = 'www-v3';
+const CACHE_NAME = 'www-v4';
 // Static assets to cache on install
 const PRECACHE = [
+  // The app lives at /app (app.html); / is the small home page (index.html)
+  '/app',
   '/',
-  '/index.html',
   'https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
@@ -61,8 +62,8 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(c => c.put(event.request, clone));
           return res;
         })
-        // Offline: show the saved copy of this page if there is one, otherwise the cellar
-        .catch(() => caches.match(event.request).then(saved => saved || caches.match('/index.html')))
+        // Offline: show the saved copy of this page if there is one, otherwise the app
+        .catch(() => caches.match(event.request).then(saved => saved || caches.match('/app')))
     );
     return;
   }
@@ -102,7 +103,7 @@ self.addEventListener('fetch', event => {
    Push notifications
 ══════════════════════════════════════════════════════════ */
 self.addEventListener('push', event => {
-  let data = { title: '🍷 Welds Wine Wisdoms', body: 'A new wine was added to the cellar', url: '/' };
+  let data = { title: '🍷 Welds Wine Wisdoms', body: 'A new wine was added to the cellar', url: '/app' };
   try {
     if (event.data) data = { ...data, ...JSON.parse(event.data.text()) };
   } catch(e) {
@@ -125,7 +126,7 @@ self.addEventListener('push', event => {
       tag:      data.tag || undefined,
       renotify: !!data.renotify,
       vibrate:  [80, 40, 80],
-      data:     { url: data.url || '/', wineId: data.wineId || null }
+      data:     { url: data.url || '/app', wineId: data.wineId || null }
     })
   );
 });
@@ -134,14 +135,18 @@ self.addEventListener('notificationclick', event => {
   // "Later" button: just dismiss, don't open the app
   if (event.action === 'later') return;
   const d      = event.notification.data || {};
-  const target = d.url || '/';
+  const target = d.url || (d.wineId ? '/app?open=' + encodeURIComponent(d.wineId) : '/app');
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+      // Prefer a window that already has the app (/app) open, then any other page of this site
+      const isApp = c => { try { return /^\/app(\.html)?$/.test(new URL(c.url).pathname); } catch (_) { return false; } };
+      clientList = clientList.slice().sort((a, b) => isApp(b) - isApp(a));
       for (const client of clientList) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
           // App already open: focus it and tell the page which wine to show
           // (postMessage avoids a full reload, unlike client.navigate).
-          if (d.wineId) {
+          // Only the app understands that message; any other page is sent to the app instead.
+          if (d.wineId && isApp(client)) {
             client.postMessage({ type: 'open-wine', wineId: d.wineId });
             return client.focus();
           }
@@ -149,7 +154,7 @@ self.addEventListener('notificationclick', event => {
           return client.focus();
         }
       }
-      // App closed: open at /?open=<wineId> — the page handles the rest.
+      // App closed: open at /app?open=<wineId> — the page handles the rest.
       return clients.openWindow(target);
     })
   );

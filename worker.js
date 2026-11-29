@@ -564,7 +564,7 @@ var templates = {
     html: baseEmail(`
       <p style="font-family:Georgia,serif;font-size:1rem;color:#2C2420;line-height:1.6;margin:0 0 12px">Welcome to ${APP_NAME} \u2014 your personal wine journal.</p>
       <p style="font-family:Georgia,serif;font-size:.92rem;color:#6B5D58;line-height:1.7;margin:0 0 24px">Scan labels, track tastings, build your collection. Every bottle tells a story.</p>
-      ${btn(APP_URL, "Open My Journal")}`)
+      ${btn(APP_URL + "/app", "Open My Journal")}`)
   }), "welcome"),
   invite: /* @__PURE__ */ __name2((url, name) => ({
     subject: `You're invited to ${APP_NAME} \u{1F377}`,
@@ -581,7 +581,7 @@ var templates = {
       <p style="font-family:Georgia,serif;font-size:1rem;color:#2C2420;line-height:1.6;margin:0 0 12px"><strong>${name}</strong> has requested access to ${APP_NAME}.</p>
       <p style="font-family:Georgia,serif;font-size:.92rem;color:#6B5D58;line-height:1.7;margin:0 0 8px"><strong>Email:</strong> ${email}</p>
       ${message ? `<p style="font-family:Georgia,serif;font-size:.92rem;color:#6B5D58;line-height:1.7;margin:0 0 24px;padding:12px;background:#F5EFE6;border-radius:6px;font-style:italic">\u201C${message}\u201D</p>` : ""}
-      ${btn(APP_URL, "Open Admin Panel")}`)
+      ${btn(APP_URL + "/app", "Open Admin Panel")}`)
     };
   }, "access_request_notify"),
   // A new member has joined (open sign-up), sent to the admins
@@ -591,7 +591,7 @@ var templates = {
       <p style="font-family:Georgia,serif;font-size:1rem;color:#2C2420;line-height:1.6;margin:0 0 12px"><strong>${escEmail(rawName) || "Someone"}</strong> has joined ${APP_NAME}.</p>
       <p style="font-family:Georgia,serif;font-size:.92rem;color:#6B5D58;line-height:1.7;margin:0 0 8px"><strong>Email:</strong> ${escEmail(rawEmail)}</p>
       <p style="font-family:Georgia,serif;font-size:.92rem;color:#6B5D58;line-height:1.7;margin:0 0 24px">${fromTrial ? "They tried the app first, then created an account." : "They signed up straight away."}</p>
-      ${btn(APP_URL + "/?admin=people", "Open People")}`)
+      ${btn(APP_URL + "/app?admin=people", "Open People")}`)
   }), "new_member_notify"),
   // Contact form message, sent to the admins only
   contact: /* @__PURE__ */ __name2((rawName, rawEmail, rawMessage) => ({
@@ -706,7 +706,7 @@ async function getAdminEmails(env) {
 __name(getAdminEmails, "getAdminEmails");
 
 // A fresh set-password link for an existing user (Supabase "recovery" link,
-// which makes index.html show the set-password form). Returns { url, error }.
+// which the home page passes on to the app (app.html), which shows the set-password form). Returns { url, error }.
 async function makeSetPasswordLink(env, email) {
   try {
     const linkRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, {
@@ -1035,7 +1035,7 @@ async function runScanAlerts(env) {
     const msgs = squashAlerts(alertMessagesFor(a, ev));
     for (const m of msgs) {
       // A different tag each time, so alerts stack instead of replacing each other
-      const payload = JSON.stringify({ title: m.title, body: m.body, url: "/?admin=activity", tag: "scan-" + Date.now() + "-" + n++ });
+      const payload = JSON.stringify({ title: m.title, body: m.body, url: "/app?admin=activity", tag: "scan-" + Date.now() + "-" + n++ });
       sent += await dispatch_pushes(env, a.subs, payload).catch(() => 0);
     }
   }
@@ -1080,7 +1080,7 @@ function digestContent(s, day) {
     if (places.length) html += p(`<strong>Where from:</strong> ` + places.map((x) => escEmail(x.place) + " (" + x.n + ")").join(", "));
   }
   html += p(`AI cost: ${costText}`, true);
-  html += btn(APP_URL + "/?admin=activity", "Open Activity");
+  html += btn(APP_URL + "/app?admin=activity", "Open Activity");
   return {
     subject: `\u{1F377} ${capFirst(when)}: ${scans ? plural(scans, "scan") : "no scans"}${s.guests ? " (" + plural(s.guests, "guest") + ")" : ""}`,
     html: baseEmail(html),
@@ -1097,7 +1097,7 @@ async function sendDigest(env, target, content) {
     await sendEmail(env, { to: target.email, subject: content.subject, html: content.html }).then(() => done.push("email")).catch((e) => console.error("digest email:", e.message));
   }
   if (target.digest === "push" || target.digest === "both") {
-    const payload = JSON.stringify({ title: content.pushTitle, body: content.pushBody, url: "/?admin=activity", tag: "scan-digest" });
+    const payload = JSON.stringify({ title: content.pushTitle, body: content.pushBody, url: "/app?admin=activity", tag: "scan-digest" });
     if (await dispatch_pushes(env, target.subs || [], payload).catch(() => 0)) done.push("push");
   }
   return done;
@@ -1448,7 +1448,7 @@ h1.wine-name{display:inline}
 .cta-box .cta-alt{margin:14px 0 0;font-family:Inter,sans-serif;font-size:.85rem}
 .cta-box .cta-alt a{color:#E2C070}
 </style></head><body>
-<div class="topbar"><a href="${APP_URL}">🍷 Welds Wine Wisdoms</a><a class="topbar-cta" href="${APP_URL}">Open App</a></div>
+<div class="topbar"><a href="${APP_URL}">🍷 Welds Wine Wisdoms</a><a class="topbar-cta" href="${APP_URL}/app">Open App</a></div>
 <div class="accent"></div>
 <div class="container">
 ${crumbHtml}
@@ -1478,7 +1478,7 @@ function site_cta() {
 __name(site_cta, "site_cta");
 
 function site_footer() {
-  return `<div class="footer"><a href="${APP_URL}">weldswine.co.uk</a> · <a href="${APP_URL}/wine-label-scanner.html">Wine label scanner</a> · <a href="${APP_URL}/wine-shelf-scanner.html">Shelf Scanner</a> · <a href="${APP_URL}/wines">All wines</a></div>`;
+  return `<div class="footer"><a href="${APP_URL}">weldswine.co.uk</a> · <a href="${APP_URL}/wine-label-scanner.html">Wine label scanner</a> · <a href="${APP_URL}/wine-shelf-scanner.html">Shelf Scanner</a> · <a href="${APP_URL}/supermarket-wine-deals.html">Supermarket wine deals</a> · <a href="${APP_URL}/wines">All wines</a></div>`;
 }
 __name(site_footer, "site_footer");
 
@@ -1528,7 +1528,7 @@ function render_wine_list(wines) {
 <link rel="icon" href="/favicon.ico" sizes="32x32"/>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>${LIST_CSS}</style></head><body>
-<div class="topbar"><a href="${APP_URL}">🍷 Welds Wine Wisdoms</a><a class="topbar-cta" href="${APP_URL}">Open App</a></div>
+<div class="topbar"><a href="${APP_URL}">🍷 Welds Wine Wisdoms</a><a class="topbar-cta" href="${APP_URL}/app">Open App</a></div>
 <div class="container">
 <h1>Wine Reviews &amp; Ratings</h1>
 <p class="count">${wines.length} wine${wines.length===1?"":"s"} in our cellar</p>
@@ -1581,7 +1581,7 @@ function render_hub_page(hub, hubs) {
 <link rel="icon" href="/favicon.ico" sizes="32x32"/>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>${LIST_CSS}</style></head><body>
-<div class="topbar"><a href="${APP_URL}">🍷 Welds Wine Wisdoms</a><a class="topbar-cta" href="${APP_URL}">Open App</a></div>
+<div class="topbar"><a href="${APP_URL}">🍷 Welds Wine Wisdoms</a><a class="topbar-cta" href="${APP_URL}/app">Open App</a></div>
 <div class="container">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${APP_URL}/wines">Wines</a> › <span>${esc(hub.name)}</span></nav>
 <h1>${esc(heading)}</h1>
@@ -1638,11 +1638,14 @@ h1{font-family:Lora,Georgia,serif;font-size:1.6rem;font-weight:600;color:#2C0A16
 `;
 
 // When the public Shelf Scanner page (wine-shelf-scanner.html) last changed. Update it when you edit that page.
-const SHELF_PAGE_UPDATED = "2026-11-25";
+const SHELF_PAGE_UPDATED = "2026-11-29";
 // When the public wine label scanner page (wine-label-scanner.html) last changed. Update it when you edit that page.
-const LABEL_PAGE_UPDATED = "2026-11-28";
-// When the homepage's landing screen (the part Google reads) last changed. Update it when you change that wording.
-const HOME_PAGE_UPDATED = "2026-11-28";
+const LABEL_PAGE_UPDATED = "2026-11-29";
+// When the home page (index.html) last changed. Update it when you change that wording.
+// (The app itself is app.html at /app; it is kept out of Google, so it isn't in the sitemap.)
+const HOME_PAGE_UPDATED = "2026-11-29";
+// When the supermarket wine deals page (supermarket-wine-deals.html) last changed. Update it when you edit that page.
+const DEALS_PAGE_UPDATED = "2026-11-29";
 // Google ignores <changefreq> and <priority>, so they are left out. It does use <lastmod>,
 // but only trusts it if it is accurate, so each date is when that page really last changed.
 function render_sitemap(wines) {
@@ -1659,6 +1662,7 @@ function render_sitemap(wines) {
 ${url(APP_URL + "/", HOME_PAGE_UPDATED)}
 ${url(APP_URL + "/wine-label-scanner.html", LABEL_PAGE_UPDATED)}
 ${url(APP_URL + "/wine-shelf-scanner.html", SHELF_PAGE_UPDATED)}
+${url(APP_URL + "/supermarket-wine-deals.html", DEALS_PAGE_UPDATED)}
 ${url(APP_URL + "/wines", newest(wines))}
 ${hubEntries}
 ${entries}
@@ -1859,7 +1863,7 @@ var worker_default = {
               const payload = JSON.stringify({
                 title: "\u{1F514} New access request",
                 body: name + " (" + email + ") wants to join",
-                url: APP_URL + "/?admin=requests",
+                url: APP_URL + "/app?admin=requests",
                 tag: "access-request"
               });
               for (const row of adminSubs) {
@@ -1999,7 +2003,7 @@ var worker_default = {
         // Generate a set-password link. The user already exists at this point,
         // so type must be "recovery": Supabase refuses "invite" links for
         // registered emails. A recovery link also fires PASSWORD_RECOVERY in
-        // index.html, which shows the set-password form.
+        // the app (app.html, via the home page), which shows the set-password form.
         const { url: inviteUrl, error: linkError } = await makeSetPasswordLink(env, email);
         if (linkError) console.error("create-user: " + linkError);
 
@@ -2120,7 +2124,7 @@ var worker_default = {
       const work = notifyAdmins(env, {
         title: "\u{1F389} New member",
         body: name + (member.email ? " (" + member.email + ")" : "") + " has joined",
-        url: APP_URL + "/?admin=people",
+        url: APP_URL + "/app?admin=people",
         tag: "new-member",
         email: templates.new_member_notify(name, member.email, fromTrial)
       }).catch((e) => console.error("new-member notify:", e.message));
@@ -2423,7 +2427,7 @@ var worker_default = {
             const sent = await sendDigest(env, { digest: me.digest === "off" ? "email" : me.digest, email: admin.email, subs: me.subs }, digestContent(summary, day));
             return new Response(JSON.stringify({ ok: sent.length > 0, sent }), { status: 200, headers: cors });
           }
-          const payload = JSON.stringify({ title: "\u{1F514} Scan alerts are working", body: "This is how scan alerts will look on this phone.", url: "/?admin=activity", tag: "scan-test" });
+          const payload = JSON.stringify({ title: "\u{1F514} Scan alerts are working", body: "This is how scan alerts will look on this phone.", url: "/app?admin=activity", tag: "scan-test" });
           const sent = await dispatch_pushes(env, me.subs, payload);
           return new Response(JSON.stringify({ ok: sent > 0, sent, phones: me.subs.length }), { status: 200, headers: cors });
         }
@@ -2888,7 +2892,7 @@ var worker_default = {
         const payload = JSON.stringify({
           title,
           body: bodyText,
-          url: wine_id ? APP_URL + "/?open=" + encodeURIComponent(wine_id) : APP_URL + "/",
+          url: wine_id ? APP_URL + "/app?open=" + encodeURIComponent(wine_id) : APP_URL + "/app",
           tag: (wine_id ? "wine-" + wine_id : "cellar-wine") + "-" + Date.now(),
           renotify: true,
           wineId: wine_id || null
@@ -2933,7 +2937,7 @@ var worker_default = {
         const payload = JSON.stringify({
           title,
           body: bodyText,
-          url: wine_id ? APP_URL + "/?open=" + encodeURIComponent(wine_id) : APP_URL + "/",
+          url: wine_id ? APP_URL + "/app?open=" + encodeURIComponent(wine_id) : APP_URL + "/app",
           tag: (wine_id ? "comment-" + wine_id : "cellar-comment") + "-" + Date.now(),
           renotify: true,
           wineId: wine_id || null

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+
+<!-- ── Search engines ──────────────────────────────────────────
+     A page for people searching for supermarket wine deals, Clubcard wine
+     prices and Nectar wine prices. It leads to the Shelf Scanner.
+     Keep the title under about 60 characters and the description under
+     about 160, or Google cuts them short.
+     If you change this page, also change DEALS_PAGE_UPDATED in worker.js
+     so the sitemap tells Google.                                  -->
+<title>Supermarket Wine Deals: Is the Clubcard Price a Bargain?</title>
+<meta name="description" content="Clubcard prices, Nectar prices and wine offers tell you the discount, not whether the wine is worth it. Photograph the shelf and see the real bargains, free."/>
+<link rel="canonical" href="https://weldswine.co.uk/supermarket-wine-deals.html"/>
+<meta name="robots" content="index, follow, max-image-preview:large"/>
+
+<!-- ── How the page looks when shared (WhatsApp, Facebook, X …) ── -->
+<meta property="og:type" content="article"/>
+<meta property="og:site_name" content="Welds Wine Wisdoms"/>
+<meta property="og:locale" content="en_GB"/>
+<meta property="og:title" content="Supermarket wine deals: is that Clubcard or Nectar price really a bargain?"/>
+<meta property="og:description" content="Photograph the wine shelf. It reads every normal and loyalty price and shows which deals are genuinely good wine for the money."/>
+<meta property="og:url" content="https://weldswine.co.uk/supermarket-wine-deals.html"/>
+<meta property="og:image" content="https://weldswine.co.uk/wine-shelf-scanner.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="A wine shelf with each wine coloured from green for good value to red for poor value"/>
+<meta name="twitter:card" content="summary_large_image"/>
+
+<meta name="theme-color" content="#5C1525"/>
+<link rel="icon" href="/favicon.ico" sizes="32x32"/>
+<link rel="apple-touch-icon" href="/icon-192.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ── Structured data. The FAQ answers here must match the visible FAQ
+     further down. If you change one, change the other.               -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://weldswine.co.uk/supermarket-wine-deals.html#page",
+      "url": "https://weldswine.co.uk/supermarket-wine-deals.html",
+      "name": "Supermarket wine deals: is the Clubcard or Nectar price really a bargain?",
+      "description": "Why a loyalty price or wine offer is not the same as good value, and how to check a whole supermarket wine shelf from one photo with the free Shelf Scanner.",
+      "inLanguage": "en-GB",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://weldswine.co.uk/images/wine-shelf-scanner-heat-map-example.jpg",
+        "width": 920,
+        "height": 825
+      },
+      "about": { "@id": "https://weldswine.co.uk/wine-shelf-scanner.html#app" },
+      "publisher": { "@id": "https://weldswine.co.uk/#organization" },
+      "isPartOf": { "@id": "https://weldswine.co.uk/#website" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Welds Wine Wisdoms", "item": "https://weldswine.co.uk/" },
+        { "@type": "ListItem", "position": 2, "name": "Shelf Scanner", "item": "https://weldswine.co.uk/wine-shelf-scanner.html" },
+        { "@type": "ListItem", "position": 3, "name": "Supermarket wine deals", "item": "https://weldswine.co.uk/supermarket-wine-deals.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a Clubcard or Nectar wine price always a good deal?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not always. A loyalty price tells you how much is off, not whether the wine is good for what you pay. An ordinary wine with money off can still be poorer value than a better wine at full price on the shelf below. The Shelf Scanner judges each wine on quality for the price you would pay, not on the size of the discount." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the Shelf Scanner work in Tesco and Sainsbury's?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. It works from your photos, so it works in any shop where the bottles and price tags are in the picture: Tesco, Sainsbury's, Asda, Morrisons, Waitrose, M&S, Co-op, Aldi, Lidl and independent wine shops. Choose the shop before you scan, or leave it and it will work it out if a sign or tag shows the name." }
+        },
+        {
+          "@type": "Question",
+          "name": "What if I don't have a loyalty card?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Untick the loyalty card box before you scan. The Shelf Scanner then judges every wine on the normal price, so it won't recommend a wine that is only good value with a card you don't have." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it read 'was' and 'now' offer prices?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Where a tag shows a normal price and a lower loyalty or offer price, it records both. With the loyalty card box ticked, value is judged on the lower price; unticked, on the normal price. If the second price isn't actually lower, it is ignored." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it connected with the supermarkets?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Welds Wine Wisdoms is independent and is not connected with Tesco, Sainsbury's or any other shop. It doesn't look up online prices: it reads the prices in your photo, so it shows what that shelf costs today." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Your first shelf scan is free and needs no sign-up or app download. It runs in your phone's web browser." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+/* Colours and fonts are the same as the rest of Welds Wine Wisdoms */
+:root{
+  --burgundy:#8B2439; --burgundy-deep:#5C1525; --parchment:#F5EDE2; --cream:#F9F5F0; --ivory:#FFFFFF;
+  --charcoal:#2D2420; --text-2:#5F5450; --light-gray:#E8DDD4; --gold:#C9A34A; --gold-lt:#E2C070; --gold-text:#8A6A1F;
+  --font-d:'Lora',Georgia,serif; --font-b:'Inter',system-ui,-apple-system,sans-serif;
+  --r:10px; --rl:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:var(--font-b);font-size:1.0625rem;background:var(--cream);color:var(--charcoal);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--burgundy)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+img,svg{max-width:100%}
+
+/* Header bar, as on the rest of the site */
+.hdr{background:var(--burgundy-deep);color:var(--parchment);padding:calc(12px + env(safe-area-inset-top,0px)) 20px 12px}
+.hdr-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-family:var(--font-d);font-size:1.1rem;font-weight:600;color:var(--parchment);text-decoration:none}
+.hdr a.nav{color:var(--gold-lt);font-size:.9rem;text-decoration:none}
+.hdr a.nav:hover{text-decoration:underline}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.wrap.measure > *{max-width:38rem}
+
+.crumbs{font-size:.82rem;color:var(--text-2);padding-top:18px}
+.crumbs a{color:var(--text-2)}
+
+/* Hero */
+.hero{display:grid;gap:28px;padding:20px 0 44px;align-items:center}
+@media (min-width:900px){.hero{grid-template-columns:1fr 1fr;gap:48px;padding:36px 0 64px}}
+h1{font-family:var(--font-d);font-weight:600;font-size:clamp(2rem,5.2vw,3rem);line-height:1.12;letter-spacing:-.01em;color:var(--burgundy-deep)}
+.lead{font-size:1.15rem;line-height:1.6;color:#3D3330;margin-top:16px;max-width:38rem}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:25px;font-weight:600;font-size:1rem;text-decoration:none}
+.btn-main{background:var(--burgundy);color:#fff}
+.btn-main:hover{background:var(--burgundy-deep)}
+.btn-line{border:1.5px solid var(--burgundy);color:var(--burgundy)}
+.btn-line:hover{background:#fff}
+.status{margin-top:16px;font-size:.88rem;color:var(--text-2)}
+.status strong{color:var(--gold-text);font-weight:600}
+
+.fig{margin:0;background:#fff;border:1px solid var(--light-gray);border-radius:var(--rl);padding:10px}
+.fig img{display:block;width:100%;height:auto;border-radius:var(--r)}
+.fig figcaption{font-size:.84rem;color:var(--text-2);padding:10px 4px 2px}
+
+/* Sections */
+section.block{padding:44px 0;border-top:1px solid var(--light-gray)}
+h2{font-family:var(--font-d);font-weight:600;font-size:clamp(1.5rem,3.4vw,2rem);line-height:1.2;color:var(--burgundy-deep)}
+h3{font-family:var(--font-d);font-weight:600;font-size:1.15rem;line-height:1.3}
+.block p{margin-top:12px}
+
+/* Two-price example */
+.tags{display:grid;gap:16px;margin-top:24px}
+@media (min-width:760px){.tags{grid-template-columns:1fr 1fr}}
+.tag{background:#fff;border:1px solid var(--light-gray);border-radius:var(--rl);padding:18px 20px}
+.tag-name{font-weight:600}
+.tag-prices{display:flex;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap}
+.tag-now{font-family:var(--font-d);font-size:1.6rem;font-weight:600;color:var(--burgundy-deep)}
+.tag-was{color:var(--text-2);text-decoration:line-through}
+.tag-card{font-size:.78rem;font-weight:600;color:var(--gold-text);background:#FBF3E0;border:1px solid rgba(201,163,74,.45);border-radius:12px;padding:2px 9px}
+.tag-verdict{margin-top:12px;padding-top:12px;border-top:1px solid var(--light-gray);color:#3D3330;font-size:.95rem}
+.tag-verdict strong{color:var(--charcoal)}
+.tag-score{display:inline-block;min-width:44px;text-align:center;border-radius:12px;padding:1px 8px;font-weight:600;font-size:.85rem;margin-right:6px}
+.score-good{background:#0B8A3E;color:#fff}
+.score-poor{background:#FF7A1A;color:#2D2420}
+.note{font-size:.84rem;color:var(--text-2);margin-top:14px}
+
+/* Lists of points */
+.points{list-style:none;display:grid;gap:4px 40px;margin-top:22px}
+@media (min-width:760px){.points{grid-template-columns:1fr 1fr}}
+.points li{padding:16px 0;border-bottom:1px solid var(--light-gray)}
+.points strong{display:block;font-size:1.02rem}
+.points span{display:block;color:#3D3330;margin-top:4px}
+
+/* How it works: a real sequence, so it is numbered */
+.steps{list-style:none;counter-reset:s;display:grid;gap:22px;margin-top:24px}
+@media (min-width:760px){.steps{grid-template-columns:repeat(3,1fr);gap:32px}}
+.steps li{counter-increment:s;position:relative;padding-top:52px}
+.steps li::before{content:counter(s);position:absolute;top:0;left:0;width:40px;height:40px;border-radius:20px;background:var(--burgundy-deep);color:var(--gold-lt);font-family:var(--font-d);font-weight:600;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+.steps p{margin-top:6px;color:#3D3330}
+
+/* Shop by shop */
+.shops{margin-top:22px;border-collapse:collapse;width:100%;max-width:44rem;font-size:.98rem}
+.shops th,.shops td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--light-gray);vertical-align:top}
+.shops th{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);font-weight:600}
+.shops td:first-child{font-weight:600;white-space:nowrap}
+
+/* Honest note */
+.check{background:#fff;border:1px solid var(--light-gray);border-left:4px solid var(--gold);border-radius:var(--r);padding:18px 20px;margin-top:22px}
+.check p:first-child{margin-top:0}
+
+/* FAQ */
+.faq{margin-top:20px}
+.faq details{border-bottom:1px solid var(--light-gray)}
+.faq summary{cursor:pointer;list-style:none;padding:16px 32px 16px 0;position:relative;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:1.4rem;font-weight:400;color:var(--burgundy)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 18px;color:#3D3330}
+
+.closing{padding:48px 0 56px}
+.small-print{font-size:.8rem;color:var(--text-2);margin-top:28px}
+footer{background:var(--burgundy-deep);color:#E8C6CE;font-size:.86rem;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+footer a{color:var(--gold-lt)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:0}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="/">Welds Wine Wisdoms</a>
+    <a class="nav" href="/app">Open my wine journal</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Welds Wine Wisdoms</a> / <a href="/wine-shelf-scanner.html">Shelf Scanner</a> / Supermarket wine deals</nav>
+
+    <div class="hero">
+      <div>
+        <h1>Supermarket wine deals: is that Clubcard or Nectar price really a bargain?</h1>
+        <p class="lead">A loyalty price or a “was £10, now £7” ticket tells you how much is off. It doesn’t tell you whether the wine was worth £10 in the first place. Take a photo of the shelf and the Shelf Scanner reads every normal and loyalty price, then shows you which deals are genuinely good wine for the money.</p>
+        <div class="ctas">
+          <a class="btn btn-main" href="/shelf.html">Check a shelf free</a>
+          <a class="btn btn-line" href="#discount">Why the discount isn’t enough</a>
+        </div>
+        <p class="status"><strong>No sign-up, no app.</strong> Your first shelf scan is free, in your phone’s web browser.</p>
+      </div>
+
+      <figure class="fig">
+        <picture>
+          <source srcset="/images/wine-shelf-scanner-heat-map-example.webp" type="image/webp"/>
+          <img src="/images/wine-shelf-scanner-heat-map-example.jpg"
+               width="920" height="825" decoding="async" fetchpriority="high"
+               alt="Photo of a UK supermarket red wine shelf. Each wine is outlined in green, yellow, orange or red to show its value, the three best buys are numbered 1 to 3, and three poor-value wines are marked with a cross."/>
+        </picture>
+        <figcaption>A real Shelf Scanner result from a UK supermarket: every wine coloured from best value (green) to worst (red), with the three best buys numbered. <a href="/wine-shelf-scanner.html#example">How to read it</a>.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section class="block" id="discount" aria-labelledby="discount-h">
+    <div class="wrap measure">
+      <h2 id="discount-h">Why a discount isn’t the same as good value</h2>
+      <p>Supermarket wine shelves are full of money-off tickets: loyalty card prices, “was” and “now” prices, and multibuy deals. Each one is a real saving on that bottle. But the size of the saving says nothing about what’s in the bottle.</p>
+      <p>Here is the kind of choice the Shelf Scanner sorts out. These two tags are made up to show the idea, but you’ll see pairs like them on most wine shelves:</p>
+    </div>
+    <div class="wrap">
+      <div class="tags">
+        <div class="tag">
+          <div class="tag-name">A big-brand Australian Shiraz</div>
+          <div class="tag-prices"><span class="tag-now">£6.00</span><span class="tag-card">Loyalty price</span><span class="tag-was">£9.00</span></div>
+          <p class="tag-verdict"><span class="tag-score score-poor">4/10</span><strong>A third off, but an ordinary wine.</strong> Made to a price and often on offer; £6 is roughly what it’s worth.</p>
+        </div>
+        <div class="tag">
+          <div class="tag-name">A Côtes du Rhône from a well-regarded grower</div>
+          <div class="tag-prices"><span class="tag-now">£8.50</span></div>
+          <p class="tag-verdict"><span class="tag-score score-good">8/10</span><strong>No offer, but the better buy.</strong> Drinks like a much dearer bottle, at a normal everyday price.</p>
+        </div>
+      </div>
+      <p class="note">An illustration, not real wines or prices. The scores show how the Shelf Scanner rates value: quality for the price you would pay.</p>
+    </div>
+    <div class="wrap measure">
+      <ul class="points">
+        <li><strong>A dull wine on offer is still a dull wine</strong><span>A discount only makes a wine good value if it’s good at its normal price.</span></li>
+        <li><strong>Big brands are rarely the bargain</strong><span>Mass-market brands are often on offer, and part of what you pay for is the name on the label.</span></li>
+        <li><strong>The cheapest bottle is rarely the best value</strong><span>A few pounds more often buys a much better wine. Value is quality for the money, not the lowest price.</span></li>
+        <li><strong>Good buys hide on the bottom shelf</strong><span>The bottles at eye level are not always the best value on the shelf. The scanner reads every row.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="how-it-works" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">How the Shelf Scanner checks a deal</h2>
+      <ol class="steps">
+        <li>
+          <h3>Tick your loyalty card</h3>
+          <p>Got a Clubcard, Nectar or another loyalty card for that shop? Leave the loyalty box ticked. No card? Untick it, and every wine is judged on the normal price.</p>
+        </li>
+        <li>
+          <h3>Photograph the shelf</h3>
+          <p>One wide photo, then close-ups of each row so the tags are sharp. Up to six photos. Every wine is matched to its tag, with its normal price and any loyalty or offer price.</p>
+        </li>
+        <li>
+          <h3>See the real bargains</h3>
+          <p>Each wine is scored for quality, then for value at the price you would pay. You get the three best buys with a plain reason for each, and the wines where you’re paying for the name.</p>
+        </li>
+      </ol>
+    </div>
+    <div class="wrap measure">
+      <p style="margin-top:28px">You can also ask for the best wine <strong>within a budget</strong> (say, up to £10), or <strong>the best wine for a treat</strong>, and narrow the picks to red, white or rosé. <a href="/wine-shelf-scanner.html">More about the Shelf Scanner</a>.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="shops-h">
+    <div class="wrap measure">
+      <h2 id="shops-h">Loyalty prices, shop by shop</h2>
+      <p>The Shelf Scanner isn’t tied to any one supermarket. It reads whatever is printed on the tags in your photo. Pick the shop before you scan, and the results name its loyalty scheme:</p>
+      <table class="shops">
+        <thead><tr><th scope="col">Shop</th><th scope="col">Loyalty price shown as</th></tr></thead>
+        <tbody>
+          <tr><td>Tesco</td><td>Clubcard price</td></tr>
+          <tr><td>Sainsbury’s</td><td>Nectar price</td></tr>
+          <tr><td>Asda</td><td>Asda Rewards</td></tr>
+          <tr><td>Morrisons</td><td>More Card</td></tr>
+          <tr><td>Waitrose</td><td>myWaitrose</td></tr>
+          <tr><td>M&amp;S</td><td>Sparks</td></tr>
+          <tr><td>Co-op</td><td>Member price</td></tr>
+          <tr><td>Aldi, Lidl and others</td><td>Offer prices are read in the same way, and any shop’s loyalty price is simply called the loyalty price</td></tr>
+        </tbody>
+      </table>
+      <p>Whichever shop you’re in, the rule is the same: with the loyalty box ticked, value is judged on the lower price where there is one; unticked, on the normal price. A second price that isn’t actually lower is ignored.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="trust-h">
+    <div class="wrap measure">
+      <h2 id="trust-h">Honest about what it can and can’t do</h2>
+      <div class="check">
+        <p>The Shelf Scanner uses AI (Claude, made by Anthropic) to read your photos and judge each wine. It reads small price tags well, but glare, blur or a tag half-hidden behind a bottle can still trip it up.</p>
+        <p>Every wine is marked with how sure the reading is, anything doubtful is flagged for you to check, and it never makes up a price it couldn’t read. If it doesn’t know a wine, it says so. <strong>Always check the shelf tag before you buy.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="faq-h">
+    <div class="wrap measure">
+      <h2 id="faq-h">Questions</h2>
+      <!-- Keep these answers the same as the FAQ in the structured data at the top of the page -->
+      <div class="faq">
+        <details>
+          <summary>Is a Clubcard or Nectar wine price always a good deal?</summary>
+          <p>Not always. A loyalty price tells you how much is off, not whether the wine is good for what you pay. An ordinary wine with money off can still be poorer value than a better wine at full price on the shelf below. The Shelf Scanner judges each wine on quality for the price you would pay, not on the size of the discount.</p>
+        </details>
+        <details>
+          <summary>Does the Shelf Scanner work in Tesco and Sainsbury’s?</summary>
+          <p>Yes. It works from your photos, so it works in any shop where the bottles and price tags are in the picture: Tesco, Sainsbury’s, Asda, Morrisons, Waitrose, M&amp;S, Co-op, Aldi, Lidl and independent wine shops. Choose the shop before you scan, or leave it and it will work it out if a sign or tag shows the name.</p>
+        </details>
+        <details>
+          <summary>What if I don’t have a loyalty card?</summary>
+          <p>Untick the loyalty card box before you scan. The Shelf Scanner then judges every wine on the normal price, so it won’t recommend a wine that is only good value with a card you don’t have.</p>
+        </details>
+        <details>
+          <summary>Does it read “was” and “now” offer prices?</summary>
+          <p>Yes. Where a tag shows a normal price and a lower loyalty or offer price, it records both. With the loyalty card box ticked, value is judged on the lower price; unticked, on the normal price. If the second price isn’t actually lower, it is ignored.</p>
+        </details>
+        <details>
+          <summary>Is it connected with the supermarkets?</summary>
+          <p>No. Welds Wine Wisdoms is independent and is not connected with Tesco, Sainsbury’s or any other shop. It doesn’t look up online prices: it reads the prices in your photo, so it shows what that shelf costs today.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes. Your first shelf scan is free and needs no sign-up or app download. It runs in your phone’s web browser.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block closing" aria-labelledby="go-h">
+    <div class="wrap measure">
+      <h2 id="go-h">Next time you see a wine offer</h2>
+      <p>Before you reach for the biggest discount, photograph the shelf. In a few seconds you’ll know which offers are worth it, and which full-price bottle beats them all.</p>
+      <div class="ctas">
+        <a class="btn btn-main" href="/shelf.html">Check a shelf free</a>
+        <a class="btn btn-line" href="/">About Welds Wine Wisdoms</a>
+      </div>
+      <p class="small-print">Welds Wine Wisdoms is independent and not connected with, or endorsed by, any shop named on this page. Clubcard, Nectar and the other scheme names belong to their owners and are used here only to describe the prices the Shelf Scanner can read.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Welds Wine Wisdoms</span>
+    <nav aria-label="Site"><a href="/">Wine journal</a><a href="/wine-label-scanner.html">Wine label scanner</a><a href="/wine-shelf-scanner.html">Shelf Scanner</a><a href="/supermarket-wine-deals.html">Supermarket wine deals</a><a href="/wines">Wines we’ve rated</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

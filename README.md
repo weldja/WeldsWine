@@ -3,13 +3,20 @@
 A personal wine tasting journal with AI label scanning.
 Hosted free on GitHub Pages. AI scanning via Cloudflare Worker (free tier).
 
+**Which file is which**
+- `index.html` (weldswine.co.uk/) — the small home page that Google reads. Signed-in people, the installed
+  home-screen app and app links (shared wines, invites, sign-in emails) are passed straight on to `/app`.
+- `app.html` (weldswine.co.uk/app) — the wine journal app itself. Kept out of Google with a `noindex` tag.
+- `shelf.html` — the Shelf Scanner app (also `noindex`).
+- `wine-label-scanner.html`, `wine-shelf-scanner.html`, `supermarket-wine-deals.html` — public guide pages for Google.
+
 ---
 
 ## One-time Setup
 
-### Step 1 — Add your Cloudflare Worker URL to index.html
+### Step 1 — Add your Cloudflare Worker URL to app.html
 
-Open `index.html` in any text editor and find this line (around line 630):
+Open `app.html` in any text editor and find this line (around line 630):
 
 ```js
 const WORKER_URL = 'PASTE_WORKER_URL_HERE';
@@ -52,7 +59,7 @@ Your app will be live at: `https://YOUR_USERNAME.github.io/wine-wisdoms/`
 ## Cloudflare Worker (AI Proxy)
 
 The `cloudflare-worker.js` file is the AI proxy. It's already deployed — 
-you just need to put its URL in `index.html` as shown above.
+you just need to put its URL in `app.html` as shown above.
 
 If you need to redeploy it:
 1. Open `cloudflare-worker.js`, make sure your Anthropic key is on line ~11

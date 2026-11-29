@@ -23,7 +23,7 @@
 <!-- Same Supabase library as the journal, so you stay signed in -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-/* Colours and fonts copied from the journal (index.html) so this page looks like part of the same site */
+/* Colours and fonts copied from the journal (app.html) so this page looks like part of the same site */
 :root{
   --burgundy:#8B2439; --burgundy-deep:#5C1525; --parchment:#F5EDE2; --cream:#F9F5F0; --ivory:#FFFFFF;
   --charcoal:#2D2420; --text-2:#5F5450; --light-gray:#E8DDD4; --gold:#C9A34A; --gold-lt:#E2C070; --gold-text:#8A6A1F;
@@ -249,7 +249,7 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
 
 <header class="hdr">
   <div class="hdr-in">
-    <a class="hdr-back" href="/" id="backLink">
+    <a class="hdr-back" href="/app" id="backLink">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       <span id="backLabel">Back to my journal</span>
     </a>
@@ -281,7 +281,7 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
 
     <!-- Shown to visitors who aren't signed in: they can look round, but scanning is for members -->
     <div class="card" id="visitorNote" hidden>
-      <p class="small" style="color:var(--charcoal)"><strong>Try it free, no sign-up needed.</strong> Take your photos and tap the button below. Already have an account? <a href="/">Sign in</a> first. <a href="/wine-shelf-scanner.html">How does it work?</a></p>
+      <p class="small" style="color:var(--charcoal)"><strong>Try it free, no sign-up needed.</strong> Take your photos and tap the button below. Already have an account? <a href="/app?signin=1">Sign in</a> first. <a href="/wine-shelf-scanner.html">How does it work?</a></p>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -380,7 +380,7 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
       <p class="small" style="margin-top:6px;color:var(--charcoal)" id="errorText"></p>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
         <button class="btn-main" id="retryBtn">Try again</button>
-        <a class="btn-main" id="joinBtn" href="/?signup=1" hidden>Create a free account</a>
+        <a class="btn-main" id="joinBtn" href="/app?signup=1" hidden>Create a free account</a>
         <button class="btn-line" id="errorBackBtn">Back to my photos</button>
       </div>
     </div>
@@ -484,7 +484,7 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
 <script>
 /* ══════════════════════════════════════════════════════════════
    Shelf Scanner page
-   This page is separate from the journal (index.html). It reads
+   This page is separate from the journal (app.html). It reads
    who you are and the wines in your cellar from Supabase, to spot
    wines you already know, but it never changes your wines itself:
    "Add to my cellar" hands the wine to the journal's Add Wine form.
@@ -944,7 +944,7 @@ async function runScan() {
 }
 
 // Captcha (Cloudflare Turnstile) for the trial sign-in. Same site key as in
-// index.html; leave it empty while captcha is off in Supabase.
+// app.html; leave it empty while captcha is off in Supabase.
 const TURNSTILE_SITE_KEY = '0x4AAAAAAGSTQExBwmzC05CX';
 let turnstileLoading = null;
 function loadTurnstile() {
@@ -1066,6 +1066,7 @@ async function startTrial() {
     if (error || !data || !data.user) { console.warn('[shelf] free trial not available:', error && error.message); return false; }
     $('visitorNote').hidden = true;
     $('backLabel').textContent = 'Back to my journal';
+    $('backLink').href = '/app';
     loadCellar();
     return true;
   } catch (e) { console.warn('[shelf] free trial not available:', e); return false; }
@@ -1902,7 +1903,7 @@ async function addToCellar(w, btn) {
     return;
   }
   // Same tab, so the back button brings you straight back to these results
-  location.href = '/?import=1';
+  location.href = '/app?import=1';
 }
 
 // A photo of just this wine's bottles, cut from the clearest shelf photo it's in
@@ -2221,6 +2222,7 @@ async function start() {
     // A visitor: they can look round and set up a scan, but not run one
     $('visitorNote').hidden = false;
     $('backLabel').textContent = 'Back to Welds Wine Wisdoms';
+    $('backLink').href = '/';
   }
   // Visitors: fetch Cloudflare's "not a robot" code now, so the check is quicker when they scan
   if (!isMember && TURNSTILE_SITE_KEY) loadTurnstile().catch(() => {});
