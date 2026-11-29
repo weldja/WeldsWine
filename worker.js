@@ -1346,7 +1346,12 @@ function render_wine_page(w, enrich) {
   const accent = style_colour(w.style);
   const frontUrl = wine_photo_url(w, "front");
   const backUrl = wine_photo_url(w, "back");
-  const photoHtml = (w.photo_front || w.photo_back) ? `<div class="photos">${w.photo_front ? `<img src="${esc(frontUrl)}" alt="${esc((w.winery||"")+" "+(w.name||""))} front label" loading="lazy" decoding="async"/>` : ""}${w.photo_back ? `<img src="${esc(backUrl)}" alt="${esc((w.winery||"")+" "+(w.name||""))} back label" loading="lazy" decoding="async"/>` : ""}</div>` : "";
+  // The page only needs to know whether each photo exists, so it reads the photo's small
+  // fingerprint (photo_*_sig) rather than the photo itself. The full photo is still
+  // accepted, in case the fingerprint columns haven't been added yet.
+  const hasFront = !!(w.photo_front || w.photo_front_sig);
+  const hasBack = !!(w.photo_back || w.photo_back_sig);
+  const photoHtml = (hasFront || hasBack) ? `<div class="photos">${hasFront ? `<img src="${esc(frontUrl)}" alt="${esc((w.winery||"")+" "+(w.name||""))} front label" loading="lazy" decoding="async"/>` : ""}${hasBack ? `<img src="${esc(backUrl)}" alt="${esc((w.winery||"")+" "+(w.name||""))} back label" loading="lazy" decoding="async"/>` : ""}</div>` : "";
   // Grape, region and country link to the page listing every wine we've rated with that grape/region/country
   const link = (href, text) => href ? `<a href="${esc(href)}">${esc(text)}</a>` : esc(text);
   const grapes = wine_grapes(w);
@@ -1376,7 +1381,7 @@ function render_wine_page(w, enrich) {
     "@context": "https://schema.org", "@type": "Product", "name": wine_plain_name(w),
     "description": desc.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"'),
     "brand": w.winery ? { "@type": "Brand", "name": w.winery } : undefined,
-    "image": w.photo_front ? frontUrl : undefined, "url": pageUrl,
+    "image": hasFront ? frontUrl : undefined, "url": pageUrl,
     ...(w.rating != null ? { "review": { "@type": "Review", "reviewRating": { "@type": "Rating", "ratingValue": w.rating, "bestRating": 10 }, "author": { "@type": "Organization", "name": "Welds Wine Wisdoms" } } } : {})
   });
 
@@ -1389,10 +1394,10 @@ function render_wine_page(w, enrich) {
 <meta property="og:type" content="article"/><meta property="og:site_name" content="Welds Wine Wisdoms"/>
 <meta property="og:title" content="${title}"/><meta property="og:description" content="${desc}"/>
 <meta property="og:url" content="${esc(pageUrl)}"/><meta property="og:locale" content="en_GB"/>
-<meta property="og:image" content="${w.photo_front ? esc(frontUrl) : APP_URL + "/og-image.png"}"/>
+<meta property="og:image" content="${hasFront ? esc(frontUrl) : APP_URL + "/og-image.png"}"/>
 <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${title}"/>
 <meta name="twitter:description" content="${desc}"/>
-<meta name="twitter:image" content="${w.photo_front ? esc(frontUrl) : APP_URL + "/og-image.png"}"/>
+<meta name="twitter:image" content="${hasFront ? esc(frontUrl) : APP_URL + "/og-image.png"}"/>
 <script type="application/ld+json">${schema.replace(/</g, "\\u003c")}</script>
 <script type="application/ld+json">${crumbSchema}</script>
 <link rel="icon" href="/favicon.ico" sizes="32x32"/>
@@ -1712,6 +1717,8 @@ var worker_default = {
     const htmlHeaders = { "Content-Type": "text/html;charset=UTF-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" };
     const CELLAR_ID = "8c1f5417-b9c7-49e3-915d-f9239cf48ff2";
     const PUBLIC_WINE_FIELDS = "id,name,winery,vintage,country,region,grape,style,rating,notes,photo_front,photo_back,created_at";
+    // Same, but with each photo's small fingerprint instead of the photo itself (much less database work)
+    const PUBLIC_WINE_FIELDS_SIG = PUBLIC_WINE_FIELDS.replace("photo_front,photo_back", "photo_front_sig,photo_back_sig");
     const LIST_WINE_FIELDS = "id,name,winery,vintage,country,region,grape,style,rating,created_at";
     const PLACEHOLDER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="200" viewBox="0 0 160 200"><rect width="160" height="200" fill="#F4F0EB"/><path d="M62 58h36v22a18 18 0 0 1-36 0z" fill="#8B2439"/><rect x="78" y="98" width="4" height="30" fill="#8B2439"/><rect x="66" y="128" width="28" height="4" rx="2" fill="#8B2439"/></svg>';
 
@@ -1737,20 +1744,45 @@ var worker_default = {
       try {
         const encId = encodeURIComponent(wineIdFromPath);
         const col = "photo_" + photoSide;
+        // EDGE CACHE: photos are served from Cloudflare's cache where possible, so
+        // Google, social previews and visitors don't each read the photo from the database.
+        // First a tiny read of the photo's fingerprint: it changes whenever the photo
+        // changes, so a cached copy is never out of date.
+        let sig = null; // null = unknown (fingerprint column not added yet): skip the cache
+        try {
+          const sigRows = await sb_fetch(env,
+            "/wines?id=eq." + encId + "&cellar_id=eq." + CELLAR_ID + "&select=" + col + "_sig",
+            { prefer: "return=representation" });
+          sig = (sigRows && sigRows[0] && sigRows[0][col + "_sig"]) || "";
+        } catch (e) { sig = null; }
+        if (sig === "") return new Response(PLACEHOLDER_SVG, { status: 200, headers: svgHeaders }); // no such wine or photo
+        const edgeCache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+        const cacheKey = (sig && edgeCache) ? new Request(url.origin + "/__label-photo-cache/" + encId + "/" + photoSide + "/" + sig) : null;
+        if (cacheKey) {
+          const hit = await edgeCache.match(cacheKey);
+          if (hit) return hit;
+        }
         const rows = await sb_fetch(env,
           "/wines?id=eq." + encId + "&cellar_id=eq." + CELLAR_ID + "&select=" + col,
           { prefer: "return=representation" });
         const uri = (rows && rows[0] && rows[0][col]) || "";
-        const m = uri.match(/^data:(image\/[a-z0-9.+-]+);base64,(.*)$/i);
+        // Only real photo types are served (never SVG or HTML, which could run scripts on this site)
+        const m = uri.match(/^data:(image\/(?:jpeg|png|webp));base64,(.*)$/i) || uri.match(/^data:(image\/jpg);base64,(.*)$/i);
         if (!m) return new Response(PLACEHOLDER_SVG, { status: 200, headers: svgHeaders });
         const bin = atob(m[2]);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return new Response(bytes, { status: 200, headers: {
-          "Content-Type": m[1],
+        const photoResponse = new Response(bytes, { status: 200, headers: {
+          "Content-Type": m[1].toLowerCase() === "image/jpg" ? "image/jpeg" : m[1].toLowerCase(),
           "Cache-Control": "public, max-age=31536000, immutable",
-          "CDN-Cache-Control": "public, max-age=31536000"
+          "CDN-Cache-Control": "public, max-age=31536000",
+          "X-Content-Type-Options": "nosniff"
         } });
+        if (cacheKey) {
+          const save = edgeCache.put(cacheKey, photoResponse.clone()).catch((e) => console.warn("photo cache put failed:", e.message));
+          if (ctx && ctx.waitUntil) ctx.waitUntil(save);
+        }
+        return photoResponse;
       } catch (e) {
         console.error("wine photo error:", e.message);
         return new Response(PLACEHOLDER_SVG, { status: 200, headers: svgHeaders });
@@ -1781,8 +1813,12 @@ var worker_default = {
         const encId = encodeURIComponent(wineIdFromPath);
         const [rows, enrichRows] = await Promise.all([
           sb_fetch(env,
-            "/wines?id=eq." + encId + "&cellar_id=eq." + CELLAR_ID + "&select=" + PUBLIC_WINE_FIELDS,
-            { prefer: "return=representation" }),
+            "/wines?id=eq." + encId + "&cellar_id=eq." + CELLAR_ID + "&select=" + PUBLIC_WINE_FIELDS_SIG,
+            { prefer: "return=representation" })
+            // Fingerprint columns not added yet? Fall back to the old (heavier) read.
+            .catch((e) => /photo_(front|back)_sig/.test(e.message || "")
+              ? sb_fetch(env, "/wines?id=eq." + encId + "&cellar_id=eq." + CELLAR_ID + "&select=" + PUBLIC_WINE_FIELDS, { prefer: "return=representation" })
+              : Promise.reject(e)),
           sb_fetch(env,
             "/wine_enrichments?wine_id=eq." + encId + "&select=summary,producer_name,producer_desc,blend,tasting_notes,food_pairings,critic_scores,region_context,price_context",
             { prefer: "return=representation" }).catch(() => [])

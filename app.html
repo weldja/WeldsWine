@@ -4589,6 +4589,7 @@ async function handleSignOut() {
     sessionStorage.removeItem('wwwCache_' + uid + '_' + cellar);
     sessionStorage.removeItem('wwwCache_' + uid);
   } catch(_) {}
+  _photoCacheClear(); // label photos saved on this device go too
   // hideApp() via onAuthStateChange handles wines/renderGrid/updateStats
 }
 
@@ -6181,10 +6182,7 @@ async function openLightbox(id, e) {
   if (e) e.stopPropagation();
   let w = getWineById(id);
   if (!w) return;
-  if (!w.photoFront && _sb && _currentUser) {
-    const { data } = await _sb.from('wines').select('photo_front,photo_back').eq('id', id).single();
-    if (data) { w.photoFront = data.photo_front; w.photoBack = data.photo_back; w.photo = data.photo_front; }
-  }
+  await _ensureWinePhotos(w); // from this device if saved, otherwise downloaded once
   const front = safePhotoSrc(w.photoFront || w.photo);
   const back  = safePhotoSrc(w.photoBack);
   if (!front && !back) return;
@@ -6223,10 +6221,7 @@ async function openDetail(w, e) {
   if (e) e.stopPropagation();
   if (!w) return;
   // Fetch photos if not yet loaded
-  if (!w.photoFront && _sb && _currentUser) {
-    const { data } = await _sb.from('wines').select('photo_front,photo_back').eq('id',w.id).single();
-    if (data) { w.photoFront = data.photo_front; w.photoBack = data.photo_back; w.photo = data.photo_front; }
-  }
+  await _ensureWinePhotos(w); // from this device if saved, otherwise downloaded once
 
   const front = safePhotoSrc(w.photoFront || w.photo);
   const back  = safePhotoSrc(w.photoBack);
@@ -7504,10 +7499,7 @@ async function editWine(id,e) {
   }
   closeDetail();
   // Fetch photos if not yet loaded
-  if (!w.photoFront && _sb && _currentUser) {
-    const { data } = await _sb.from('wines').select('photo_front,photo_back').eq('id',id).single();
-    if (data) { w.photoFront = data.photo_front; w.photoBack = data.photo_back; w.photo = data.photo_front; }
-  }
+  await _ensureWinePhotos(w); // from this device if saved, otherwise downloaded once
   openModal(w);
 }
 
@@ -8869,10 +8861,24 @@ async function loadWinesFromDB(cacheKey) {
     // Photos are much bigger, so they load afterwards (see _loadWinePhotos).
     // former_member_name = name of a deleted user who added the wine.
     // If that column hasn't been added to the database yet, load without it.
-    let metaResult = await makeMetaQuery(WINE_COLUMNS + ',former_member_name');
-    if (metaResult.error && /former_member_name/.test(metaResult.error.message || '')) {
-      console.warn('wines.former_member_name column not found — run the SQL to add it. Loading without it.');
-      metaResult = await makeMetaQuery(WINE_COLUMNS);
+    // photo_front_sig / photo_back_sig = short fingerprints of the photos, so photos
+    // already saved on this device can be reused (see the photo cache above).
+    // Any column not added to the database yet is dropped and the load retried.
+    const SIG_COLUMNS = ',photo_front_sig,photo_back_sig';
+    let metaCols = WINE_COLUMNS + ',former_member_name' + SIG_COLUMNS;
+    _photoSigsAvailable = true;
+    let metaResult = await makeMetaQuery(metaCols);
+    for (let tries = 0; tries < 2 && metaResult.error; tries++) {
+      const msg = metaResult.error.message || '';
+      if (/photo_(front|back)_sig/.test(msg) && metaCols.includes(SIG_COLUMNS)) {
+        console.warn('wines.photo_front_sig/photo_back_sig not found — run supabase/stage2_photo_fingerprints.sql. Photos will download every visit until then.');
+        _photoSigsAvailable = false;
+        metaCols = metaCols.replace(SIG_COLUMNS, '');
+      } else if (/former_member_name/.test(msg) && metaCols.includes(',former_member_name')) {
+        console.warn('wines.former_member_name column not found — run the SQL to add it. Loading without it.');
+        metaCols = metaCols.replace(',former_member_name', '');
+      } else break;
+      metaResult = await makeMetaQuery(metaCols);
     }
 
     if (metaResult.error) throw metaResult.error;
@@ -8904,6 +8910,9 @@ async function loadWinesFromDB(cacheKey) {
       photoFront:   photoMap[row.id]?.photo_front || null,
       photoBack:    photoMap[row.id]?.photo_back  || null,
       photo:        photoMap[row.id]?.photo_front || null,
+      // undefined = not known (columns not added yet); null = the wine has no such photo
+      photoFrontSig: _photoSigsAvailable ? (row.photo_front_sig || null) : undefined,
+      photoBackSig:  _photoSigsAvailable ? (row.photo_back_sig  || null) : undefined,
       locLat:       row.loc_lat,
       locLng:       row.loc_lng,
       locLabel:     row.loc_label,
@@ -8912,6 +8921,7 @@ async function loadWinesFromDB(cacheKey) {
       ratings:      row.ratings || []
     }));
 
+    await _applyCachedPhotos(wines); // photos saved on this device appear with the cards
     _winesLoaded = true;
     hideCellarLoader();
     renderGrid();
@@ -8982,11 +8992,124 @@ function _refreshCardPhoto(w) {
     return false;
   }
 }
+/* ── Photo cache on this device ─────────────────────────────────
+   Label photos are big, and they are stored in the database. Downloading every
+   photo on every visit used up the database's daily disk allowance.
+   Now each photo is downloaded once, then kept in this browser's IndexedDB.
+   Every wine row carries a short fingerprint of each photo (photo_front_sig /
+   photo_back_sig, worked out by the database itself). If the fingerprint still
+   matches the saved copy, the saved copy is used and nothing is downloaded; if a
+   photo is changed, its fingerprint changes and the new photo is downloaded once.
+   Entries are stored per signed-in person, and the whole cache is cleared on
+   sign-out, so photos never leak between people sharing a device.
+   If the fingerprint columns don't exist yet, photos simply download as before. */
+var _photoSigsAvailable = false;   // set by loadWinesFromDB
+var _photoCacheDbPromise = null;
+function _photoCacheOpen() {
+  if (_photoCacheDbPromise) return _photoCacheDbPromise;
+  _photoCacheDbPromise = new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined') return resolve(null);
+      const req = indexedDB.open('wwwPhotoCache', 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore('photos'); } catch (_) {} };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror   = () => resolve(null);   // private browsing etc. — just don't cache
+      req.onblocked = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+  return _photoCacheDbPromise;
+}
+function _photoCacheKey(id) { return (_currentUser?.id || 'anon') + ':' + id; }
+async function _photoCacheGetMany(ids) {
+  const out = new Map();
+  if (!ids || !ids.length) return out;
+  const db = await _photoCacheOpen();
+  if (!db) return out;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction('photos', 'readonly');
+      const st = tx.objectStore('photos');
+      ids.forEach(id => {
+        const r = st.get(_photoCacheKey(id));
+        r.onsuccess = () => { if (r.result) out.set(id, r.result); };
+      });
+      tx.oncomplete = () => resolve(out);
+      tx.onerror = tx.onabort = () => resolve(out);
+    } catch (_) { resolve(out); }
+  });
+}
+async function _photoCachePutMany(entries) {
+  if (!entries || !entries.length) return;
+  const db = await _photoCacheOpen();
+  if (!db) return;
+  try {
+    const tx = db.transaction('photos', 'readwrite');
+    const st = tx.objectStore('photos');
+    entries.forEach(e => st.put(e, _photoCacheKey(e.id)));
+  } catch (e) { console.warn('[photos] could not save to device cache:', e); }
+}
+async function _photoCacheClear() {
+  const db = await _photoCacheOpen();
+  if (!db) return;
+  try { db.transaction('photos', 'readwrite').objectStore('photos').clear(); } catch (_) {}
+}
+// Does a saved copy still match the photos the database says this wine has?
+function _photoCacheMatches(c, w) {
+  return !!c && w.photoFrontSig !== undefined &&
+    (c.fs || null) === (w.photoFrontSig || null) &&
+    (c.bs || null) === (w.photoBackSig  || null);
+}
+// True only when the database has told us this wine has no photos at all
+function _photoSigsSayNoPhotos(w) {
+  return w.photoFrontSig !== undefined && !w.photoFrontSig && !w.photoBackSig;
+}
+function _applyPhotos(w, front, back) {
+  w.photoFront = front || null; w.photoBack = back || null; w.photo = front || null;
+}
+// Before the cards are first drawn: fill in every photo already saved on this device,
+// so cards appear with their pictures straight away. Never waits more than half a second.
+async function _applyCachedPhotos(list) {
+  if (!_photoSigsAvailable) return;
+  const need = list.filter(w => !w.photoFront && !w.photoBack && !_photoSigsSayNoPhotos(w));
+  if (!need.length) return;
+  const cached = await Promise.race([
+    _photoCacheGetMany(need.map(w => w.id)),
+    new Promise(r => setTimeout(() => r(new Map()), 500))
+  ]);
+  let used = 0;
+  need.forEach(w => {
+    const c = cached.get(w.id);
+    if (_photoCacheMatches(c, w)) { _applyPhotos(w, c.front, c.back); used++; }
+  });
+  if (used) console.log('[photos] ' + used + ' photos used from this device (nothing downloaded)');
+}
+// One wine's photos, for when someone opens it before the background loading has got to it
+async function _ensureWinePhotos(w) {
+  if (!w || w.photoFront || !_sb || !_currentUser) return;
+  if (_photoSigsSayNoPhotos(w)) return;                  // nothing to fetch
+  const sigsKnown = w.photoFrontSig !== undefined;
+  if (sigsKnown) {
+    const c = (await _photoCacheGetMany([w.id])).get(w.id);
+    if (_photoCacheMatches(c, w)) { _applyPhotos(w, c.front, c.back); return; }
+    if (w.photoBack) return;                             // back-only photo already in memory
+  }
+  const cols = (sigsKnown && _photoSigsAvailable) ? 'photo_front,photo_back,photo_front_sig,photo_back_sig' : 'photo_front,photo_back';
+  const { data } = await _sb.from('wines').select(cols).eq('id', w.id).single();
+  if (!data) return;
+  _applyPhotos(w, data.photo_front, data.photo_back);
+  if (sigsKnown && _photoSigsAvailable) {
+    w.photoFrontSig = data.photo_front_sig || null; w.photoBackSig = data.photo_back_sig || null;
+    _photoCachePutMany([{ id: w.id, fs: w.photoFrontSig, bs: w.photoBackSig, front: w.photoFront, back: w.photoBack }]);
+  }
+}
+
 const PHOTO_BATCH_SIZE = 12;
 let _photoLoadToken = 0;
 async function _loadWinePhotos() {
   const token = ++_photoLoadToken;
-  let todo = wines.filter(w => !w.photoFront && !w.photoBack).map(w => w.id);
+  // Skip wines already showing photos, and wines the database says have none
+  let todo = wines.filter(w => !w.photoFront && !w.photoBack && !_photoSigsSayNoPhotos(w)).map(w => w.id);
+  const photoCols = _photoSigsAvailable ? 'id,photo_front,photo_back,photo_front_sig,photo_back_sig' : 'id,photo_front,photo_back';
   // Highlights reel wines go in the first batch, so the reel only refreshes once
   const reelIds = new Set((typeof _hlrItems !== 'undefined' && Array.isArray(_hlrItems) ? _hlrItems : []).map(it => it && it.w && it.w.id).filter(Boolean));
   if (reelIds.size) todo = [...todo.filter(id => reelIds.has(id)), ...todo.filter(id => !reelIds.has(id))];
@@ -8994,16 +9117,21 @@ async function _loadWinePhotos() {
     if (token !== _photoLoadToken) return; // a newer wine load has started — let that one win
     const batch = todo.slice(i, i + PHOTO_BATCH_SIZE);
     try {
-      const { data, error } = await _sb.from('wines').select('id,photo_front,photo_back').in('id', batch);
+      const { data, error } = await _sb.from('wines').select(photoCols).in('id', batch);
       if (error) throw error;
       if (token !== _photoLoadToken) return;
       const byId = new Map(wines.map(w => [w.id, w]));
       let updated = 0, reelChanged = false;
+      const toCache = []; // downloaded photos to keep on this device
       (data || []).forEach(row => {
         const w = byId.get(row.id);
         if (!w) return;
         const front = row.photo_front || null;
         const back  = row.photo_back  || null;
+        if (_photoSigsAvailable) {
+          w.photoFrontSig = row.photo_front_sig || null; w.photoBackSig = row.photo_back_sig || null;
+          toCache.push({ id: row.id, fs: w.photoFrontSig, bs: w.photoBackSig, front, back });
+        }
         if (w.photoFront !== front || w.photoBack !== back) {
           w.photoFront = front; w.photoBack = back; w.photo = front;
           // Only this wine's card is updated. (This used to rebuild the whole
@@ -9013,6 +9141,7 @@ async function _loadWinePhotos() {
           if (reelIds.has(w.id)) reelChanged = true;
         }
       });
+      _photoCachePutMany(toCache);
       if (reelChanged) { try { renderHighlightsReel(); } catch (_) {} }
       console.log('[photos] batch ' + (i / PHOTO_BATCH_SIZE + 1) + ': ' + updated + ' card photos filled in place (no grid redraw)');
     } catch (e) {
