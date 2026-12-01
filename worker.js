@@ -1339,6 +1339,27 @@ function render_intel(e) {
 }
 __name(render_intel, "render_intel");
 
+/* ── Which wine pages Google should index ──────────────────────
+   A rating on its own makes a very thin page (a name, a score and a photo),
+   and Google has been crawling those and choosing not to index them. Lots of
+   thin pages can also lower how Google rates the whole site.
+   So a wine page is only offered to Google when it is rated AND has some real
+   words on it: tasting notes of at least WINE_MIN_NOTES characters, or a
+   "Wine Intel" write-up. Other wine pages still work for visitors and still
+   pass links on ("noindex, follow"); they are just left out of Google and the
+   sitemap until they have more to say.                                     */
+const WINE_MIN_NOTES = 40;
+function wine_has_intel(enrich) {
+  return !!(enrich && (enrich.summary || enrich.tasting_notes));
+}
+__name(wine_has_intel, "wine_has_intel");
+function wine_is_indexable(w, hasIntel) {
+  if (w.rating == null) return false;
+  const notesLength = String(w.notes || "").trim().length;
+  return notesLength >= WINE_MIN_NOTES || !!hasIntel;
+}
+__name(wine_is_indexable, "wine_is_indexable");
+
 function render_wine_page(w, enrich) {
   const title = wine_title(w);
   const desc = wine_meta_desc(w, enrich);
@@ -1389,7 +1410,7 @@ function render_wine_page(w, enrich) {
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>${title}${w.rating != null ? " Review" : ""} — Welds Wine Wisdoms</title>
 <meta name="description" content="${desc}"/>
-<meta name="robots" content="${w.rating != null ? "index, follow" : "noindex, follow"}"/>
+<meta name="robots" content="${wine_is_indexable(w, wine_has_intel(enrich)) ? "index, follow" : "noindex, follow"}"/>
 <link rel="canonical" href="${esc(pageUrl)}"/>
 <meta property="og:type" content="article"/><meta property="og:site_name" content="Welds Wine Wisdoms"/>
 <meta property="og:title" content="${title}"/><meta property="og:description" content="${desc}"/>
@@ -1653,12 +1674,16 @@ const HOME_PAGE_UPDATED = "2026-11-29";
 const DEALS_PAGE_UPDATED = "2026-11-29";
 // Google ignores <changefreq> and <priority>, so they are left out. It does use <lastmod>,
 // but only trusts it if it is accurate, so each date is when that page really last changed.
-function render_sitemap(wines) {
+// intelIds: a Set of wine ids that have a Wine Intel write-up, or null if that
+// couldn't be read (then every rated wine is listed, as before, rather than none).
+function render_sitemap(wines, intelIds = null) {
   const today = new Date().toISOString().slice(0, 10);
   const day = (w) => w.created_at ? w.created_at.slice(0, 10) : today;
   const newest = (list) => list.length ? list.map(day).sort().pop() : today;
   const url = (loc, lastmod) => `  <url><loc>${esc(loc)}</loc><lastmod>${lastmod}</lastmod></url>`;
-  const entries = wines.map(w => url(wine_url(w), day(w))).join("\n");
+  // Only the wine pages that say "index" (see wine_is_indexable) go in the sitemap
+  const listed = intelIds ? wines.filter(w => wine_is_indexable(w, intelIds.has(String(w.id)))) : wines;
+  const entries = listed.map(w => url(wine_url(w), day(w))).join("\n");
   // Grape, region and country pages with enough wines to be worth showing in Google
   const hubs = build_hubs(wines);
   const hubEntries = Object.keys(HUB_KINDS).flatMap(kind => big_hubs(hubs, kind)).map(h => url(h.url, newest(h.wines))).join("\n");
@@ -1855,13 +1880,20 @@ var worker_default = {
     // ── GET /sitemap.xml — dynamic sitemap ─────────────────
     if (url.pathname === "/sitemap.xml" && request.method === "GET") {
       try {
-        const wines = await sb_fetch(env,
-          "/wines?cellar_id=eq." + CELLAR_ID + "&rating=not.is.null&select=id,name,winery,vintage,created_at,grape,region,country&order=created_at.desc",
-          { prefer: "return=representation" });
-        return new Response(render_sitemap(wines || []), { status: 200, headers: { "Content-Type": "application/xml;charset=UTF-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" } });
+        // The sitemap is a file for search engines, not a page, so ask Google not to list it as one
+        const sitemapHeaders = { "Content-Type": "application/xml;charset=UTF-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=3600, s-maxage=86400" };
+        const [wines, intelRows] = await Promise.all([
+          sb_fetch(env,
+            "/wines?cellar_id=eq." + CELLAR_ID + "&rating=not.is.null&select=id,name,winery,vintage,created_at,grape,region,country,rating,notes&order=created_at.desc",
+            { prefer: "return=representation" }),
+          // Just the ids of wines with a Wine Intel write-up (small read, 1000 per request). null if it fails.
+          sbAll(env, "/wine_enrichments?select=wine_id&or=(summary.not.is.null,tasting_notes.not.is.null)", 5).catch((e) => { console.warn("sitemap: intel lookup failed:", e.message); return null; })
+        ]);
+        const intelIds = Array.isArray(intelRows) ? new Set(intelRows.map(r => String(r.wine_id))) : null;
+        return new Response(render_sitemap(wines || [], intelIds), { status: 200, headers: sitemapHeaders });
       } catch (e) {
         console.error("sitemap error:", e.message);
-        return new Response(render_sitemap([]), { status: 200, headers: { "Content-Type": "application/xml;charset=UTF-8" } });
+        return new Response(render_sitemap([]), { status: 200, headers: { "Content-Type": "application/xml;charset=UTF-8", "X-Robots-Tag": "noindex" } });
       }
     }
     /* ═══════════════════════════════════════════════════════════
