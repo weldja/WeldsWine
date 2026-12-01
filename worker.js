@@ -1749,10 +1749,10 @@ h1{font-family:Lora,Georgia,serif;font-size:1.6rem;font-weight:600;color:#2C0A16
 // When the public Shelf Scanner page (wine-shelf-scanner.html) last changed. Update it when you edit that page.
 const SHELF_PAGE_UPDATED = "2026-11-29";
 // When the public wine label scanner page (wine-label-scanner.html) last changed. Update it when you edit that page.
-const LABEL_PAGE_UPDATED = "2026-11-29";
+const LABEL_PAGE_UPDATED = "2026-12-01";
 // When the home page (index.html) last changed. Update it when you change that wording.
 // (The app itself is app.html at /app; it is kept out of Google, so it isn't in the sitemap.)
-const HOME_PAGE_UPDATED = "2026-11-29";
+const HOME_PAGE_UPDATED = "2026-12-01";
 // When the supermarket wine deals page (supermarket-wine-deals.html) last changed. Update it when you edit that page.
 const DEALS_PAGE_UPDATED = "2026-11-29";
 // Google ignores <changefreq> and <priority>, so they are left out. It does use <lastmod>,
