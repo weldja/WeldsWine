@@ -1580,7 +1580,7 @@ function site_cta() {
 __name(site_cta, "site_cta");
 
 function site_footer() {
-  return `<div class="footer"><a href="${APP_URL}">weldswine.co.uk</a> · <a href="${APP_URL}/wine-label-scanner.html">Wine label scanner</a> · <a href="${APP_URL}/wine-shelf-scanner.html">Shelf Scanner</a> · <a href="${APP_URL}/supermarket-wine-deals.html">Supermarket wine deals</a> · <a href="${APP_URL}/wines">All wines</a></div>`;
+  return `<div class="footer"><a href="${APP_URL}">weldswine.co.uk</a> · <a href="${APP_URL}/wine-label-scanner.html">Wine label scanner</a> · <a href="${APP_URL}/wine-shelf-scanner.html">Shelf Scanner</a> · <a href="${APP_URL}/supermarket-wine-deals.html">Supermarket wine deals</a> · <a href="${APP_URL}/wines">All wines</a> · <a href="${APP_URL}/how-we-judge-value.html">How we judge value</a> · <a href="${APP_URL}/privacy.html">Privacy</a> · <a href="${APP_URL}/terms.html">Terms</a></div>`;
 }
 __name(site_footer, "site_footer");
 
@@ -1747,7 +1747,7 @@ h1{font-family:Lora,Georgia,serif;font-size:1.6rem;font-weight:600;color:#2C0A16
 `;
 
 // When the public Shelf Scanner page (wine-shelf-scanner.html) last changed. Update it when you edit that page.
-const SHELF_PAGE_UPDATED = "2026-11-29";
+const SHELF_PAGE_UPDATED = "2026-12-02";
 // When the public wine label scanner page (wine-label-scanner.html) last changed. Update it when you edit that page.
 const LABEL_PAGE_UPDATED = "2026-12-01";
 // When the home page (index.html) last changed. Update it when you change that wording.
@@ -1755,6 +1755,8 @@ const LABEL_PAGE_UPDATED = "2026-12-01";
 const HOME_PAGE_UPDATED = "2026-12-01";
 // When the supermarket wine deals page (supermarket-wine-deals.html) last changed. Update it when you edit that page.
 const DEALS_PAGE_UPDATED = "2026-11-29";
+// When privacy.html, terms.html and how-we-judge-value.html last changed. Update it when you edit any of them.
+const POLICY_PAGES_UPDATED = "2026-12-02";
 // Google ignores <changefreq> and <priority>, so they are left out. It does use <lastmod>,
 // but only trusts it if it is accurate, so each date is when that page really last changed.
 // intelIds: a Set of wine ids that have a Wine Intel write-up, or null if that
@@ -1781,6 +1783,9 @@ ${url(APP_URL + "/", HOME_PAGE_UPDATED)}
 ${url(APP_URL + "/wine-label-scanner.html", LABEL_PAGE_UPDATED)}
 ${url(APP_URL + "/wine-shelf-scanner.html", SHELF_PAGE_UPDATED)}
 ${url(APP_URL + "/supermarket-wine-deals.html", DEALS_PAGE_UPDATED)}
+${url(APP_URL + "/how-we-judge-value.html", POLICY_PAGES_UPDATED)}
+${url(APP_URL + "/privacy.html", POLICY_PAGES_UPDATED)}
+${url(APP_URL + "/terms.html", POLICY_PAGES_UPDATED)}
 ${url(APP_URL + "/wines", newest(wines))}
 ${hubEntries}
 ${entries}
@@ -2544,6 +2549,23 @@ var worker_default = {
       } catch (e) {
         console.error("admin activity:", e.message);
         return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: cors });
+      }
+    }
+
+    // ── GET /api/admin/growth?days=30 — guests → accounts → coming back, and scan ratings ──
+    // (supabase-scan-feedback.sql, growth_funnel). days: 1 to 365.
+    if (url.pathname.endsWith("/api/admin/growth") && request.method === "GET") {
+      const { user: admin, reason: _authReason } = await verifyAdmin(env, request);
+      if (!admin) return new Response(JSON.stringify({ error: "Unauthorized", reason: _authReason }), { status: 401, headers: cors });
+      const days = Math.min(365, Math.max(1, parseInt(url.searchParams.get("days"), 10) || 30));
+      const to = new Date();
+      const from = new Date(to.getTime() - days * 864e5);
+      try {
+        const funnel = await sb_fetch(env, "/rpc/growth_funnel", { method: "POST", body: { p_from: from.toISOString(), p_to: to.toISOString() }, prefer: "return=representation" });
+        return new Response(JSON.stringify({ days, funnel }), { status: 200, headers: cors });
+      } catch (e) {
+        console.warn("admin growth (supabase-scan-feedback.sql not run?):", e.message);
+        return new Response(JSON.stringify({ days, needs_setup: true }), { status: 200, headers: cors });
       }
     }
 
@@ -3571,6 +3593,9 @@ Return exactly:
       parsed.name = parsed.winery;
     }
     recordScan(data, true, labelScanSummary(parsed));
+    // So the journal can note whether the reading was saved as it was or corrected
+    // (rate_scan in supabase-scan-feedback.sql). null when usage tracking isn't set up.
+    if (parsed && typeof parsed === "object") parsed.scan_id = scanClaim.id || null;
     return new Response(JSON.stringify(parsed), { status: 200, headers: cors });
   }
 };

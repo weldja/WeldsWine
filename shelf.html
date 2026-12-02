@@ -94,6 +94,8 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
 .shop-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .shop-line select{height:36px;border:1px solid var(--light-gray);border-radius:var(--r);padding:0 10px;background:var(--cream);font-size:15px;color:inherit}
 .fld input:focus{outline:none;border-color:var(--burgundy);background:var(--ivory)}
+.fld textarea{min-height:64px;border:1px solid var(--light-gray);border-radius:var(--r);padding:10px 12px;background:var(--cream);font:inherit;font-size:16px;color:inherit;resize:vertical}
+.fld textarea:focus{outline:none;border-color:var(--burgundy);background:var(--ivory)}
 
 /* Working */
 .steps{list-style:none;display:flex;flex-direction:column;gap:16px}
@@ -454,9 +456,25 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
     <div style="display:flex;flex-direction:column;gap:14px" id="picks"></div>
     <h2 class="sec-h" id="poorHead">Paying for the name</h2>
     <div class="poor" id="poor"></div>
+    <!-- Rate this scan: saved with the scan record (rate_scan, supabase-scan-feedback.sql) -->
+    <section class="card" id="rateCard" hidden>
+      <h2 class="sec-h" style="margin:0 0 4px">Do these picks look right?</h2>
+      <p class="small">Your answer helps make the scanner more accurate.</p>
+      <div class="choices" role="group" aria-label="Do these picks look right?">
+        <button type="button" class="choice" data-rate="up" aria-pressed="false">👍 Yes</button>
+        <button type="button" class="choice" data-rate="down" aria-pressed="false">👎 Not really</button>
+      </div>
+      <div class="fld" id="rateNoteFld" hidden>
+        <label for="rateNote" id="rateNoteLabel">What was wrong? (optional)</label>
+        <textarea id="rateNote" maxlength="500" placeholder="For example: the price of pick 1 was misread"></textarea>
+        <button type="button" class="btn-small" id="rateNoteBtn" style="margin-top:6px">Send</button>
+      </div>
+      <p class="small" id="rateThanks" role="status" hidden></p>
+    </section>
     <button class="btn-main" id="seeAllBtn">See all wines found</button>
     <button class="btn-line" id="newScanBtn">Start a new shelf scan</button>
     <p class="small center">Prices are read from your photos and can be wrong. Always check the shelf tag before you buy.</p>
+    <p class="small center"><a href="/how-we-judge-value.html">How we judge value</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
   </section>
 
   <!-- 4. Everything found -->
@@ -1375,10 +1393,42 @@ function renderResults(keepSelection) {
   $('seeAllBtn').textContent = 'See all ' + wines.length + (wines.length === 1 ? ' wine' : ' wines') + ' found';
   $('seeAllBtn').hidden = !wines.length;
 
+  renderRating();
+
   if (!keepSelection) heatSelected = null;
   computeHeatScores();
   try { renderHeat(); } catch (e) { console.warn('[shelf] heat map failed:', e); $('heatSection').hidden = true; }
   setTimeout(prepareShareImage, 600);
+}
+
+// ── Rate this scan ───────────────────────────────────────────
+// The thumbs under the picks. Saved with the scan's usage record by
+// rate_scan (supabase-scan-feedback.sql), and shown to admins in the
+// Activity tab. Results from before this existed have no scan_id, so
+// the question isn't shown for them.
+function renderRating() {
+  const card = $('rateCard');
+  if (!result || !result.scan_id) { card.hidden = true; return; }
+  card.hidden = false;
+  const fb = result.feedback || {};
+  document.querySelectorAll('.choice[data-rate]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rate === fb.verdict)));
+  $('rateNoteFld').hidden = !fb.verdict || !!fb.noteSent;
+  $('rateNoteLabel').textContent = fb.verdict === 'up' ? 'Anything to add? (optional)' : 'What was wrong? (optional)';
+  const thanks = $('rateThanks');
+  thanks.hidden = !fb.verdict;
+  thanks.textContent = fb.noteSent ? 'Thanks, that’s really helpful.' : 'Thanks, noted.';
+}
+// true if it was saved
+async function sendRating(verdict, note) {
+  if (!result || !result.scan_id || !sb) return false;
+  try {
+    const { data, error } = await sb.rpc('rate_scan', { p_scan: result.scan_id, p_verdict: verdict, p_note: note || null });
+    if (error) throw error;
+    return data === true;
+  } catch (e) {
+    console.warn('[shelf] rating not saved:', e && e.message);
+    return false;
+  }
 }
 
 // ── Heat map ─────────────────────────────────────────────────
@@ -2253,6 +2303,33 @@ $('errorBackBtn').addEventListener('click', () => showView('viewCapture'));
 $('cancelBtn').addEventListener('click', () => { if (scanAbort) scanAbort.abort(); });
 $('seeAllBtn').addEventListener('click', () => { listFilter = 'all'; renderAll(); showView('viewAll'); });
 $('allBackBtn').addEventListener('click', () => showView('viewResults'));
+document.querySelectorAll('.choice[data-rate]').forEach(b => b.addEventListener('click', async () => {
+  if (!result) return;
+  const verdict = b.dataset.rate;
+  const prev = result.feedback;
+  // Changing your mind keeps a note you already sent only if the answer is the same
+  const keepNote = prev && prev.verdict === verdict && prev.noteSent;
+  result.feedback = { verdict, note: keepNote ? prev.note : '', noteSent: !!keepNote };
+  saveResult();
+  renderRating();
+  if (!(await sendRating(verdict, result.feedback.note))) toast('Couldn’t save your answer just now');
+}));
+$('rateNoteBtn').addEventListener('click', async () => {
+  if (!result || !result.feedback) return;
+  const note = $('rateNote').value.trim();
+  if (!note) { $('rateNote').focus(); return; }
+  const btn = $('rateNoteBtn');
+  btn.disabled = true;
+  const ok = await sendRating(result.feedback.verdict, note);
+  btn.disabled = false;
+  if (!ok) { toast('Couldn’t send that just now'); return; }
+  result.feedback.note = note;
+  result.feedback.noteSent = true;
+  $('rateNote').value = '';
+  saveResult();
+  renderRating();
+});
+
 $('newScanBtn').addEventListener('click', () => {
   result = null; saveResult();
   photos = []; saveDraft();

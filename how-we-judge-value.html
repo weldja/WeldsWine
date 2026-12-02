@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>How the Shelf Scanner Judges Wine Value | Welds Wine Wisdoms</title>
+<meta name="description" content="Exactly how the Shelf Scanner reads prices, scores each wine for quality and value, chooses its picks, and where it can go wrong. No shop or producer pays for a pick."/>
+<link rel="canonical" href="https://weldswine.co.uk/how-we-judge-value.html"/>
+<meta name="robots" content="index, follow"/>
+<meta property="og:type" content="article"/>
+<meta property="og:site_name" content="Welds Wine Wisdoms"/>
+<meta property="og:title" content="How the Shelf Scanner judges wine value"/>
+<meta property="og:description" content="How each wine is scored for quality and value, how the picks are chosen, and where it can go wrong."/>
+<meta property="og:url" content="https://weldswine.co.uk/how-we-judge-value.html"/>
+<meta property="og:image" content="https://weldswine.co.uk/og-image.png"/>
+<meta name="theme-color" content="#5C1525"/>
+<link rel="icon" href="/favicon.ico" sizes="32x32"/>
+<link rel="apple-touch-icon" href="/icon-192.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Policy pages share this style block: privacy.html, terms.html, how-we-judge-value.html. Change all three together.
+     This page describes shelf-worker.js (buildPrompt, cleanResult, QUALITY_FLOOR) and the heat map in shelf.html.
+     If you change how picks or scores work there, change this page too. -->
+<style>
+:root{
+  --burgundy:#8B2439; --burgundy-deep:#5C1525; --cream:#F9F5F0; --charcoal:#2D2420; --text-2:#5F5450;
+  --light-gray:#E8DDD4; --gold-lt:#E2C070; --gold-text:#8A6A1F;
+  --font-d:'Lora',Georgia,serif; --font-b:'Inter',system-ui,-apple-system,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font-b);font-size:1.0625rem;background:var(--cream);color:var(--charcoal);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--burgundy)}
+:focus-visible{outline:3px solid #C9A34A;outline-offset:2px}
+.hdr{background:var(--burgundy-deep);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}
+.hdr-in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-family:var(--font-d);font-size:1.1rem;font-weight:600;color:#F5EDE2;text-decoration:none}
+.hdr a.nav{color:var(--gold-lt);font-size:.9rem;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:0 16px 56px}
+.crumbs{font-size:.82rem;color:var(--text-2);padding-top:18px}
+.crumbs a{color:var(--text-2)}
+h1{font-family:var(--font-d);font-weight:600;font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.15;color:var(--burgundy-deep);margin-top:20px}
+.updated{font-size:.88rem;color:var(--text-2);margin-top:8px}
+.lead{font-size:1.12rem;color:#3D3330;margin-top:16px}
+h2{font-family:var(--font-d);font-weight:600;font-size:1.4rem;line-height:1.25;color:var(--burgundy-deep);margin-top:40px;padding-top:24px;border-top:1px solid var(--light-gray)}
+h3{font-family:var(--font-d);font-weight:600;font-size:1.08rem;margin-top:22px}
+p{margin-top:12px}
+ul,ol{margin:12px 0 0 1.3em;display:grid;gap:8px}
+.box{background:#fff;border:1px solid var(--light-gray);border-radius:12px;padding:16px 18px;margin-top:18px}
+.box p:first-child{margin-top:0}
+.scale{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:12px;font-size:.98rem}
+.scale dt{font-weight:600;color:var(--burgundy-deep);white-space:nowrap}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font-weight:600;text-decoration:none;background:var(--burgundy);color:#fff}
+footer{background:var(--burgundy-deep);color:#E8C6CE;font-size:.86rem;padding:22px 16px calc(22px + env(safe-area-inset-bottom,0px))}
+footer a{color:var(--gold-lt)}
+footer .in{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 18px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="/">Welds Wine Wisdoms</a>
+    <a class="nav" href="/shelf.html">Open the Shelf Scanner</a>
+  </div>
+</header>
+
+<main>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Welds Wine Wisdoms</a> / <a href="/wine-shelf-scanner.html">Shelf Scanner</a> / How we judge value</nav>
+  <h1>How the Shelf Scanner judges value</h1>
+  <p class="updated">Last updated 2 December 2026</p>
+  <p class="lead">A value pick is only worth something if you can trust it. This page sets out exactly how the Shelf Scanner reads a shelf, scores each wine and chooses its picks, and where it can get things wrong.</p>
+
+  <div class="box">
+    <p><strong>Independent.</strong> No shop, brand or producer pays for a pick, a score or a place on this site, and there are no affiliate links in the Shelf Scanner. If that ever changes, we’ll say so here and mark any paid link clearly.</p>
+  </div>
+
+  <h2 id="who">Who does the judging</h2>
+  <p>The judging is done by AI: Claude, made by Anthropic. It looks at your photos and draws on what it already knows about wines, producers, regions, vintages and their usual UK prices. Every scan follows the same written instructions, which are summarised on this page.</p>
+  <p>It does <strong>not</strong> look anything up while you wait. There’s no live price database and no web search. That keeps scans quick, but it means a brand-new wine or a new own-label line may be one it doesn’t know. When that happens it’s told to say so rather than invent facts.</p>
+
+  <h2 id="steps">What happens in a scan</h2>
+  <ol>
+    <li><strong>Read every wine.</strong> Every different wine across your photos is listed once, even if it appears in several photos or there are several bottles of it.</li>
+    <li><strong>Match the price tags.</strong> Each wine is matched to the tag on the shelf edge. The normal price and any loyalty-card or offer price are recorded separately. If a tag can’t be seen or read, the price is left blank. <strong>A price is never guessed.</strong></li>
+    <li><strong>Say how sure it is.</strong> Each wine gets a confidence level: high (clearly readable, and the tag clearly belongs to it), medium (readable, but the match takes some judgement) or low (blurred, hidden or a guess). Low-confidence wines are flagged “price to check”.</li>
+    <li><strong>Score quality, ignoring the price.</strong> See below.</li>
+    <li><strong>Score value, at the price you’d pay here.</strong> See below.</li>
+    <li><strong>Choose up to three picks</strong>, and up to three “paying for the name” wines.</li>
+  </ol>
+
+  <h2 id="quality">The quality score (1 to 10)</h2>
+  <p>This is how good the wine in the bottle is, judged <em>before</em> looking at the price on this shelf. It draws on the producer’s reputation, the region and appellation (and classifications such as Cru, Reserva or DOCG), the grape, the vintage, the views of critics and wine writers, and whether the wine is a mass-market brand made to a price or made with care.</p>
+  <dl class="scale">
+    <dt>10</dt><dd>Exceptional</dd>
+    <dt>8</dt><dd>Very good</dd>
+    <dt>6</dt><dd>Good</dd>
+    <dt>4</dt><dd>Ordinary</dd>
+    <dt>2</dt><dd>Poor</dd>
+  </dl>
+  <p>Mass-market brands and basic own-label wines usually score 3 to 5. A wine’s score isn’t raised because it’s cheap or on offer, or lowered because it’s expensive.</p>
+
+  <h2 id="value">The value score (1 to 10)</h2>
+  <p>This is quality for the money: how good the wine is compared with the price you would pay on this shelf, and with what it usually costs in the UK. A £12 wine that drinks like a £20 wine is better value than a £5 wine that drinks like a £5 wine. <strong>Best value is not the cheapest.</strong></p>
+  <dl class="scale">
+    <dt>10</dt><dd>Outstanding value</dd>
+    <dt>7</dt><dd>Good value</dd>
+    <dt>5</dt><dd>Fair</dd>
+    <dt>3</dt><dd>Poor value</dd>
+    <dt>1</dt><dd>Very poor value</dd>
+  </dl>
+  <ul>
+    <li>If you tick the loyalty card box, the loyalty price is used where there is one. Otherwise the normal price is used.</li>
+    <li>A discount only counts if the wine is good at its normal price. A dull wine on offer is still a dull wine.</li>
+    <li>A cheap, ordinary wine is fair value at best, not good value.</li>
+    <li>A wine with no readable price gets no value score.</li>
+  </ul>
+
+  <h2 id="picks">How the picks are chosen</h2>
+  <ul>
+    <li><strong>Best value</strong> (the default): the wines with the most quality per pound, best first.</li>
+    <li><strong>Under a budget</strong>: only wines at or under your budget, and still the most quality for the money, not simply the cheapest.</li>
+    <li><strong>A treat</strong>: the best wine on the shelf, with price mattering only a little.</li>
+  </ul>
+  <p>For every kind of pick:</p>
+  <ul>
+    <li>Only wines with a price that could be read can be picked, and high or medium confidence readings are preferred.</li>
+    <li><strong>There is a quality floor.</strong> A pick must score at least 6 for quality, so a cheap but dull wine can’t win on price alone. The only exception is a shelf where no wine you could pick reaches 6.</li>
+    <li>If you asked for one colour, picks only come from that colour. This rule, the budget and the quality floor are checked again after the AI answers, as a safety net.</li>
+    <li>Each pick comes with a short reason saying why it’s good, not just that it’s cheap, and a note if the price is worth double-checking.</li>
+  </ul>
+
+  <h2 id="heatmap">The colours on the shelf photo</h2>
+  <p>The heat map colours each wine by its value score, from red (worst on this shelf) to green (best). The colours are matched to the picks, so pick 1 is always the greenest wine on the shelf and the “paying for the name” wines are always among the reddest. To keep the numbers honest, a score shown on screen is never raised more than one point above the AI’s own score to do this. If even the best wine on a shelf is only fair value, nothing turns deep green.</p>
+
+  <h2 id="wrong">Where it can go wrong</h2>
+  <ul>
+    <li><strong>Misread prices.</strong> Glare, blur, a tag hidden behind a bottle or a tag sitting between two wines are the usual causes. The confidence level and “price to check” flag are there for this. Always check the shelf tag before you buy.</li>
+    <li><strong>Wines it doesn’t know.</strong> Very new wines, small producers and some own-label lines may be unfamiliar, so their quality score is an estimate from the region, grape and style.</li>
+    <li><strong>Usual prices change.</strong> Its sense of what a wine normally costs comes from what it learned, which may be out of date.</li>
+    <li><strong>Taste is personal.</strong> A high score means the wine is well made and well regarded, not that you’ll love it. That’s what your journal is for.</li>
+  </ul>
+
+  <h2 id="checking">How we check it</h2>
+  <p>After each shelf scan you can tell us whether the picks looked right, with a thumbs up or down and an optional note. Label scans count as right if you save the wine without changing what was read. We look at these regularly to see where the scanner goes wrong and to improve its instructions. If a pick looks wrong to you, please tell us: <a href="mailto:hello@weldswine.co.uk">hello@weldswine.co.uk</a>.</p>
+
+  <div class="ctas"><a class="btn" href="/shelf.html">Try the Shelf Scanner</a></div>
+
+  <p style="margin-top:32px">See also: <a href="/wine-shelf-scanner.html">About the Shelf Scanner</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms of use</a></p>
+</main>
+
+<footer>
+  <nav class="in" aria-label="Site"><a href="/">Wine journal</a><a href="/wine-label-scanner.html">Wine label scanner</a><a href="/wine-shelf-scanner.html">Shelf Scanner</a><a href="/how-we-judge-value.html">How we judge value</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:hello@weldswine.co.uk">Contact</a></nav>
+</footer>
+
+</body>
+</html>

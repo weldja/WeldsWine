@@ -622,6 +622,9 @@ async function handleScan(request, env, ctx) {
   result.mode = mode;
   result.budget = budget;
   result.scanned_at = new Date().toISOString();
+  // So the page can let the person rate this scan (rate_scan in supabase-scan-feedback.sql).
+  // null when usage tracking isn't set up; the page then just doesn't ask.
+  result.scan_id = claim.id || null;
   return reply(request, 200, result);
 }
 

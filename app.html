@@ -3061,7 +3061,11 @@ body{
   <span class="footer-sep">·</span>
   <a href="#" class="footer-link" onclick="showFooterModal('about');return false">About</a>
   <span class="footer-sep">·</span>
-  <a href="#" class="footer-link" onclick="showFooterModal('privacy');return false">Privacy</a>
+  <a href="/privacy.html" class="footer-link" onclick="showFooterModal('privacy');return false">Privacy</a>
+  <span class="footer-sep">·</span>
+  <a href="/terms.html" class="footer-link">Terms</a>
+  <span class="footer-sep">·</span>
+  <a href="/how-we-judge-value.html" class="footer-link">How we judge value</a>
   <span class="footer-sep">·</span>
   <a href="mailto:hello@weldswine.co.uk" class="footer-link">Contact</a>
   <span class="footer-sep">·</span>
@@ -7076,6 +7080,7 @@ document.getElementById('bottlePlus').addEventListener('click',  () => _setFormB
 
 function openModal(wine=null, injectFront=null, injectBack=null) {
   wineForm.reset();
+  _labelScanCheck = null;   // set again by importToForm when a label scan fills the form
   _setFormBottles(wine ? (wine.bottleCount || 1) : 1);
   currentPhotoFront = injectFront;
   currentPhotoBack  = injectBack;
@@ -7439,6 +7444,8 @@ async function handleSave(e) {
 
   showToast(idx >= 0 ? 'Wine updated ✓' : (toTaste ? 'Saved to taste later ✓' : 'Wine saved ✓'));
   if (idx < 0) notifyWineAdded(entry); // fire & forget
+  if (idx < 0) _reportLabelScan();     // fire & forget; reads the form, so before closeModal
+  else _labelScanCheck = null;
   window._importSharedBy = null;
   if (idx < 0) _pendingBioEntry = entry; // easter egg
   closeModal();
@@ -8186,38 +8193,23 @@ const _infoContent = {
     title: 'Privacy & GDPR',
     body: `
 <p style="font-family:var(--font-d);font-size:1rem;font-weight:600;color:var(--charcoal);margin-bottom:10px">Your data, your cellar.</p>
-<p style="font-family:var(--font-b);font-size:.92rem;color:var(--charcoal);line-height:1.75;margin-bottom:14px">Welds Wine Wisdoms is a personal wine journal. Your entries are private by default and visible only to you.</p>
+<p style="font-family:var(--font-b);font-size:.92rem;color:var(--charcoal);line-height:1.75;margin-bottom:14px">Welds Wine Wisdoms is a personal wine journal. Your entries are private to you, and to the members of any shared cellar you join.</p>
 
 <p style="font-family:var(--font-d);font-size:.78rem;font-weight:600;color:var(--burgundy);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">What we store</p>
 <ul style="font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.85;padding-left:18px;margin-bottom:14px">
-  <li>Your email address (used for login only)</li>
-  <li>Wine entries you create: notes, ratings, and photos</li>
-  <li>Optional location data attached to wine entries</li>
+  <li>Your email address and name, to sign you in</li>
+  <li>The wines you save: details, scores, notes and label photos</li>
+  <li>Your location on a wine, only if you allow it</li>
+  <li>A record of each scan (what was found, the town and country, never your IP address), to prevent abuse and check accuracy</li>
 </ul>
 
-<p style="font-family:var(--font-d);font-size:.78rem;font-weight:600;color:var(--burgundy);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">What we do not do</p>
-<ul style="font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.85;padding-left:18px;margin-bottom:14px">
-  <li>We do not sell, share, or monetise your data</li>
-  <li>We do not serve advertising or track behaviour</li>
-  <li>We do not share your data with third parties</li>
-</ul>
+<p style="font-family:var(--font-d);font-size:.78rem;font-weight:600;color:var(--burgundy);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Who helps us run it</p>
+<p style="font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.75;margin-bottom:14px">Your journal is stored with Supabase (EU). Photos you scan are sent to Anthropic’s AI (Claude) to be read; Anthropic doesn’t use them to train its models. Cloudflare hosts the site. We don’t sell your data, show ads or use tracking cookies.</p>
 
-<p style="font-family:var(--font-d);font-size:.78rem;font-weight:600;color:var(--burgundy);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Your rights (GDPR / UK GDPR)</p>
-<ul style="font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.85;padding-left:18px;margin-bottom:14px">
-  <li><strong>Access</strong> — export all your data at any time via the Export button</li>
-  <li><strong>Rectification</strong> — edit any entry at any time</li>
-  <li><strong>Erasure</strong> — delete individual entries or your entire account</li>
-  <li><strong>Portability</strong> — exported data is provided in JSON format</li>
-  <li><strong>Objection</strong> — contact us to request removal of all stored data</li>
-</ul>
+<p style="font-family:var(--font-d);font-size:.78rem;font-weight:600;color:var(--burgundy);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Your rights</p>
+<p style="font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.75;margin-bottom:14px">Export your wines at any time with the Export button, and edit or delete any wine yourself. To get a copy of everything we hold, or to close your account and delete it all, email <a href="mailto:hello@weldswine.co.uk">hello@weldswine.co.uk</a>. We reply within one month.</p>
 
-<p style="font-family:var(--font-d);font-size:.78rem;font-weight:600;color:var(--burgundy);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Data storage</p>
-<p style="font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.75;margin-bottom:14px">Data is stored securely via Supabase (EU region). Authentication is handled by Supabase Auth. Label photos are stored in your private account and are never publicly accessible unless you explicitly share a wine entry.</p>
-
-<p style="font-family:var(--font-d);font-size:.78rem;font-weight:600;color:var(--burgundy);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">Sharing</p>
-<p style="font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.75;margin-bottom:14px">Sharing a wine creates a public link for that single entry only. No other data is exposed. You can stop sharing at any time by deleting the entry.</p>
-
-<p style="font-family:var(--font-b);font-size:.82rem;color:var(--warm-gray);font-style:italic;line-height:1.6;border-top:1px solid var(--light-gray);padding-top:12px">For privacy enquiries or data removal requests, use the Contact link in the footer. We aim to respond within 30 days as required by UK/EU GDPR.</p>`
+<p style="font-family:var(--font-b);font-size:.86rem;line-height:1.6;border-top:1px solid var(--light-gray);padding-top:12px"><a href="/privacy.html" target="_blank" rel="noopener">Read the full privacy policy</a> · <a href="/terms.html" target="_blank" rel="noopener">Terms of use</a></p>`
   }
 };
 
@@ -9508,6 +9500,34 @@ function showScanErrorUI(err) {
 // Set to true when the user says "it's a different wine" on the duplicate screen
 let _skipDuplicateCheckOnce = false;
 
+/* ── Label scan accuracy ──────────────────────────────────────
+   After a label scan fills the Add Wine form, remember what it filled in.
+   When that wine is saved, note whether it was saved as read ('kept') or
+   corrected first ('edited', and which fields), using rate_scan
+   (supabase-scan-feedback.sql). Admins see the totals in the Activity tab.
+   openModal() clears it, so a wine added by hand never counts. */
+var _labelScanCheck = null;   // { scanId, filled: { name, winery, ... } }
+var _LABEL_SCAN_FIELDS = { name: 'wineName', winery: 'winery', vintage: 'vintage', country: 'country', region: 'region', grape: 'grape', style: 'style' };
+function _labelFormValues() {
+  const out = {};
+  Object.entries(_LABEL_SCAN_FIELDS).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    // Spacing and capitals don't count as a correction
+    out[k] = el ? String(el.value || '').trim().replace(/\s+/g, ' ').toLowerCase() : '';
+  });
+  return out;
+}
+function _reportLabelScan() {
+  const check = _labelScanCheck;
+  _labelScanCheck = null;
+  if (!check || !_sb) return;
+  const now = _labelFormValues();
+  const changed = Object.keys(_LABEL_SCAN_FIELDS).filter(k => now[k] !== check.filled[k]);
+  _sb.rpc('rate_scan', { p_scan: check.scanId, p_verdict: changed.length ? 'edited' : 'kept', p_fields: changed.length ? changed : null })
+    .then(({ error }) => { if (error) console.warn('label scan accuracy not saved:', error.message); })
+    .catch(() => {});
+}
+
 function importToForm() {
   if (!scanResult) return;
   let region=scanResult.region||'';
@@ -9542,6 +9562,8 @@ function importToForm() {
       if(region){ const e=document.getElementById('region'); e.value=region; flashAutofill(e); }
       _loadFormPhoto({ name: scanResult.name, winery: scanResult.winery, region: region || scanResult.region, country: scanResult.country });
       if(scanResult.style){ const s=document.getElementById('style'); [...s.options].forEach(o=>{ if(o.value===scanResult.style) s.value=scanResult.style; }); }
+      // What the scan filled in, to compare with what is saved (see _reportLabelScan)
+      _labelScanCheck = scanResult.scan_id ? { scanId: scanResult.scan_id, filled: _labelFormValues() } : null;
       showToast('Label imported — rate it, or save without rating ✓');
       const saveBtn = document.getElementById('saveWineBtn');
       if (saveBtn) {
@@ -10442,6 +10464,7 @@ function updateKeyBadge() {
       <button id="installAppBtn" onclick="installApp();closeMobileMenu()" style="background:none;border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--charcoal);cursor:pointer;text-align:left;display:none">📲 Install app</button>
       <button onclick="showFooterModal('about');closeMobileMenu()" style="background:none;border:none;padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--warm-gray);cursor:pointer;text-align:left">ℹ️ About</button>
       <button onclick="showFooterModal('privacy');closeMobileMenu()" style="background:none;border:none;padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--warm-gray);cursor:pointer;text-align:left">🔒 Privacy</button>
+      <button onclick="closeMobileMenu();window.location.href='/terms.html'" style="background:none;border:none;padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:var(--warm-gray);cursor:pointer;text-align:left">📄 Terms</button>
       <button onclick="handleSignOut();closeMobileMenu()" style="background:none;border:none;padding:12px 16px;font-family:var(--font-b);font-size:.95rem;color:#dc2626;cursor:pointer;text-align:left;border-top:1px solid var(--light-gray);margin-top:8px">🚪 Sign Out</button>
     </div>
   </div>
@@ -11423,6 +11446,7 @@ async function loadAdminActivity(more) {
     _act.items = more ? _act.items.concat(data.items || []) : (data.items || []);
     _act.next = data.next_before || null;
     if (!more) { _act.today = data.today || null; _act.todayDate = data.today_date || null; }
+    if (!more) await _loadAdminGrowth();
     renderAdminActivity();
   } catch (e) {
     if (!more) box.innerHTML = '<div class="admin-empty">' + escHtml('Could not load activity: ' + (e.message || 'unknown error')) + '</div>';
@@ -11460,6 +11484,64 @@ function _actStat(n, label) {
   return '<div class="admin-stat"><div class="admin-stat-n">' + escHtml(String(n)) + '</div><div class="admin-stat-l">' + escHtml(label) + '</div></div>';
 }
 
+/* Growth and accuracy: guests → accounts → coming back, and how scans were rated.
+   Data: GET /api/admin/growth (worker.js), growth_funnel in supabase-scan-feedback.sql.
+   Counts people who ARRIVED in the chosen period; admins are left out. */
+async function _loadAdminGrowth() {
+  try {
+    const res = await _adminFetch('/api/admin/growth?days=' + (_act.growthDays || 30));
+    const data = await res.json().catch(() => ({}));
+    _act.growth = res.ok ? data : null;
+  } catch (e) {
+    _act.growth = null;
+  }
+}
+// A tile showing "40%" with "Label · 4 of 10" under it ("–" when there is nothing to divide by)
+function _actPct(n, d, label) {
+  n = n || 0; d = d || 0;
+  return _actStat(d ? Math.round(100 * n / d) + '%' : '–', label + ' · ' + n + ' of ' + d);
+}
+function _renderAdminGrowth() {
+  const g = _act.growth;
+  if (!g) return '';
+  const dayChip = (d) => '<button class="admin-btn-sm' + ((_act.growthDays || 30) === d ? '' : ' admin-btn-dismiss') + '" data-act-days="' + d + '">' + d + ' days</button>';
+  let h = '<div class="admin-section-h">Growth and accuracy</div>' +
+    '<div class="act-filters">' + dayChip(7) + dayChip(30) + dayChip(90) + '</div>';
+  if (g.needs_setup || !g.funnel) {
+    return h + '<div class="admin-trial-note">To see these numbers, run <strong>supabase-scan-feedback.sql</strong> in Supabase (SQL Editor), then come back here.</div>';
+  }
+  const f = g.funnel, r = f.ratings || {};
+  h += '<p class="admin-help" style="font-size:.8rem;color:var(--warm-gray);margin:4px 0 8px">People who arrived in the last ' + g.days + ' days (admins left out).</p>';
+  h += '<div class="admin-summary">' +
+    _actStat(f.guests || 0, 'Tried as a guest') +
+    _actPct(f.guests_scanned, f.guests, 'Guests who scanned') +
+    _actPct(f.converted, f.guests, 'Guests who made an account') +
+    _actStat(f.direct || 0, 'Signed up directly') + '</div>';
+  h += '<div class="admin-summary">' +
+    _actPct(f.came_back, f.members, 'Came back another day') +
+    _actPct(f.active_after_7d, f.week_eligible, 'Active 7+ days later') +
+    _actPct(f.active_after_30d, f.month_eligible, 'Active 30+ days later') +
+    _actPct(f.journal_returners, f.journal_keepers, 'Added wines on 2+ days') + '</div>';
+  const shelfRated = (r.shelf_up || 0) + (r.shelf_down || 0);
+  const labelRated = (r.label_kept || 0) + (r.label_edited || 0);
+  h += '<div class="admin-summary">' +
+    _actPct(r.shelf_up, shelfRated, 'Shelf picks 👍') +
+    _actPct(shelfRated, r.shelf_scans, 'Shelf scans rated') +
+    _actPct(r.label_kept, labelRated, 'Labels saved as read') +
+    _actPct(labelRated, r.label_scans, 'Label scans saved') + '</div>';
+  const fields = (r.edited_fields || []).map(x => x.field + ' (' + x.n + ')').join(', ');
+  if (fields) h += '<p style="font-size:.82rem;color:var(--warm-gray);margin:6px 0">Most corrected on labels: ' + escHtml(fields) + '</p>';
+  const notes = r.shelf_notes || [];
+  if (notes.length) {
+    h += '<div class="act-list">' + notes.map(n =>
+      '<div class="act-row' + (n.feedback === 'down' ? ' failed' : '') + '"><div class="act-icon" aria-hidden="true">' + (n.feedback === 'down' ? '👎' : '👍') + '</div>' +
+      '<div class="act-main"><div class="act-what">' + escHtml(n.note || '') + '</div>' +
+      (n.summary ? '<div class="act-meta">' + escHtml(n.summary) + '</div>' : '') + '</div>' +
+      '<div class="act-side">' + escHtml(new Date(n.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + '</div></div>').join('') + '</div>';
+  }
+  return h;
+}
+
 function renderAdminActivity() {
   const box = document.getElementById('adminActivityBody');
   if (!box) return;
@@ -11476,6 +11558,7 @@ function renderAdminActivity() {
       _actStat(t.denied || 0, 'Turned away') +
       _actStat('$' + (cost < 1 ? cost.toFixed(3) : cost.toFixed(2)), 'AI cost') + '</div>';
   }
+  h += _renderAdminGrowth();
   // Filters
   const chip = (group, key, label) => '<button class="admin-btn-sm' + (_act[group] === key ? '' : ' admin-btn-dismiss') +
     '" data-act-filter="' + group + '" data-act-key="' + key + '">' + label + '</button>';
@@ -11523,7 +11606,8 @@ document.addEventListener('click', function (e) {
   if (!box || !box.contains(e.target)) return;
   const el = e.target.closest('button');
   if (!el) return;
-  if (el.dataset.actFilter) { _act[el.dataset.actFilter] = el.dataset.actKey; loadAdminActivity(); }
+  if (el.dataset.actDays) { _act.growthDays = parseInt(el.dataset.actDays, 10) || 30; el.disabled = true; _loadAdminGrowth().then(renderAdminActivity); }
+  else if (el.dataset.actFilter) { _act[el.dataset.actFilter] = el.dataset.actKey; loadAdminActivity(); }
   else if (el.dataset.actUser) { _act.user = el.dataset.actUser; _act.userLabel = el.dataset.actLabel || 'this person'; loadAdminActivity(); }
   else if (el.hasAttribute('data-act-clear-user')) { _act.user = null; _act.userLabel = ''; loadAdminActivity(); }
   else if (el.hasAttribute('data-act-refresh')) loadAdminActivity();
