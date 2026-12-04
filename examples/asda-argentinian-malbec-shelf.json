@@ -1,0 +1,866 @@
+{
+    "photographed":  "2026-11-21",
+    "checked":  "We checked the prices against the photos and they match the shelf tags, with one exception: the gold-label Malbec on the bottom shelf is shown at £10.82, but the tag below it, partly cut off, appears to read £8. The scanner marked that one low confidence. Jam Shed had a blank tag, so it isn’t rated.",
+    "photos":  [
+                   "/images/examples/asda-argentinian-malbec-shelf-1.jpg",
+                   "/images/examples/asda-argentinian-malbec-shelf-2.jpg",
+                   "/images/examples/asda-argentinian-malbec-shelf-3.jpg",
+                   "/images/examples/asda-argentinian-malbec-shelf-4.jpg",
+                   "/images/examples/asda-argentinian-malbec-shelf-5.jpg"
+               ],
+    "result":  {
+                   "shop":  "Asda",
+                   "summary":  "A supermarket Argentine wine bay, mostly Malbec from mass-market brands plus a few Norton, Trapiche and Errazuriz wines, with a \u0027Buy 6 or more save 25%\u0027 mix-and-match offer.",
+                   "overview_photo":  1,
+                   "wines":  [
+                                 {
+                                     "id":  "w1",
+                                     "name":  "Norton Malbec Valle de Uco",
+                                     "producer":  "Norton",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Uco Valley, Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  1,
+                                     "price":  10,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    2
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  7,
+                                     "value_score":  7,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.14,
+                                                           "y":  0.04,
+                                                           "w":  0.08,
+                                                           "h":  0.26
+                                                       },
+                                                       {
+                                                           "photo":  2,
+                                                           "x":  0.25,
+                                                           "y":  0.04,
+                                                           "w":  0.17,
+                                                           "h":  0.5
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.14,
+                                                      "y":  0.04,
+                                                      "w":  0.08,
+                                                      "h":  0.26
+                                                  },
+                                     "note":  "Far-left grey-capped bottles; tag £10 assumed to belong to them."
+                                 },
+                                 {
+                                     "id":  "w2",
+                                     "name":  "Trivento Private Reserve Malbec",
+                                     "producer":  "Trivento",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Uco Valley, Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  1,
+                                     "price":  8.5,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    2
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  5,
+                                     "value_score":  5,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.23,
+                                                           "y":  0.03,
+                                                           "w":  0.2,
+                                                           "h":  0.27
+                                                       },
+                                                       {
+                                                           "photo":  2,
+                                                           "x":  0.41,
+                                                           "y":  0.04,
+                                                           "w":  0.19,
+                                                           "h":  0.5
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.23,
+                                                      "y":  0.03,
+                                                      "w":  0.2,
+                                                      "h":  0.27
+                                                  },
+                                     "note":  "Tag-to-bottle match is a judgement as several Trivento lines sit together."
+                                 },
+                                 {
+                                     "id":  "w3",
+                                     "name":  "The Wanderer Malbec",
+                                     "producer":  "The Wanderer",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  1,
+                                     "price":  11.5,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    2,
+                                                    3
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  5,
+                                     "value_score":  3,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.36,
+                                                           "y":  0.1,
+                                                           "w":  0.1,
+                                                           "h":  0.21
+                                                       },
+                                                       {
+                                                           "photo":  2,
+                                                           "x":  0.64,
+                                                           "y":  0.03,
+                                                           "w":  0.25,
+                                                           "h":  0.5
+                                                       },
+                                                       {
+                                                           "photo":  3,
+                                                           "x":  0,
+                                                           "y":  0.03,
+                                                           "w":  0.12,
+                                                           "h":  0.5
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.36,
+                                                      "y":  0.1,
+                                                      "w":  0.1,
+                                                      "h":  0.21
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w4",
+                                     "name":  "Trivento Golden Reserve Malbec",
+                                     "producer":  "Trivento",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Luján de Cuyo, Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  2023,
+                                     "shelf":  1,
+                                     "price":  13,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    2,
+                                                    3
+                                                ],
+                                     "confidence":  "high",
+                                     "quality_score":  6,
+                                     "value_score":  4,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.5,
+                                                           "y":  0.01,
+                                                           "w":  0.08,
+                                                           "h":  0.28
+                                                       },
+                                                       {
+                                                           "photo":  2,
+                                                           "x":  0.9,
+                                                           "y":  0.02,
+                                                           "w":  0.1,
+                                                           "h":  0.5
+                                                       },
+                                                       {
+                                                           "photo":  3,
+                                                           "x":  0.12,
+                                                           "y":  0.02,
+                                                           "w":  0.17,
+                                                           "h":  0.5
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.5,
+                                                      "y":  0.01,
+                                                      "w":  0.08,
+                                                      "h":  0.28
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w5",
+                                     "name":  "Punta de Flechas Malbec",
+                                     "producer":  "Punta de Flechas (Rothschild)",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Uco Valley, Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  2024,
+                                     "shelf":  1,
+                                     "price":  12.5,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    3
+                                                ],
+                                     "confidence":  "high",
+                                     "quality_score":  7,
+                                     "value_score":  6,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.6,
+                                                           "y":  0.03,
+                                                           "w":  0.17,
+                                                           "h":  0.25
+                                                       },
+                                                       {
+                                                           "photo":  3,
+                                                           "x":  0.3,
+                                                           "y":  0.04,
+                                                           "w":  0.28,
+                                                           "h":  0.5
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.6,
+                                                      "y":  0.03,
+                                                      "w":  0.17,
+                                                      "h":  0.25
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w6",
+                                     "name":  "Jam Shed Malbec",
+                                     "producer":  "Jam Shed",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  2,
+                                     "price":  null,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    2,
+                                                    4
+                                                ],
+                                     "confidence":  "low",
+                                     "quality_score":  4,
+                                     "value_score":  null,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.07,
+                                                           "y":  0.4,
+                                                           "w":  0.12,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.12,
+                                                           "y":  0,
+                                                           "w":  0.17,
+                                                           "h":  0.33
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.07,
+                                                      "y":  0.4,
+                                                      "w":  0.12,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  "Tag on the far left is blank or unreadable."
+                                 },
+                                 {
+                                     "id":  "w7",
+                                     "name":  "Cabernet Franc (San Juan)",
+                                     "producer":  null,
+                                     "grape":  "Cabernet Franc",
+                                     "country":  "Argentina",
+                                     "region":  "San Juan",
+                                     "style":  "Red",
+                                     "vintage":  2024,
+                                     "shelf":  2,
+                                     "price":  7.5,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    4
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  5,
+                                     "value_score":  5,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.21,
+                                                           "y":  0.4,
+                                                           "w":  0.08,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.38,
+                                                           "y":  0,
+                                                           "w":  0.17,
+                                                           "h":  0.33
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.21,
+                                                      "y":  0.4,
+                                                      "w":  0.08,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  "Producer not readable."
+                                 },
+                                 {
+                                     "id":  "w8",
+                                     "name":  "Trivento Private Reserve Malbec (Uco Valley)",
+                                     "producer":  "Trivento",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Uco Valley, Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  2,
+                                     "price":  7.5,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    4
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  5,
+                                     "value_score":  5,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.38,
+                                                           "y":  0.4,
+                                                           "w":  0.07,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.68,
+                                                           "y":  0,
+                                                           "w":  0.12,
+                                                           "h":  0.33
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.38,
+                                                      "y":  0.4,
+                                                      "w":  0.07,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w9",
+                                     "name":  "19 Crimes Malbec",
+                                     "producer":  "19 Crimes",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  null,
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  2,
+                                     "price":  7.75,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    3,
+                                                    4,
+                                                    5
+                                                ],
+                                     "confidence":  "high",
+                                     "quality_score":  4,
+                                     "value_score":  4,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.45,
+                                                           "y":  0.4,
+                                                           "w":  0.14,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  3,
+                                                           "x":  0,
+                                                           "y":  0.69,
+                                                           "w":  0.28,
+                                                           "h":  0.31
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.81,
+                                                           "y":  0,
+                                                           "w":  0.19,
+                                                           "h":  0.33
+                                                       },
+                                                       {
+                                                           "photo":  5,
+                                                           "x":  0.02,
+                                                           "y":  0,
+                                                           "w":  0.27,
+                                                           "h":  0.34
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.45,
+                                                      "y":  0.4,
+                                                      "w":  0.14,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w10",
+                                     "name":  "Trapiche Reserve Malbec",
+                                     "producer":  "Trapiche",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  2021,
+                                     "shelf":  2,
+                                     "price":  7.75,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    3,
+                                                    5
+                                                ],
+                                     "confidence":  "high",
+                                     "quality_score":  6,
+                                     "value_score":  8,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.6,
+                                                           "y":  0.4,
+                                                           "w":  0.19,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  3,
+                                                           "x":  0.28,
+                                                           "y":  0.7,
+                                                           "w":  0.4,
+                                                           "h":  0.3
+                                                       },
+                                                       {
+                                                           "photo":  5,
+                                                           "x":  0.28,
+                                                           "y":  0,
+                                                           "w":  0.36,
+                                                           "h":  0.34
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.6,
+                                                      "y":  0.4,
+                                                      "w":  0.19,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  "Tag £7.75 sits under the bottles; check it applies."
+                                 },
+                                 {
+                                     "id":  "w11",
+                                     "name":  "Viñalba Malbec Reserva",
+                                     "producer":  "Viñalba",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Valle de Uco, Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  2,
+                                     "price":  10.11,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    3,
+                                                    5
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  6,
+                                     "value_score":  5,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.81,
+                                                           "y":  0.39,
+                                                           "w":  0.07,
+                                                           "h":  0.23
+                                                       },
+                                                       {
+                                                           "photo":  3,
+                                                           "x":  0.66,
+                                                           "y":  0.69,
+                                                           "w":  0.11,
+                                                           "h":  0.31
+                                                       },
+                                                       {
+                                                           "photo":  5,
+                                                           "x":  0.67,
+                                                           "y":  0,
+                                                           "w":  0.1,
+                                                           "h":  0.34
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.81,
+                                                      "y":  0.39,
+                                                      "w":  0.07,
+                                                      "h":  0.23
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w12",
+                                     "name":  "Carne Rojo Cabernet Sauvignon",
+                                     "producer":  "Carne Rojo",
+                                     "grape":  "Cabernet Sauvignon",
+                                     "country":  "Argentina",
+                                     "region":  null,
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  3,
+                                     "price":  5.75,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    4
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  4,
+                                     "value_score":  4,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.09,
+                                                           "y":  0.69,
+                                                           "w":  0.13,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.16,
+                                                           "y":  0.45,
+                                                           "w":  0.2,
+                                                           "h":  0.38
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.09,
+                                                      "y":  0.69,
+                                                      "w":  0.13,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w13",
+                                     "name":  "Carne Rojo Malbec",
+                                     "producer":  "Carne Rojo",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  null,
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  3,
+                                     "price":  5.75,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    4
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  4,
+                                     "value_score":  4,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.3,
+                                                           "y":  0.69,
+                                                           "w":  0.1,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.47,
+                                                           "y":  0.45,
+                                                           "w":  0.17,
+                                                           "h":  0.38
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.3,
+                                                      "y":  0.69,
+                                                      "w":  0.1,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w14",
+                                     "name":  "Los Cardos Red Blend",
+                                     "producer":  "Los Cardos (Doña Paula)",
+                                     "grape":  "Red blend",
+                                     "country":  "Argentina",
+                                     "region":  "Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  3,
+                                     "price":  7,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    4
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  6,
+                                     "value_score":  7,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.36,
+                                                           "y":  0.69,
+                                                           "w":  0.05,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.64,
+                                                           "y":  0.45,
+                                                           "w":  0.08,
+                                                           "h":  0.38
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.36,
+                                                      "y":  0.69,
+                                                      "w":  0.05,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w15",
+                                     "name":  "Errazuriz Reserva Estate Pinot Noir",
+                                     "producer":  "Errazuriz",
+                                     "grape":  "Pinot Noir",
+                                     "country":  "Chile",
+                                     "region":  null,
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  3,
+                                     "price":  9,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    4,
+                                                    5
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  6,
+                                     "value_score":  6,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.41,
+                                                           "y":  0.69,
+                                                           "w":  0.1,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.73,
+                                                           "y":  0.45,
+                                                           "w":  0.2,
+                                                           "h":  0.38
+                                                       },
+                                                       {
+                                                           "photo":  5,
+                                                           "x":  0,
+                                                           "y":  0.45,
+                                                           "w":  0.14,
+                                                           "h":  0.35
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.41,
+                                                      "y":  0.69,
+                                                      "w":  0.1,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  "Chilean wine placed in the Argentine bay."
+                                 },
+                                 {
+                                     "id":  "w16",
+                                     "name":  "Norton Select Malbec",
+                                     "producer":  "Norton",
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  null,
+                                     "shelf":  3,
+                                     "price":  8,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    4,
+                                                    5
+                                                ],
+                                     "confidence":  "medium",
+                                     "quality_score":  6,
+                                     "value_score":  7,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.52,
+                                                           "y":  0.69,
+                                                           "w":  0.09,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  4,
+                                                           "x":  0.92,
+                                                           "y":  0.45,
+                                                           "w":  0.08,
+                                                           "h":  0.38
+                                                       },
+                                                       {
+                                                           "photo":  5,
+                                                           "x":  0.13,
+                                                           "y":  0.45,
+                                                           "w":  0.25,
+                                                           "h":  0.36
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.52,
+                                                      "y":  0.69,
+                                                      "w":  0.09,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  null
+                                 },
+                                 {
+                                     "id":  "w17",
+                                     "name":  "Malbec Mendoza (Wine of Argentina, gold label)",
+                                     "producer":  null,
+                                     "grape":  "Malbec",
+                                     "country":  "Argentina",
+                                     "region":  "Mendoza",
+                                     "style":  "Red",
+                                     "vintage":  2023,
+                                     "shelf":  3,
+                                     "price":  10.82,
+                                     "loyalty_price":  null,
+                                     "photos":  [
+                                                    1,
+                                                    5
+                                                ],
+                                     "confidence":  "low",
+                                     "quality_score":  5,
+                                     "value_score":  4,
+                                     "locations":  [
+                                                       {
+                                                           "photo":  1,
+                                                           "x":  0.66,
+                                                           "y":  0.69,
+                                                           "w":  0.16,
+                                                           "h":  0.22
+                                                       },
+                                                       {
+                                                           "photo":  5,
+                                                           "x":  0.39,
+                                                           "y":  0.46,
+                                                           "w":  0.38,
+                                                           "h":  0.34
+                                                       }
+                                                   ],
+                                     "location":  {
+                                                      "photo":  1,
+                                                      "x":  0.66,
+                                                      "y":  0.69,
+                                                      "w":  0.16,
+                                                      "h":  0.22
+                                                  },
+                                     "note":  "Producer unclear, tags £10.82 and £10.11 are hard to match to these bottles."
+                                 }
+                             ],
+                   "picks":  [
+                                 {
+                                     "wine_id":  "w10",
+                                     "reason":  "Trapiche Reserve is a dependable, well-made Mendoza Malbec with more depth than most wines at this price. £7.75 is a fair price, with 25% off when buying six."
+                                 },
+                                 {
+                                     "wine_id":  "w16",
+                                     "reason":  "Norton is a respected Mendoza producer and the Select Malbec is a clean, honest wine at £8. Check the tag matches."
+                                 },
+                                 {
+                                     "wine_id":  "w14",
+                                     "reason":  "Los Cardos comes from Doña Paula and is a decent, easy red blend for £7."
+                                 }
+                             ],
+                   "poor_value":  [
+                                      {
+                                          "wine_id":  "w3",
+                                          "reason":  "A showy skull label for £11.50 on a brand-led Malbec that is only average in the glass."
+                                      },
+                                      {
+                                          "wine_id":  "w4",
+                                          "reason":  "£13 is a lot for a Trivento wine that is decent but not special."
+                                      },
+                                      {
+                                          "wine_id":  "w9",
+                                          "reason":  "19 Crimes is mostly paying for the brand and the label; the wine is ordinary."
+                                      }
+                                  ],
+                   "photo_count":  5,
+                   "loyalty_card":  true,
+                   "shop_guessed": false,
+                   "want":  null,
+                   "mode":  "value",
+                   "budget":  null,
+                   "scanned_at":  "2026-12-04T09:29:09.833Z"
+               }
+}

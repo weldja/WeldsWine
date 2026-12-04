@@ -1,0 +1,1084 @@
+{
+  "photographed": "2026-11-25",
+  "checked": "We checked every price against the photos. All match the shelf tags except one: La Vieille Ferme is £7.50 with Nectar, not £7.75. It missed one wine, Taste the Difference Saint-Chinian at £11.75, and couldn’t price the Côtes du Rhône on the bottom shelf because its tag is cut off. One slip in a reason: the Bouchard Aîné & Fils label says France, not Bourgogne, so it looks like a Vin de France Pinot Noir rather than a Burgundy. It’s still a sensible pick at £7.75.",
+  "photos": [
+    "/images/examples/sainsburys-red-wine-shelf-1.jpg",
+    "/images/examples/sainsburys-red-wine-shelf-2.jpg",
+    "/images/examples/sainsburys-red-wine-shelf-3.jpg",
+    "/images/examples/sainsburys-red-wine-shelf-4.jpg",
+    "/images/examples/sainsburys-red-wine-shelf-5.jpg"
+  ],
+  "result": {
+    "shop": "Sainsbury's",
+    "summary": "A Sainsbury's red wine bay with a Buy 6 Save 25% offer, mixing French appellation reds, a few Italian wines and cheaper Rhône and Languedoc bottles with Nectar prices on most tags.",
+    "overview_photo": 1,
+    "wines": [
+      {
+        "id": "w1",
+        "name": "Eminence De Bijou Pinot Noir",
+        "producer": null,
+        "grape": "Pinot Noir",
+        "country": "France",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 14.75,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "low",
+        "quality_score": 5,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0,
+            "y": 0.07,
+            "w": 0.17,
+            "h": 0.13
+          },
+          {
+            "photo": 2,
+            "x": 0,
+            "y": 0.15,
+            "w": 0.1,
+            "h": 0.2
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0,
+          "y": 0.07,
+          "w": 0.17,
+          "h": 0.13
+        },
+        "note": "Bottles at far left are only partly visible, so the tag match is a guess."
+      },
+      {
+        "id": "w2",
+        "name": "Sancerre Rouge Les Champs Clos",
+        "producer": null,
+        "grape": "Pinot Noir",
+        "country": "France",
+        "region": "Sancerre",
+        "style": "Red",
+        "vintage": 2023,
+        "shelf": 1,
+        "price": 17,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.12,
+            "y": 0.06,
+            "w": 0.22,
+            "h": 0.14
+          },
+          {
+            "photo": 2,
+            "x": 0.22,
+            "y": 0.12,
+            "w": 0.4,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.12,
+          "y": 0.06,
+          "w": 0.22,
+          "h": 0.14
+        },
+        "note": null
+      },
+      {
+        "id": "w3",
+        "name": "Château Prioure Les Tours Graves",
+        "producer": "Château Prioure Les Tours",
+        "grape": "Bordeaux blend",
+        "country": "France",
+        "region": "Bordeaux",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 18,
+        "loyalty_price": null,
+        "photos": [
+          2
+        ],
+        "confidence": "low",
+        "quality_score": null,
+        "value_score": null,
+        "locations": [],
+        "location": null,
+        "note": "Tag is clear, but I cannot see the bottles that go with it. Check the shelf."
+      },
+      {
+        "id": "w4",
+        "name": "Clos Saint-Vincent Saint-Émilion Grand Cru",
+        "producer": "Clos Saint-Vincent",
+        "grape": "Merlot blend",
+        "country": "France",
+        "region": "Saint-Émilion",
+        "style": "Red",
+        "vintage": 2023,
+        "shelf": 1,
+        "price": 21,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.45,
+            "y": 0.06,
+            "w": 0.07,
+            "h": 0.14
+          },
+          {
+            "photo": 2,
+            "x": 0.81,
+            "y": 0.12,
+            "w": 0.1,
+            "h": 0.27
+          },
+          {
+            "photo": 3,
+            "x": 0.02,
+            "y": 0.12,
+            "w": 0.1,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.45,
+          "y": 0.06,
+          "w": 0.07,
+          "h": 0.14
+        },
+        "note": "The tag shows £21 with no loyalty price visible."
+      },
+      {
+        "id": "w5",
+        "name": "Héritage de Le Bosq Saint-Estèphe",
+        "producer": "Le Bosq",
+        "grape": "Cabernet Sauvignon / Merlot",
+        "country": "France",
+        "region": "Saint-Estèphe, Bordeaux",
+        "style": "Red",
+        "vintage": 2020,
+        "shelf": 1,
+        "price": 23,
+        "loyalty_price": 20,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 7,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.52,
+            "y": 0.05,
+            "w": 0.12,
+            "h": 0.15
+          },
+          {
+            "photo": 3,
+            "x": 0.13,
+            "y": 0.1,
+            "w": 0.25,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.52,
+          "y": 0.05,
+          "w": 0.12,
+          "h": 0.15
+        },
+        "note": "The £20 Nectar price is faint on the tag."
+      },
+      {
+        "id": "w6",
+        "name": "Croix Saint-Paul Pomerol",
+        "producer": null,
+        "grape": "Merlot blend",
+        "country": "France",
+        "region": "Pomerol",
+        "style": "Red",
+        "vintage": 2023,
+        "shelf": 1,
+        "price": 25,
+        "loyalty_price": 22,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 7,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.65,
+            "y": 0.05,
+            "w": 0.07,
+            "h": 0.15
+          },
+          {
+            "photo": 3,
+            "x": 0.37,
+            "y": 0.09,
+            "w": 0.15,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.65,
+          "y": 0.05,
+          "w": 0.07,
+          "h": 0.15
+        },
+        "note": null
+      },
+      {
+        "id": "w7",
+        "name": "Les Fiefs de Lagrange 2018",
+        "producer": "Château Lagrange",
+        "grape": "Cabernet Sauvignon / Merlot",
+        "country": "France",
+        "region": "Saint-Julien, Bordeaux",
+        "style": "Red",
+        "vintage": 2018,
+        "shelf": 1,
+        "price": 35,
+        "loyalty_price": 30,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 8,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.76,
+            "y": 0.05,
+            "w": 0.12,
+            "h": 0.17
+          },
+          {
+            "photo": 3,
+            "x": 0.57,
+            "y": 0.09,
+            "w": 0.28,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.76,
+          "y": 0.05,
+          "w": 0.12,
+          "h": 0.17
+        },
+        "note": "This is the second wine of Château Lagrange."
+      },
+      {
+        "id": "w8",
+        "name": "Ricasoli Chianti Classico Riserva (Rocca Guicciardia)",
+        "producer": "Ricasoli",
+        "grape": "Sangiovese",
+        "country": "Italy",
+        "region": "Chianti Classico",
+        "style": "Red",
+        "vintage": 2022,
+        "shelf": 2,
+        "price": 16.75,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 7,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.05,
+            "y": 0.29,
+            "w": 0.1,
+            "h": 0.14
+          },
+          {
+            "photo": 2,
+            "x": 0.1,
+            "y": 0.56,
+            "w": 0.15,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.05,
+          "y": 0.29,
+          "w": 0.1,
+          "h": 0.14
+        },
+        "note": "The tag reads Rocca Guicciardia Chianti Classico, but the bottles on the shelf are Ricasoli Riserva. Check they match."
+      },
+      {
+        "id": "w9",
+        "name": "Taste the Difference Pinot Noir",
+        "producer": "Sainsbury's",
+        "grape": "Pinot Noir",
+        "country": "France",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 12.5,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.18,
+            "y": 0.29,
+            "w": 0.12,
+            "h": 0.14
+          },
+          {
+            "photo": 2,
+            "x": 0.31,
+            "y": 0.57,
+            "w": 0.2,
+            "h": 0.26
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.18,
+          "y": 0.29,
+          "w": 0.12,
+          "h": 0.14
+        },
+        "note": null
+      },
+      {
+        "id": "w10",
+        "name": "Taste the Difference Cahors Malbec",
+        "producer": "Sainsbury's",
+        "grape": "Malbec",
+        "country": "France",
+        "region": "Cahors",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 14.5,
+        "loyalty_price": 12.5,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.3,
+            "y": 0.29,
+            "w": 0.13,
+            "h": 0.14
+          },
+          {
+            "photo": 2,
+            "x": 0.53,
+            "y": 0.57,
+            "w": 0.2,
+            "h": 0.26
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.3,
+          "y": 0.29,
+          "w": 0.13,
+          "h": 0.14
+        },
+        "note": null
+      },
+      {
+        "id": "w11",
+        "name": "Couronne de Belgrave Haut-Médoc",
+        "producer": null,
+        "grape": "Bordeaux blend",
+        "country": "France",
+        "region": "Haut-Médoc",
+        "style": "Red",
+        "vintage": 2023,
+        "shelf": 2,
+        "price": 16,
+        "loyalty_price": 11,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.44,
+            "y": 0.3,
+            "w": 0.12,
+            "h": 0.14
+          },
+          {
+            "photo": 2,
+            "x": 0.78,
+            "y": 0.57,
+            "w": 0.2,
+            "h": 0.26
+          },
+          {
+            "photo": 3,
+            "x": 0,
+            "y": 0.57,
+            "w": 0.17,
+            "h": 0.26
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.44,
+          "y": 0.3,
+          "w": 0.12,
+          "h": 0.14
+        },
+        "note": null
+      },
+      {
+        "id": "w12",
+        "name": "Château Barreyres Haut-Médoc",
+        "producer": "Château Barreyres",
+        "grape": "Bordeaux blend",
+        "country": "France",
+        "region": "Haut-Médoc",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 16,
+        "loyalty_price": 14,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 6,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.54,
+            "y": 0.29,
+            "w": 0.12,
+            "h": 0.14
+          },
+          {
+            "photo": 3,
+            "x": 0.18,
+            "y": 0.57,
+            "w": 0.2,
+            "h": 0.26
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.54,
+          "y": 0.29,
+          "w": 0.12,
+          "h": 0.14
+        },
+        "note": null
+      },
+      {
+        "id": "w13",
+        "name": "Roc de Lussac Lussac Saint-Émilion",
+        "producer": "Roc de Lussac",
+        "grape": "Merlot blend",
+        "country": "France",
+        "region": "Lussac Saint-Émilion",
+        "style": "Red",
+        "vintage": 2022,
+        "shelf": 2,
+        "price": 11,
+        "loyalty_price": 9.75,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.67,
+            "y": 0.29,
+            "w": 0.12,
+            "h": 0.14
+          },
+          {
+            "photo": 3,
+            "x": 0.38,
+            "y": 0.56,
+            "w": 0.2,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.67,
+          "y": 0.29,
+          "w": 0.12,
+          "h": 0.14
+        },
+        "note": null
+      },
+      {
+        "id": "w14",
+        "name": "Taste the Difference St Émilion",
+        "producer": "Sainsbury's",
+        "grape": "Merlot blend",
+        "country": "France",
+        "region": "Saint-Émilion",
+        "style": "Red",
+        "vintage": 2024,
+        "shelf": 2,
+        "price": 15,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.79,
+            "y": 0.29,
+            "w": 0.12,
+            "h": 0.14
+          },
+          {
+            "photo": 3,
+            "x": 0.58,
+            "y": 0.56,
+            "w": 0.2,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.79,
+          "y": 0.29,
+          "w": 0.12,
+          "h": 0.14
+        },
+        "note": null
+      },
+      {
+        "id": "w15",
+        "name": "Bouchard Aîné & Fils Pinot Noir Réserve du Conseiller",
+        "producer": "Bouchard Aîné & Fils",
+        "grape": "Pinot Noir",
+        "country": "France",
+        "region": "Burgundy",
+        "style": "Red",
+        "vintage": 2023,
+        "shelf": 3,
+        "price": 9,
+        "loyalty_price": 7.75,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "high",
+        "quality_score": 6,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.25,
+            "y": 0.5,
+            "w": 0.24,
+            "h": 0.12
+          },
+          {
+            "photo": 4,
+            "x": 0.44,
+            "y": 0.03,
+            "w": 0.4,
+            "h": 0.2
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.25,
+          "y": 0.5,
+          "w": 0.24,
+          "h": 0.12
+        },
+        "note": null
+      },
+      {
+        "id": "w16",
+        "name": "Taste the Difference Languedoc Rouge",
+        "producer": "Sainsbury's",
+        "grape": "Grenache / Syrah blend",
+        "country": "France",
+        "region": "Languedoc",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 3,
+        "price": 9.5,
+        "loyalty_price": 8,
+        "photos": [
+          1,
+          4,
+          5
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.51,
+            "y": 0.5,
+            "w": 0.2,
+            "h": 0.12
+          },
+          {
+            "photo": 4,
+            "x": 0.9,
+            "y": 0.1,
+            "w": 0.1,
+            "h": 0.15
+          },
+          {
+            "photo": 5,
+            "x": 0.1,
+            "y": 0.03,
+            "w": 0.5,
+            "h": 0.23
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.51,
+          "y": 0.5,
+          "w": 0.2,
+          "h": 0.12
+        },
+        "note": null
+      },
+      {
+        "id": "w17",
+        "name": "Taste the Difference Chianti Classico",
+        "producer": "Sainsbury's",
+        "grape": "Sangiovese",
+        "country": "Italy",
+        "region": "Chianti Classico",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 3,
+        "price": 11.75,
+        "loyalty_price": 9.75,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "low",
+        "quality_score": 6,
+        "value_score": 6,
+        "locations": [],
+        "location": null,
+        "note": "The tag is readable, but I can't tell which bottles it belongs to. The left end of the shelf is partly hidden by a sign."
+      },
+      {
+        "id": "w18",
+        "name": "Les Calcaires Pinot Noir VdF",
+        "producer": null,
+        "grape": "Pinot Noir",
+        "country": "France",
+        "region": "Vin de France",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 4,
+        "price": 8.25,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "high",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.26,
+            "y": 0.68,
+            "w": 0.17,
+            "h": 0.1
+          },
+          {
+            "photo": 4,
+            "x": 0.46,
+            "y": 0.37,
+            "w": 0.22,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.26,
+          "y": 0.68,
+          "w": 0.17,
+          "h": 0.1
+        },
+        "note": null
+      },
+      {
+        "id": "w19",
+        "name": "Taste the Difference Sicilia Nero d'Avola",
+        "producer": "Sainsbury's",
+        "grape": "Nero d'Avola",
+        "country": "Italy",
+        "region": "Sicily",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 4,
+        "price": 8.75,
+        "loyalty_price": 7.75,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.15,
+            "y": 0.68,
+            "w": 0.12,
+            "h": 0.1
+          },
+          {
+            "photo": 4,
+            "x": 0.26,
+            "y": 0.37,
+            "w": 0.18,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.15,
+          "y": 0.68,
+          "w": 0.12,
+          "h": 0.1
+        },
+        "note": "The tag reads Taste the Difference Sicilian Nero d'Avola."
+      },
+      {
+        "id": "w20",
+        "name": "La Vieille Ferme Rouge",
+        "producer": "La Vieille Ferme",
+        "grape": "Grenache / Syrah blend",
+        "country": "France",
+        "region": "Rhône",
+        "style": "Red",
+        "vintage": 2025,
+        "shelf": 4,
+        "price": 9,
+        "loyalty_price": 7.75,
+        "photos": [
+          1,
+          4,
+          5
+        ],
+        "confidence": "high",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.54,
+            "y": 0.68,
+            "w": 0.17,
+            "h": 0.11
+          },
+          {
+            "photo": 4,
+            "x": 0.83,
+            "y": 0.37,
+            "w": 0.15,
+            "h": 0.25
+          },
+          {
+            "photo": 5,
+            "x": 0.12,
+            "y": 0.38,
+            "w": 0.4,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.54,
+          "y": 0.68,
+          "w": 0.17,
+          "h": 0.11
+        },
+        "note": null
+      },
+      {
+        "id": "w21",
+        "name": "Calvet Prestige Merlot Cabernet Sauvignon Bordeaux",
+        "producer": "Calvet",
+        "grape": "Merlot / Cabernet Sauvignon",
+        "country": "France",
+        "region": "Bordeaux",
+        "style": "Red",
+        "vintage": 2024,
+        "shelf": 4,
+        "price": 9.25,
+        "loyalty_price": 8.5,
+        "photos": [
+          1,
+          5
+        ],
+        "confidence": "high",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.69,
+            "y": 0.68,
+            "w": 0.14,
+            "h": 0.11
+          },
+          {
+            "photo": 5,
+            "x": 0.5,
+            "y": 0.38,
+            "w": 0.2,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.69,
+          "y": 0.68,
+          "w": 0.14,
+          "h": 0.11
+        },
+        "note": null
+      },
+      {
+        "id": "w22",
+        "name": "Maison Fortant Syrah",
+        "producer": "Maison Fortant",
+        "grape": "Syrah",
+        "country": "France",
+        "region": "Pays d'Oc",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 5,
+        "price": 5.25,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 4,
+            "x": 0.2,
+            "y": 0.72,
+            "w": 0.2,
+            "h": 0.18
+          }
+        ],
+        "location": {
+          "photo": 4,
+          "x": 0.2,
+          "y": 0.72,
+          "w": 0.2,
+          "h": 0.18
+        },
+        "note": null
+      },
+      {
+        "id": "w23",
+        "name": "La P'tite Pierre Rouge",
+        "producer": null,
+        "grape": null,
+        "country": "France",
+        "region": null,
+        "style": "Red",
+        "vintage": 2024,
+        "shelf": 5,
+        "price": 7.5,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.25,
+            "y": 0.85,
+            "w": 0.15,
+            "h": 0.12
+          },
+          {
+            "photo": 4,
+            "x": 0.44,
+            "y": 0.72,
+            "w": 0.28,
+            "h": 0.2
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.25,
+          "y": 0.85,
+          "w": 0.15,
+          "h": 0.12
+        },
+        "note": null
+      },
+      {
+        "id": "w24",
+        "name": "Côtes du Rhône Cuvée Réserve",
+        "producer": null,
+        "grape": "Grenache blend",
+        "country": "France",
+        "region": "Rhône",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 5,
+        "price": null,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          5
+        ],
+        "confidence": "low",
+        "quality_score": 5,
+        "value_score": null,
+        "locations": [
+          {
+            "photo": 5,
+            "x": 0.55,
+            "y": 0.73,
+            "w": 0.18,
+            "h": 0.22
+          }
+        ],
+        "location": {
+          "photo": 5,
+          "x": 0.55,
+          "y": 0.73,
+          "w": 0.18,
+          "h": 0.22
+        },
+        "note": "The tag is cut off at the bottom of the photo. Check the price."
+      }
+    ],
+    "picks": [
+      {
+        "wine_id": "w15",
+        "reason": "Burgundy Pinot Noir from a genuine négociant at £7.75 with Nectar, which is hard to beat for the style. Check the price at the shelf edge."
+      },
+      {
+        "wine_id": "w13",
+        "reason": "Lussac Saint-Émilion is a proper Merlot-led Bordeaux appellation, and £9.75 with Nectar is fair for it."
+      },
+      {
+        "wine_id": "w11",
+        "reason": "Haut-Médoc claret at £11 with Nectar, against a £16 normal price. It is a decent, traditional Bordeaux."
+      }
+    ],
+    "poor_value": [
+      {
+        "wine_id": "w7",
+        "reason": "This is the second wine of Lagrange, and £30 with Nectar is a lot for a second wine."
+      },
+      {
+        "wine_id": "w2",
+        "reason": "Sancerre red at £17 is paying for the appellation more than for what is in the bottle."
+      },
+      {
+        "wine_id": "w1",
+        "reason": "£14.75 for an unfamiliar Pinot Noir with no loyalty price gives little reason to pay it."
+      }
+    ],
+    "photo_count": 5,
+    "loyalty_card": true,
+    "shop_guessed": false,
+    "want": null,
+    "mode": "value",
+    "budget": null,
+    "scanned_at": "2026-12-04T09:26:34.692Z"
+  }
+}

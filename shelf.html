@@ -288,8 +288,7 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
     <!-- Shown to visitors who aren't signed in: they can look round, but scanning is for members -->
     <div class="card" id="visitorNote" hidden>
       <p class="small" style="color:var(--charcoal)"><strong>Try it free, no sign-up needed.</strong> Take your photos and tap the button below. Already have an account? <a href="/app?signin=1">Sign in</a> first. <a href="/wine-shelf-scanner.html">How does it work?</a></p>
-      <!-- Unhide once /examples/sainsburys-red-wine-shelf.json is published -->
-      <p class="small" style="margin-top:8px" hidden><a href="/shelf.html?example=sainsburys-red-wine-shelf">See an example scan first</a>: a real shelf, with the picks marked.</p>
+      <p class="small" style="margin-top:8px"><a href="/shelf.html?example=sainsburys-red-wine-shelf">See an example scan first</a>: a real Sainsbury’s shelf, with the picks marked. <a href="/shelf-scan-examples.html">More examples</a></p>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -721,7 +720,13 @@ function renderExampleNote() {
   box.appendChild(el('div', 'sum-h', 'Example scan'));
   const when = example.photographed ? new Date(example.photographed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   box.appendChild(el('p', 'small', 'A real scan of a real shelf' + (example.result.shop ? ' in ' + example.result.shop : '')
-    + (when ? ', photographed on ' + when : '') + '. Prices were right on the day but may have changed since. Tap the wines on the photo to see how each was rated.'));
+    + (when ? ', photographed on ' + when : '') + ', shown exactly as the scanner returned it. Prices may have changed since. Tap the wines on the photo to see how each was rated.'));
+  if (example.checked) {
+    const c = el('p', 'small', example.checked);
+    c.style.marginTop = '6px';
+    c.prepend(el('strong', null, 'What we checked: '));
+    box.appendChild(c);
+  }
   const links = el('p', 'small');
   links.style.marginTop = '8px';
   const own = el('a', null, 'Scan your own shelf');

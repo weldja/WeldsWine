@@ -1,0 +1,307 @@
+{
+  "photographed": "2026-11-21",
+  "checked": "We checked the prices against the photos and they match the shelf tags, apart from Castillo Montañez: its tag is cut off at the edge of the photo, so the £7 it shows is a guess, and the scanner marked it low confidence.",
+  "photos": [
+    "/images/examples/asda-rioja-shelf-1.jpg",
+    "/images/examples/asda-rioja-shelf-2.jpg",
+    "/images/examples/asda-rioja-shelf-3.jpg"
+  ],
+  "result": {
+    "shop": "Asda",
+    "summary": "A shelf of Spanish reds, mostly Rioja, with several £7 wines on a Buy 6 Save 25% mix-and-match offer, plus a few Reserva wines at £9 and below.",
+    "overview_photo": 1,
+    "wines": [
+      {
+        "id": "w1",
+        "name": "Marqués del Norte Rioja Crianza",
+        "producer": "Marqués del Norte",
+        "grape": "Tempranillo",
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "Red",
+        "vintage": 2022,
+        "shelf": 1,
+        "price": 7,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0,
+            "y": 0.12,
+            "w": 0.37,
+            "h": 0.4
+          },
+          {
+            "photo": 2,
+            "x": 0,
+            "y": 0.07,
+            "w": 0.37,
+            "h": 0.76
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0,
+          "y": 0.12,
+          "w": 0.37,
+          "h": 0.4
+        },
+        "note": "Tag at far left reads 'Rioja Crianza' £7, partly cut off; Buy 6 Save 25% offer shown."
+      },
+      {
+        "id": "w2",
+        "name": "Campo Viejo Winemakers' Blend",
+        "producer": "Campo Viejo",
+        "grape": "Tempranillo blend",
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 7,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "high",
+        "quality_score": 4,
+        "value_score": 3,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.36,
+            "y": 0.12,
+            "w": 0.21,
+            "h": 0.4
+          },
+          {
+            "photo": 2,
+            "x": 0.36,
+            "y": 0.07,
+            "w": 0.22,
+            "h": 0.76
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.36,
+          "y": 0.12,
+          "w": 0.21,
+          "h": 0.4
+        },
+        "note": "Mass-market brand; Buy 6 Save 25% offer applies."
+      },
+      {
+        "id": "w3",
+        "name": "Marqués del Norte Rioja Reserva",
+        "producer": "Marqués del Norte",
+        "grape": "Tempranillo",
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "Red",
+        "vintage": 2020,
+        "shelf": 1,
+        "price": 9,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "high",
+        "quality_score": 6,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.66,
+            "y": 0.11,
+            "w": 0.34,
+            "h": 0.4
+          },
+          {
+            "photo": 2,
+            "x": 0.67,
+            "y": 0.07,
+            "w": 0.33,
+            "h": 0.76
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.66,
+          "y": 0.11,
+          "w": 0.34,
+          "h": 0.4
+        },
+        "note": "Tag reads 'Rioja Reserva' £9, with Buy 6 Save 25%."
+      },
+      {
+        "id": "w4",
+        "name": "Castillo Montañez Reserva Tempranillo",
+        "producer": "Castillo Montañez",
+        "grape": "Tempranillo",
+        "country": "Spain",
+        "region": "Spain",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 7,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "low",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0,
+            "y": 0.64,
+            "w": 0.27,
+            "h": 0.28
+          },
+          {
+            "photo": 3,
+            "x": 0,
+            "y": 0.29,
+            "w": 0.26,
+            "h": 0.5
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0,
+          "y": 0.64,
+          "w": 0.27,
+          "h": 0.28
+        },
+        "note": "Tag at left edge is partly cut off; check it matches this wine."
+      },
+      {
+        "id": "w5",
+        "name": "Esparteró Rioja Reserva",
+        "producer": "Esparteró",
+        "grape": "Tempranillo",
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "Red",
+        "vintage": 2019,
+        "shelf": 2,
+        "price": 6.9,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.33,
+            "y": 0.62,
+            "w": 0.34,
+            "h": 0.3
+          },
+          {
+            "photo": 3,
+            "x": 0.25,
+            "y": 0.26,
+            "w": 0.42,
+            "h": 0.47
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.33,
+          "y": 0.62,
+          "w": 0.34,
+          "h": 0.3
+        },
+        "note": "The £6.90 tag is on the lower shelf edge and seems to belong to the Esparteró; worth checking. Reserva for under £7 is unusually cheap."
+      },
+      {
+        "id": "w6",
+        "name": "Old Vine Garnacha",
+        "producer": null,
+        "grape": "Garnacha",
+        "country": "Spain",
+        "region": "Cariñena",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 7,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.66,
+            "y": 0.6,
+            "w": 0.22,
+            "h": 0.3
+          },
+          {
+            "photo": 3,
+            "x": 0.67,
+            "y": 0.2,
+            "w": 0.2,
+            "h": 0.48
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.66,
+          "y": 0.6,
+          "w": 0.22,
+          "h": 0.3
+        },
+        "note": "Likely a supermarket own-label. The £7 tag below is a reasonable match."
+      }
+    ],
+    "picks": [
+      {
+        "wine_id": "w5",
+        "reason": "A Rioja Reserva has had extra ageing and should be smoother and more complex than a basic Rioja, and under £7 is a good price. Check the £6.90 tag is for this wine."
+      },
+      {
+        "wine_id": "w6",
+        "reason": "Old vine Garnacha from Cariñena usually gives ripe, characterful fruit for little money. I don't know this exact bottling well."
+      },
+      {
+        "wine_id": "w3",
+        "reason": "A Reserva with a couple of years' ageing at £9 is fair value, and cheaper with the 6-bottle offer."
+      }
+    ],
+    "poor_value": [
+      {
+        "wine_id": "w2",
+        "reason": "A mass-market brand that is simple and fruity; you are partly paying for the name."
+      }
+    ],
+    "photo_count": 3,
+    "loyalty_card": true,
+    "shop_guessed": false,
+    "want": null,
+    "mode": "value",
+    "budget": null,
+    "scanned_at": "2026-12-04T09:27:56.217Z"
+  }
+}
