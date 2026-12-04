@@ -143,6 +143,7 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
 .chip{font-size:.74rem;padding:4px 10px;border-radius:20px;background:#ECE6E2;color:#4A403C}
 .chip.gold{background:#F1E7D2;color:#6E5416}
 .chip.red{background:#F6E1E5;color:#7A1F33}
+.ai-note{margin-top:10px;color:var(--charcoal)}
 /* Wine colour tags (Red, White, Rosé …) */
 .chip.s-red{background:#EBD3D9;color:#6A1A2C}
 .chip.s-white{background:#F4EDD3;color:#5E4E17}
@@ -1159,8 +1160,8 @@ function confChip(w) {
 // How good the wine is, ignoring the price (null if the AI couldn't tell)
 function qualityChip(w) {
   if (!w.quality_score) return null;
-  const c = el('span', 'chip', 'Quality ' + w.quality_score + '/10');
-  c.title = 'How good the wine is, ignoring its price';
+  const c = el('span', 'chip', 'Quality ' + w.quality_score + '/10 · AI estimate');
+  c.title = 'The AI’s estimate of how good the wine is, ignoring its price. Not a tasting score.';
   return c;
 }
 // What kind of pick this scan was for (older saved scans were always "value")
@@ -1322,6 +1323,14 @@ function renderResults(keepSelection) {
   const knownCount = wines.filter(w => knownFor(w)).length;
   if (knownCount) chips.appendChild(el('span', 'known', knownCount + (knownCount === 1 ? ' wine' : ' wines') + ' from your cellar'));
   sum.appendChild(chips);
+  // Say plainly what the scores are, so they aren't taken for tasting notes
+  const ai = el('p', 'small ai-note');
+  ai.append('Scores and picks are AI estimates, not tasting scores or a price database. ');
+  const how = document.createElement('a');
+  how.href = '/how-we-judge-value.html';
+  how.textContent = 'How we score';
+  ai.appendChild(how);
+  sum.appendChild(ai);
 
   // Picks
   const picksBox = $('picks');
@@ -1723,7 +1732,7 @@ function renderHeatSelection() {
   const c = wineColour(w);
   const sc = shownScore(w);
   const running = inRunning(w);
-  const v = el('span', 'verdict', running ? verdictText(sc) + (sc ? ' · ' + sc + '/10' : '') : notWantText());
+  const v = el('span', 'verdict', running ? verdictText(sc) + (sc ? ' · ' + sc + '/10 (AI estimate)' : '') : notWantText());
   v.style.background = c ? 'rgb(' + c.join(',') + ')' : '#8C817C';
   // Dark text on the lighter yellows and limes, white on the rest
   if (c && (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 150) v.style.color = '#2D2420';
@@ -2011,7 +2020,7 @@ function shareText() {
   }
   const poor = (result.poor_value || []).map(p => wineById(p.wine_id)).filter(Boolean);
   if (poor.length) { lines.push('', 'Paying for the name: ' + poor.map(w => w.name + (payPrice(w) ? ' (' + money(payPrice(w)) + ')' : '')).join(', ')); }
-  lines.push('', 'Prices were read from photos by AI, so check the shelf tag.', 'Welds Wine Wisdoms · ' + location.origin + '/shelf.html');
+  lines.push('', 'Picks are AI estimates, not tasting scores. Prices were read from photos by AI, so check the shelf tag.', 'Welds Wine Wisdoms · ' + location.origin + '/shelf.html');
   return lines.join('\n');
 }
 
@@ -2181,7 +2190,7 @@ function paintShareCard(ctx, photo, n, H) {
       ctx.fillStyle = C.text2; ctx.font = '600 21px ' + sans; ctx.fillText('with ' + loyaltyName(), W - P - 28, top + 106);
     }
     const sc = shownScore(w);
-    if (sc) { ctx.fillStyle = C.text2; ctx.font = '400 21px ' + sans; ctx.fillText('value ' + sc + '/10', W - P - 28, top + (result.loyalty_card && w.loyalty_price ? 134 : 106)); }
+    if (sc) { ctx.fillStyle = C.text2; ctx.font = '400 21px ' + sans; ctx.fillText('AI value ' + sc + '/10', W - P - 28, top + (result.loyalty_card && w.loyalty_price ? 134 : 106)); }
     ctx.textAlign = 'left';
     if (subLine.length) { ty += 32; ctx.fillStyle = C.text2; ctx.font = '400 25px ' + sans; ctx.fillText(subLine[0], textX, ty); }
     if (why.length) { ty += 14; ctx.fillStyle = '#3D3330'; ctx.font = '400 27px ' + sans; why.forEach(l => { ty += 38; ctx.fillText(l, textX, ty); }); }

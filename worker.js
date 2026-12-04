@@ -1756,7 +1756,7 @@ const HOME_PAGE_UPDATED = "2026-12-01";
 // When the supermarket wine deals page (supermarket-wine-deals.html) last changed. Update it when you edit that page.
 const DEALS_PAGE_UPDATED = "2026-11-29";
 // When privacy.html, terms.html and how-we-judge-value.html last changed. Update it when you edit any of them.
-const POLICY_PAGES_UPDATED = "2026-12-02";
+const POLICY_PAGES_UPDATED = "2026-12-04";
 // Google ignores <changefreq> and <priority>, so they are left out. It does use <lastmod>,
 // but only trusts it if it is accurate, so each date is when that page really last changed.
 // intelIds: a Set of wine ids that have a Wine Intel write-up, or null if that
