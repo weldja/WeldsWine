@@ -1,0 +1,3 @@
+# Original phone photos: they carry GPS location and camera details.
+# Publish only the cleaned copies in images/examples/.
+photos/

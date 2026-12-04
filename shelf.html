@@ -144,6 +144,9 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
 .chip.gold{background:#F1E7D2;color:#6E5416}
 .chip.red{background:#F6E1E5;color:#7A1F33}
 .ai-note{margin-top:10px;color:var(--charcoal)}
+/* An example scan is read-only: no sharing, re-picking or rating */
+.example-card{border-left:4px solid var(--gold,#C9A34A)}
+.is-example .share-row,.is-example #repickCard,.is-example #rateCard{display:none!important}
 /* Wine colour tags (Red, White, Rosé …) */
 .chip.s-red{background:#EBD3D9;color:#6A1A2C}
 .chip.s-white{background:#F4EDD3;color:#5E4E17}
@@ -285,6 +288,8 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
     <!-- Shown to visitors who aren't signed in: they can look round, but scanning is for members -->
     <div class="card" id="visitorNote" hidden>
       <p class="small" style="color:var(--charcoal)"><strong>Try it free, no sign-up needed.</strong> Take your photos and tap the button below. Already have an account? <a href="/app?signin=1">Sign in</a> first. <a href="/wine-shelf-scanner.html">How does it work?</a></p>
+      <!-- Unhide once /examples/sainsburys-red-wine-shelf.json is published -->
+      <p class="small" style="margin-top:8px" hidden><a href="/shelf.html?example=sainsburys-red-wine-shelf">See an example scan first</a>: a real shelf, with the picks marked.</p>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -393,6 +398,7 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
 
   <!-- 3. Best value -->
   <section class="view" id="viewResults" hidden>
+    <div class="card example-card" id="exampleCard" hidden></div>
     <div class="card" id="summaryCard"></div>
     <div class="share-row">
       <button class="btn-line" id="sharePicBtn" type="button">
@@ -474,6 +480,7 @@ h1{font-family:var(--font-d);font-size:1.5rem;font-weight:600;line-height:1.2}
     </section>
     <button class="btn-main" id="seeAllBtn">See all wines found</button>
     <button class="btn-line" id="newScanBtn">Start a new shelf scan</button>
+    <button class="btn-line" id="exportBtn" type="button" hidden>Download as example (admin)</button>
     <p class="small center">Prices are read from your photos and can be wrong. Always check the shelf tag before you buy.</p>
     <p class="small center"><a href="/how-we-judge-value.html">How we judge value</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
   </section>
@@ -538,6 +545,12 @@ let listFilter = 'all';
 let wantColour = 'any';   // the colour chosen on the photo screen: any, red, white or rose
 let pickMode = 'value';   // what kind of pick: value, budget or treat
 let lastLimit = null;     // the worker's answer when a scan limit was hit (says if it was the free trial)
+let example = null;       // an example scan being shown (/shelf.html?example=slug): read-only, never saved
+let isAdmin = false;      // admins can download a scan to publish as an example
+
+// Example scans: real scans of our own shelf photos, kept in /examples/<slug>.json
+// (photos in /images/examples/, location and camera details removed).
+// Made with the admin "Download as example" button on the results screen.
 
 const $ = id => document.getElementById(id);
 
@@ -655,6 +668,7 @@ function fillShopSelect(sel, current, blankText) {
 // Phones sometimes throw the page away while the camera is open.
 // Keeping the photos in this tab's storage means they come back.
 function saveDraft() {
+  if (example) return;   // never let an example replace your own photos
   let keep = photos.slice();
   while (true) {
     try {
@@ -675,6 +689,7 @@ function loadDraft() {
   } catch (_) {}
 }
 function saveResult() {
+  if (example) return;   // never let an example replace your own last scan
   try { result ? sessionStorage.setItem(RESULT_KEY, JSON.stringify(result)) : sessionStorage.removeItem(RESULT_KEY); } catch (_) {}
 }
 function loadResult() {
@@ -682,6 +697,54 @@ function loadResult() {
     const r = JSON.parse(sessionStorage.getItem(RESULT_KEY) || 'null');
     if (r && Array.isArray(r.wines) && Date.now() - new Date(r.scanned_at).getTime() < 3 * 60 * 60 * 1000) result = r;
   } catch (_) {}
+}
+
+// ── Example scans ────────────────────────────────────────────
+async function loadExample(slug) {
+  if (!/^[a-z0-9-]{1,60}$/.test(slug || '')) return false;
+  try {
+    const res = await fetch('/examples/' + slug + '.json', { cache: 'no-cache' });
+    if (!res.ok) return false;
+    const ex = await res.json();
+    if (!ex || !ex.result || !Array.isArray(ex.result.wines) || !Array.isArray(ex.photos) || !ex.photos.length) return false;
+    example = ex;
+    photos = ex.photos.filter(u => typeof u === 'string' && u.startsWith('/images/examples/')).map(url => ({ id: newId(), url }));
+    result = ex.result;
+    return true;
+  } catch (_) { return false; }
+}
+function renderExampleNote() {
+  const box = $('exampleCard');
+  box.hidden = !example;
+  if (!example) return;
+  box.textContent = '';
+  box.appendChild(el('div', 'sum-h', 'Example scan'));
+  const when = example.photographed ? new Date(example.photographed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  box.appendChild(el('p', 'small', 'A real scan of a real shelf' + (example.result.shop ? ' in ' + example.result.shop : '')
+    + (when ? ', photographed on ' + when : '') + '. Prices were right on the day but may have changed since. Tap the wines on the photo to see how each was rated.'));
+  const links = el('p', 'small');
+  links.style.marginTop = '8px';
+  const own = el('a', null, 'Scan your own shelf');
+  own.href = '/shelf.html';
+  const more = el('a', null, 'More example scans');
+  more.href = '/shelf-scan-examples.html';
+  links.append(own, ' · ', more);
+  box.appendChild(links);
+}
+// Admin only: save this scan so it can be published as an example.
+// The download has no photos and nothing about who scanned it.
+function exportExample() {
+  if (!result) return;
+  const r = JSON.parse(JSON.stringify(result));
+  // Publish the scan's own picks, not a re-pick made afterwards
+  if (r.scan) { r.mode = r.scan.mode; r.budget = r.scan.budget; r.want = r.scan.want; r.picks = r.scan.picks; r.poor_value = r.scan.poor; }
+  ['feedback', 'scan_id', 'repicks', 'scan'].forEach(k => { delete r[k]; });
+  const out = { photographed: null, photos: [], result: r };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+  a.download = 'shelf-example-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
 // ── Photos ───────────────────────────────────────────────────
@@ -1401,6 +1464,9 @@ function renderResults(keepSelection) {
 
   $('seeAllBtn').textContent = 'See all ' + wines.length + (wines.length === 1 ? ' wine' : ' wines') + ' found';
   $('seeAllBtn').hidden = !wines.length;
+  $('newScanBtn').textContent = example ? 'Scan your own shelf' : 'Start a new shelf scan';
+  $('exportBtn').hidden = !isAdmin || !!example;
+  renderExampleNote();
 
   renderRating();
 
@@ -2295,6 +2361,24 @@ async function start() {
     if (!isAdmin) { gate('Not available yet', 'The Shelf Scanner is still being tested and isn’t open to everyone yet.'); return; }
   }
   loadPrefs();
+  if (isMember) {
+    // Admins get a button to download a scan for publishing as an example
+    sb.from('profiles').select('is_admin').eq('id', session.user.id).maybeSingle()
+      .then(({ data }) => { isAdmin = !!(data && data.is_admin); if (result && !example) $('exportBtn').hidden = !isAdmin; }, () => {});
+  }
+  // An example scan: shown read-only, and your own photos and last scan are left alone
+  const exSlug = new URLSearchParams(location.search).get('example');
+  if (exSlug) {
+    if (await loadExample(exSlug)) {
+      document.body.classList.add('is-example');
+      document.title = 'Example shelf scan | Welds Wine Wisdoms';
+      renderResults();
+      showView('viewResults');
+      loadCellar();
+      return;
+    }
+    toast('That example couldn’t be loaded.');
+  }
   loadDraft();
   loadResult();
   renderPhotos();
@@ -2339,7 +2423,9 @@ $('rateNoteBtn').addEventListener('click', async () => {
   renderRating();
 });
 
+$('exportBtn').addEventListener('click', exportExample);
 $('newScanBtn').addEventListener('click', () => {
+  if (example) { location.href = '/shelf.html'; return; }
   result = null; saveResult();
   photos = []; saveDraft();
   renderPhotos();
