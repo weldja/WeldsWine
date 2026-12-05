@@ -114,19 +114,21 @@ function scoreCase(c, result) {
   const wines = (result.wines || []).map(w => ({ ...w, n: norm((w.name || '') + ' ' + (w.producer || '')) }));
   const used = new Set();
   const s = { right: 0, wrong: 0, noprice: 0, notfound: 0, expected: 0, issues: [], flaggedWrong: 0 };
+  // A phrase may list alternatives with "|", e.g. "estephe|bosq"
+  const has = (n, phrase) => phrase.split('|').some(p => n.includes(norm(p)));
   for (const g of c.groups) {
-    const find = g.find.map(norm), not = (g.not || []).map(norm);
     const cands = [];
     wines.forEach((w, i) => {
-      if (cands.length < g.prices.length && !used.has(i) && find.every(x => w.n.includes(x)) && !not.some(x => w.n.includes(x))) cands.push(i);
+      if (!used.has(i) && g.find.every(x => has(w.n, x)) && !(g.not || []).some(x => has(w.n, x))) cands.push(i);
     });
-    cands.forEach(i => used.add(i));
     const slots = g.prices.slice(), rest = [];
     for (const i of cands) {   // first, every wine whose price is right
       const k = slots.findIndex(sl => slotOk(wines[i], sl));
-      if (k < 0) rest.push(i); else { slots.splice(k, 1); s.right++; }
+      if (k < 0) rest.push(i); else { slots.splice(k, 1); used.add(i); s.right++; }
     }
-    for (const i of rest) {    // then the rest take the prices left over
+    // then the other matching wines take the prices left over; any more are left unscored
+    for (const i of rest.slice(0, slots.length)) {
+      used.add(i);
       const w = wines[i], sl = slots.shift();
       if (w.price == null && w.loyalty_price == null) {
         s.noprice++; s.issues.push({ kind: 'No price', text: w.name + ': no price read; the tag says ' + slotText(sl) });

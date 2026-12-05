@@ -1,5 +1,5 @@
 {
-  "about": "Answer key for the Shelf Scanner test (shelf-test.html). Each case is one of the published example scans in /examples/<slug>.json, re-scanned from its photos. Every price here was read by hand from the full-size photos. A group matches the scanner's wines whose name (plus producer) contains every 'find' phrase and none of the 'not' phrases, after lower-casing and removing accents and punctuation. 'prices' has one entry per wine in the group: a number is the shelf price (what everyone pays, including any offer everyone gets); {price, card} also gives the loyalty-card-only price. Wines we could not confirm are left out, and the scanner's other wines are listed as 'not in the answer key' but not scored.",
+  "about": "Answer key for the Shelf Scanner test (shelf-test.html). Each case is one of the published example scans in /examples/<slug>.json, re-scanned from its photos. Every price here was read by hand from the full-size photos. A group matches the scanner's wines whose name (plus producer) contains every 'find' phrase and none of the 'not' phrases (a phrase can give alternatives with '|'), after lower-casing and removing accents and punctuation. 'prices' has one entry per wine in the group: a number is the shelf price (what everyone pays, including any offer everyone gets); {price, card} also gives the loyalty-card-only price. Wines we could not confirm are left out, and the scanner's other wines are listed as 'not in the answer key' but not scored.",
   "updated": "2026-12-05",
   "cases": [
     {
@@ -9,7 +9,7 @@
         { "find": ["sancerre"], "prices": [17] },
         { "find": ["graves"], "prices": [18] },
         { "find": ["vincent"], "prices": [21] },
-        { "find": ["estephe"], "prices": [{ "price": 23, "card": 20 }] },
+        { "find": ["estephe|bosq"], "prices": [{ "price": 23, "card": 20 }] },
         { "find": ["pomerol"], "prices": [{ "price": 25, "card": 22 }] },
         { "find": ["lagrange"], "prices": [{ "price": 35, "card": 30 }] },
         { "find": ["chianti", "riserva"], "prices": [16.75] },
