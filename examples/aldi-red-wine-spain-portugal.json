@@ -1,0 +1,501 @@
+{
+  "photographed": "2026-12-05",
+  "checked": "We checked every price against the photos at full size. One is wrong: Buenas Vides High Altitude Malbec is £7.49 with 25% off (was £9.99), not £7.69, and the scanner had said it could be either. We couldn’t confirm Estevez Cabernet Sauvignon at £5.29. The rest match.",
+  "photos": [
+    "/images/examples/aldi-red-wine-spain-portugal-1.jpg",
+    "/images/examples/aldi-red-wine-spain-portugal-2.jpg",
+    "/images/examples/aldi-red-wine-spain-portugal-3.jpg",
+    "/images/examples/aldi-red-wine-spain-portugal-4.jpg",
+    "/images/examples/aldi-red-wine-spain-portugal-5.jpg"
+  ],
+  "result": {
+    "shop": "Aldi",
+    "summary": "An Aldi red wine bay with Spanish, Portuguese, Italian, Californian and Argentine reds, several Specially Selected lines at 25% off, and some gaps on the lower shelves.",
+    "overview_photo": 1,
+    "wines": [
+      {
+        "id": "w1",
+        "name": "Specially Selected Amarone della Valpolicella Costellore",
+        "producer": "Costellore",
+        "grape": "Corvina blend",
+        "country": "Italy",
+        "region": "Amarone della Valpolicella",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 14.19,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 7,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.85,
+            "y": 0.02,
+            "w": 0.15,
+            "h": 0.35
+          },
+          {
+            "photo": 2,
+            "x": 0.02,
+            "y": 0,
+            "w": 0.27,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.85,
+          "y": 0.02,
+          "w": 0.15,
+          "h": 0.35
+        },
+        "note": "Two tags sit near the Amarone (11.19 and 14.19), so check which belongs to which. The 14.19 tag shows an old price of 18.99 and the 11.19 tag an old price of 14.99. The 11.19 tag may be a different Va"
+      },
+      {
+        "id": "w2",
+        "name": "Specially Selected Baron Amarillo Rioja Reserva",
+        "producer": "Baron Amarillo",
+        "grape": "Tempranillo",
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 7.99,
+        "loyalty_price": 5.99,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.85,
+            "y": 0.3,
+            "w": 0.13,
+            "h": 0.2
+          },
+          {
+            "photo": 2,
+            "x": 0.46,
+            "y": 0,
+            "w": 0.3,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.85,
+          "y": 0.3,
+          "w": 0.13,
+          "h": 0.2
+        },
+        "note": "The tag reads 5.99 with 25% off, and the old price is hard to read, so I have estimated 7.99. Check the old price."
+      },
+      {
+        "id": "w3",
+        "name": "Specially Selected Baron Amarillo Rioja Gran Reserva",
+        "producer": "Baron Amarillo",
+        "grape": "Tempranillo",
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 9.99,
+        "loyalty_price": 7.49,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 7,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.77,
+            "y": 0,
+            "w": 0.23,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.77,
+          "y": 0,
+          "w": 0.23,
+          "h": 0.27
+        },
+        "note": "The tag reads 7.49 with 25% off, and the old price is hard to read, so I have estimated 9.99."
+      },
+      {
+        "id": "w4",
+        "name": "Baron Amarillo Rioja Reserva (orange label)",
+        "producer": "Baron Amarillo",
+        "grape": "Tempranillo",
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 5.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.83,
+            "y": 0.12,
+            "w": 0.15,
+            "h": 0.27
+          },
+          {
+            "photo": 2,
+            "x": 0.31,
+            "y": 0.41,
+            "w": 0.31,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.83,
+          "y": 0.12,
+          "w": 0.15,
+          "h": 0.27
+        },
+        "note": "The 5.99 tag is below the orange-label bottles, so it is probably theirs."
+      },
+      {
+        "id": "w5",
+        "name": "Animus Douro Red",
+        "producer": "Vicente Faria",
+        "grape": "Portuguese red blend",
+        "country": "Portugal",
+        "region": "Douro",
+        "style": "Red",
+        "vintage": 2024,
+        "shelf": 2,
+        "price": 6.69,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.63,
+            "y": 0.34,
+            "w": 0.14,
+            "h": 0.2
+          },
+          {
+            "photo": 2,
+            "x": 0.61,
+            "y": 0.41,
+            "w": 0.27,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.63,
+          "y": 0.34,
+          "w": 0.14,
+          "h": 0.2
+        },
+        "note": null
+      },
+      {
+        "id": "w6",
+        "name": "Specially Selected Californian Cabernet Sauvignon (knight label)",
+        "producer": null,
+        "grape": "Cabernet Sauvignon",
+        "country": "USA",
+        "region": "California",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 3,
+        "price": 4.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 5,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.63,
+            "y": 0.52,
+            "w": 0.17,
+            "h": 0.45
+          },
+          {
+            "photo": 3,
+            "x": 0.08,
+            "y": 0.4,
+            "w": 0.72,
+            "h": 0.28
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.63,
+          "y": 0.52,
+          "w": 0.17,
+          "h": 0.45
+        },
+        "note": null
+      },
+      {
+        "id": "w7",
+        "name": "Buenas Vides High Altitude Malbec Special Reserve",
+        "producer": "Buenas Vides",
+        "grape": "Malbec",
+        "country": "Argentina",
+        "region": "Mendoza",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 7.69,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.85,
+            "y": 0.72,
+            "w": 0.15,
+            "h": 0.2
+          },
+          {
+            "photo": 3,
+            "x": 0.34,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.85,
+          "y": 0.72,
+          "w": 0.15,
+          "h": 0.2
+        },
+        "note": "The tag could be 7.69 or 7.49, which sits beside it, so check."
+      },
+      {
+        "id": "w8",
+        "name": "Animus Reserva Douro",
+        "producer": "Vicente Faria",
+        "grape": "Portuguese red blend",
+        "country": "Portugal",
+        "region": "Douro",
+        "style": "Red",
+        "vintage": 2021,
+        "shelf": 1,
+        "price": 7.69,
+        "loyalty_price": null,
+        "photos": [
+          3
+        ],
+        "confidence": "low",
+        "quality_score": 7,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 3,
+            "x": 0.14,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 3,
+          "x": 0.14,
+          "y": 0,
+          "w": 0.2,
+          "h": 0.25
+        },
+        "note": "The tag match is uncertain, so check."
+      },
+      {
+        "id": "w9",
+        "name": "Buenas Vides Malbec",
+        "producer": "Buenas Vides",
+        "grape": "Malbec",
+        "country": "Argentina",
+        "region": "Mendoza",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 4,
+        "price": 6.85,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3,
+          5
+        ],
+        "confidence": "low",
+        "quality_score": 5,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 5,
+            "x": 0.5,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.17
+          }
+        ],
+        "location": {
+          "photo": 5,
+          "x": 0.5,
+          "y": 0,
+          "w": 0.2,
+          "h": 0.17
+        },
+        "note": "The tag-to-bottle match is a guess."
+      },
+      {
+        "id": "w10",
+        "name": "Estevez Malbec",
+        "producer": "Estevez",
+        "grape": "Malbec",
+        "country": "Chile",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 5,
+        "price": 5.65,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          5
+        ],
+        "confidence": "low",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 5,
+            "x": 0.5,
+            "y": 0.3,
+            "w": 0.2,
+            "h": 0.3
+          }
+        ],
+        "location": {
+          "photo": 5,
+          "x": 0.5,
+          "y": 0.3,
+          "w": 0.2,
+          "h": 0.3
+        },
+        "note": "The tag-to-bottle match is a guess."
+      },
+      {
+        "id": "w11",
+        "name": "Estevez Cabernet Sauvignon",
+        "producer": "Estevez",
+        "grape": "Cabernet Sauvignon",
+        "country": "Chile",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 5,
+        "price": 5.29,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          4,
+          5
+        ],
+        "confidence": "low",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 5,
+            "x": 0,
+            "y": 0.27,
+            "w": 0.2,
+            "h": 0.3
+          }
+        ],
+        "location": {
+          "photo": 5,
+          "x": 0,
+          "y": 0.27,
+          "w": 0.2,
+          "h": 0.3
+        },
+        "note": "The tag-to-bottle match is a guess."
+      }
+    ],
+    "picks": [
+      {
+        "wine_id": "w2",
+        "reason": "A Rioja Reserva with oak ageing, at a loyalty price of around £6, is an unusually good deal. Check the shelf tag."
+      },
+      {
+        "wine_id": "w4",
+        "reason": "Baron Amarillo Reserva is a sound, oaky Rioja at a modest price."
+      },
+      {
+        "wine_id": "w3",
+        "reason": "A Gran Reserva style Rioja at £7.49 should offer more age and depth than most wines at this price."
+      }
+    ],
+    "poor_value": [
+      {
+        "wine_id": "w9",
+        "reason": "An ordinary Malbec at nearly £7 does not offer much for the money."
+      },
+      {
+        "wine_id": "w6",
+        "reason": "A mass-market Californian Cabernet is fair at best, with little extra for the money."
+      }
+    ],
+    "photo_count": 5,
+    "loyalty_card": true,
+    "shop_guessed": false,
+    "want": null,
+    "mode": "value",
+    "budget": null,
+    "scanned_at": "2026-12-05T18:09:02.177Z"
+  }
+}

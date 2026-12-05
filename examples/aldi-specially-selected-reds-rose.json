@@ -1,0 +1,536 @@
+{
+  "photographed": "2026-12-05",
+  "checked": "We checked every price against the photos at full size, and they match the tags. One name is wrong: the £17.99 wine on the top shelf is Charles Reynier Marsannay, a red Burgundy, not a Chardonnay. Specially Selected wines were 25% off on the day, shown here as the offer price.",
+  "photos": [
+    "/images/examples/aldi-specially-selected-reds-rose-1.jpg",
+    "/images/examples/aldi-specially-selected-reds-rose-2.jpg",
+    "/images/examples/aldi-specially-selected-reds-rose-3.jpg",
+    "/images/examples/aldi-specially-selected-reds-rose-4.jpg",
+    "/images/examples/aldi-specially-selected-reds-rose-5.jpg"
+  ],
+  "result": {
+    "shop": "Aldi",
+    "summary": "An Aldi wine display with oak crates holding Jammy Red wines at £5.99 to £6.79, plus Specially Selected wines at 25% off and a few premium bottles on the top shelf.",
+    "overview_photo": 1,
+    "wines": [
+      {
+        "id": "w1",
+        "name": "Specially Selected Estevez Pinot Noir Reserva",
+        "producer": "Estevez",
+        "grape": "Pinot Noir",
+        "country": "Chile",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 6.29,
+        "loyalty_price": 4.69,
+        "photos": [
+          1,
+          2,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.51,
+            "y": 0.12,
+            "w": 0.14,
+            "h": 0.19
+          },
+          {
+            "photo": 2,
+            "x": 0.21,
+            "y": 0.67,
+            "w": 0.38,
+            "h": 0.22
+          },
+          {
+            "photo": 4,
+            "x": 0.21,
+            "y": 0,
+            "w": 0.38,
+            "h": 0.08
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.51,
+          "y": 0.12,
+          "w": 0.14,
+          "h": 0.19
+        },
+        "note": "The tag reads 4.69 with 25% off. The old price is hard to read, so it is probably 6.29."
+      },
+      {
+        "id": "w2",
+        "name": "Specially Selected Chilean Merlot Reserva",
+        "producer": null,
+        "grape": "Merlot",
+        "country": "Chile",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 6.99,
+        "loyalty_price": 5.19,
+        "photos": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.51,
+            "y": 0.27,
+            "w": 0.14,
+            "h": 0.2
+          },
+          {
+            "photo": 2,
+            "x": 0.66,
+            "y": 0.68,
+            "w": 0.33,
+            "h": 0.2
+          },
+          {
+            "photo": 3,
+            "x": 0,
+            "y": 0.68,
+            "w": 0.17,
+            "h": 0.2
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.51,
+          "y": 0.27,
+          "w": 0.14,
+          "h": 0.2
+        },
+        "note": "The tag shows 5.19 with 25% off. The old price is small, so check it."
+      },
+      {
+        "id": "w3",
+        "name": "Specially Selected Rosorange (orange wine)",
+        "producer": null,
+        "grape": null,
+        "country": null,
+        "region": null,
+        "style": "Rosé",
+        "vintage": null,
+        "shelf": 3,
+        "price": 9.99,
+        "loyalty_price": 7.49,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.51,
+            "y": 0.56,
+            "w": 0.14,
+            "h": 0.17
+          },
+          {
+            "photo": 3,
+            "x": 0.19,
+            "y": 0.65,
+            "w": 0.27,
+            "h": 0.23
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.51,
+          "y": 0.56,
+          "w": 0.14,
+          "h": 0.17
+        },
+        "note": "I could not read the name clearly. The style is a guess, as it looks like an orange or amber wine."
+      },
+      {
+        "id": "w4",
+        "name": "Jolie by Juliette Rosé",
+        "producer": null,
+        "grape": null,
+        "country": "France",
+        "region": null,
+        "style": "Rosé",
+        "vintage": null,
+        "shelf": 3,
+        "price": 7.69,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          5
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.33,
+            "y": 0.56,
+            "w": 0.16,
+            "h": 0.17
+          },
+          {
+            "photo": 5,
+            "x": 0.2,
+            "y": 0.18,
+            "w": 0.4,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.33,
+          "y": 0.56,
+          "w": 0.16,
+          "h": 0.17
+        },
+        "note": "The tag is 7.69 and I assume it belongs to this wine."
+      },
+      {
+        "id": "w5",
+        "name": "Contesillare Pinot Grigio delle Venezie Rosato",
+        "producer": null,
+        "grape": "Pinot Grigio",
+        "country": "Italy",
+        "region": "Veneto",
+        "style": "Rosé",
+        "vintage": null,
+        "shelf": 4,
+        "price": null,
+        "loyalty_price": null,
+        "photos": [
+          5
+        ],
+        "confidence": "low",
+        "quality_score": 4,
+        "value_score": null,
+        "locations": [
+          {
+            "photo": 5,
+            "x": 0.2,
+            "y": 0.56,
+            "w": 0.35,
+            "h": 0.22
+          }
+        ],
+        "location": {
+          "photo": 5,
+          "x": 0.2,
+          "y": 0.56,
+          "w": 0.35,
+          "h": 0.22
+        },
+        "note": "The tag below is 5.19 with 25% off, but I could not match it."
+      },
+      {
+        "id": "w6",
+        "name": "Pinot Grigio delle Venezie (white)",
+        "producer": null,
+        "grape": "Pinot Grigio",
+        "country": "Italy",
+        "region": "Veneto",
+        "style": "White",
+        "vintage": null,
+        "shelf": 3,
+        "price": 6.99,
+        "loyalty_price": 5.19,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.51,
+            "y": 0.72,
+            "w": 0.14,
+            "h": 0.2
+          },
+          {
+            "photo": 3,
+            "x": 0.65,
+            "y": 0.64,
+            "w": 0.35,
+            "h": 0.24
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.51,
+          "y": 0.72,
+          "w": 0.14,
+          "h": 0.2
+        },
+        "note": "The tag shows 5.19, and the same wine appears again on the shelf below."
+      },
+      {
+        "id": "w7",
+        "name": "Picpoul de Pinet",
+        "producer": null,
+        "grape": "Picpoul",
+        "country": "France",
+        "region": "Languedoc",
+        "style": "White",
+        "vintage": null,
+        "shelf": 4,
+        "price": 7.99,
+        "loyalty_price": 5.99,
+        "photos": [
+          1,
+          5
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.33,
+            "y": 0.81,
+            "w": 0.14,
+            "h": 0.18
+          },
+          {
+            "photo": 5,
+            "x": 0.62,
+            "y": 0.16,
+            "w": 0.38,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.33,
+          "y": 0.81,
+          "w": 0.14,
+          "h": 0.18
+        },
+        "note": "The tag reads 5.99 with 25% off. The old price is probably 7.99."
+      },
+      {
+        "id": "w8",
+        "name": "Jammy Red (Kooliburra Shiraz, Australia)",
+        "producer": "Kooliburra",
+        "grape": "Shiraz",
+        "country": "Australia",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 5.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 3,
+        "value_score": 3,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.13,
+            "y": 0.37,
+            "w": 0.12,
+            "h": 0.17
+          },
+          {
+            "photo": 4,
+            "x": 0.66,
+            "y": 0.19,
+            "w": 0.34,
+            "h": 0.24
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.13,
+          "y": 0.37,
+          "w": 0.12,
+          "h": 0.17
+        },
+        "note": null
+      },
+      {
+        "id": "w9",
+        "name": "Jammy Red Malbec (Buenas Vides)",
+        "producer": "Buenas Vides",
+        "grape": "Malbec",
+        "country": "Argentina",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 5.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 3,
+        "value_score": 3,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.31,
+            "y": 0.14,
+            "w": 0.12,
+            "h": 0.17
+          },
+          {
+            "photo": 4,
+            "x": 0.25,
+            "y": 0.19,
+            "w": 0.22,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.31,
+          "y": 0.14,
+          "w": 0.12,
+          "h": 0.17
+        },
+        "note": null
+      },
+      {
+        "id": "w10",
+        "name": "Côtes du Rhône Villages Sainte-Cécile, Le Vent du Sud",
+        "producer": "Le Vent du Sud",
+        "grape": "Grenache blend",
+        "country": "France",
+        "region": "Rhône",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 8.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.73,
+            "y": 0.33,
+            "w": 0.18,
+            "h": 0.15
+          },
+          {
+            "photo": 2,
+            "x": 0.61,
+            "y": 0.39,
+            "w": 0.14,
+            "h": 0.1
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.73,
+          "y": 0.33,
+          "w": 0.18,
+          "h": 0.15
+        },
+        "note": "I read the tag as 8.99 but I'm not certain it matches this wine."
+      },
+      {
+        "id": "w11",
+        "name": "Charles Reynier Harcourtney Chardonnay",
+        "producer": null,
+        "grape": "Chardonnay",
+        "country": null,
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 1,
+        "price": 19.99,
+        "loyalty_price": 17.99,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "low",
+        "quality_score": 6,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.8,
+            "y": 0.3,
+            "w": 0.2,
+            "h": 0.17
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.8,
+          "y": 0.3,
+          "w": 0.2,
+          "h": 0.17
+        },
+        "note": "The tag shows 17.99 with a price drop from 19.99. The name was hard to read, so check it."
+      }
+    ],
+    "picks": [
+      {
+        "wine_id": "w7",
+        "reason": "Picpoul de Pinet is a crisp, dry, reliable white from the Languedoc, and £5.99 is a fair price for a proper appellation wine."
+      },
+      {
+        "wine_id": "w10",
+        "reason": "Côtes du Rhône Villages is a step up from basic red at under £9. Check that the tag matches this wine."
+      }
+    ],
+    "poor_value": [
+      {
+        "wine_id": "w8",
+        "reason": "A mass-market branded red that is ordinary for the price."
+      },
+      {
+        "wine_id": "w9",
+        "reason": "A branded Jammy Red with simple, sweet-leaning fruit and little character."
+      },
+      {
+        "wine_id": "w4",
+        "reason": "A pricey, simple rosé where you are paying for the branding."
+      }
+    ],
+    "photo_count": 5,
+    "loyalty_card": true,
+    "shop_guessed": false,
+    "want": null,
+    "mode": "value",
+    "budget": null,
+    "scanned_at": "2026-12-05T18:06:54.842Z"
+  }
+}

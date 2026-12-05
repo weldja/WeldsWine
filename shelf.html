@@ -1206,6 +1206,8 @@ function loyaltyName() {
   if (s.includes('waitrose')) return 'myWaitrose';
   if (s.includes('m&s') || s.includes('marks')) return 'Sparks';
   if (s.includes('co-op') || s.includes('coop')) return 'Member';
+  if (s.includes('lidl')) return 'Lidl Plus';
+  if (s.includes('aldi')) return 'offer';   // no loyalty card: a second price is an offer everyone gets
   return 'Loyalty';
 }
 function payPrice(w) {
@@ -1380,7 +1382,7 @@ function renderResults(keepSelection) {
   sum.appendChild(shopLine);
   if (r.summary) { const p = el('p', 'small', r.summary); p.style.marginTop = '6px'; p.style.color = 'var(--charcoal)'; sum.appendChild(p); }
   const chips = el('div', 'chips');
-  chips.appendChild(el('span', 'chip gold', r.loyalty_card ? loyaltyName() + ' prices used' : 'Normal prices used'));
+  chips.appendChild(el('span', 'chip gold', r.loyalty_card ? loyaltyName().replace(/^./, c => c.toUpperCase()) + ' prices used' : 'Normal prices used'));
   const want = scanWant();
   if (want) chips.appendChild(el('span', 'chip s-' + want, 'Picks: ' + COLOUR_WORDS[want][1] + ' only'));
   const mode = scanMode();

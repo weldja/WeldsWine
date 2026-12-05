@@ -1747,19 +1747,19 @@ h1{font-family:Lora,Georgia,serif;font-size:1.6rem;font-weight:600;color:#2C0A16
 `;
 
 // When the public Shelf Scanner page (wine-shelf-scanner.html) last changed. Update it when you edit that page.
-const SHELF_PAGE_UPDATED = "2026-12-04";
+const SHELF_PAGE_UPDATED = "2026-12-05";
 // When the public wine label scanner page (wine-label-scanner.html) last changed. Update it when you edit that page.
 const LABEL_PAGE_UPDATED = "2026-12-04";
 // When the home page (index.html) last changed. Update it when you change that wording.
 // (The app itself is app.html at /app; it is kept out of Google, so it isn't in the sitemap.)
-const HOME_PAGE_UPDATED = "2026-12-01";
+const HOME_PAGE_UPDATED = "2026-12-05";
 // When the supermarket wine deals page (supermarket-wine-deals.html) last changed. Update it when you edit that page.
-const DEALS_PAGE_UPDATED = "2026-12-04";
+const DEALS_PAGE_UPDATED = "2026-12-05";
 // When privacy.html, terms.html and how-we-judge-value.html last changed. Update it when you edit any of them.
 const POLICY_PAGES_UPDATED = "2026-12-04";
 // When the real shelf scan pages (shelf-scan-examples.html, best-value-wine-sainsburys.html,
-// best-value-wine-asda.html) last changed. Update it when you edit any of them.
-const EXAMPLE_PAGES_UPDATED = "2026-12-04";
+// best-value-wine-asda.html, best-value-wine-aldi.html) last changed. Update it when you edit any of them.
+const EXAMPLE_PAGES_UPDATED = "2026-12-05";
 // Google ignores <changefreq> and <priority>, so they are left out. It does use <lastmod>,
 // but only trusts it if it is accurate, so each date is when that page really last changed.
 // intelIds: a Set of wine ids that have a Wine Intel write-up, or null if that
@@ -1789,6 +1789,7 @@ ${url(APP_URL + "/supermarket-wine-deals.html", DEALS_PAGE_UPDATED)}
 ${url(APP_URL + "/shelf-scan-examples.html", EXAMPLE_PAGES_UPDATED)}
 ${url(APP_URL + "/best-value-wine-sainsburys.html", EXAMPLE_PAGES_UPDATED)}
 ${url(APP_URL + "/best-value-wine-asda.html", EXAMPLE_PAGES_UPDATED)}
+${url(APP_URL + "/best-value-wine-aldi.html", EXAMPLE_PAGES_UPDATED)}
 ${url(APP_URL + "/how-we-judge-value.html", POLICY_PAGES_UPDATED)}
 ${url(APP_URL + "/privacy.html", POLICY_PAGES_UPDATED)}
 ${url(APP_URL + "/terms.html", POLICY_PAGES_UPDATED)}

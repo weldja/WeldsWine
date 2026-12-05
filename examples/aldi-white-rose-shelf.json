@@ -1,0 +1,589 @@
+{
+  "photographed": "2026-12-05",
+  "checked": "We checked every price against the photos at full size. Three are wrong: Mimo Moutinho Douro White is £7.99, not £3.99; Estevez Sauvignon Blanc is £4.89, not £4.69; and Baron Amarillo Rioja Blanco is £5.99, not £6.49. The scanner had marked the Rioja Blanco low confidence and the Douro White match as a judgement. The rest match.",
+  "photos": [
+    "/images/examples/aldi-white-rose-shelf-1.jpg",
+    "/images/examples/aldi-white-rose-shelf-2.jpg",
+    "/images/examples/aldi-white-rose-shelf-3.jpg",
+    "/images/examples/aldi-white-rose-shelf-4.jpg",
+    "/images/examples/aldi-white-rose-shelf-5.jpg"
+  ],
+  "result": {
+    "shop": "Aldi",
+    "summary": "A chilled supermarket wine shelf of mostly budget whites and rosés, with a few mid-priced French and Italian bottles and some 25% off tickets.",
+    "overview_photo": 1,
+    "wines": [
+      {
+        "id": "w1",
+        "name": "Le Petit Poulet White",
+        "producer": "Pierre Jaurant",
+        "grape": null,
+        "country": "France",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 2,
+        "price": 6.49,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "high",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.66,
+            "y": 0.1,
+            "w": 0.16,
+            "h": 0.4
+          },
+          {
+            "photo": 2,
+            "x": 0.19,
+            "y": 0.34,
+            "w": 0.45,
+            "h": 0.42
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.66,
+          "y": 0.1,
+          "w": 0.16,
+          "h": 0.4
+        },
+        "note": null
+      },
+      {
+        "id": "w2",
+        "name": "Vermentino di Sardegna",
+        "producer": "Costellore",
+        "grape": "Vermentino",
+        "country": "Italy",
+        "region": "Sardinia",
+        "style": "White",
+        "vintage": null,
+        "shelf": 2,
+        "price": 7.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 6,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.66,
+            "y": 0.34,
+            "w": 0.15,
+            "h": 0.26
+          },
+          {
+            "photo": 2,
+            "x": 0.62,
+            "y": 0.35,
+            "w": 0.31,
+            "h": 0.42
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.66,
+          "y": 0.34,
+          "w": 0.15,
+          "h": 0.26
+        },
+        "note": null
+      },
+      {
+        "id": "w3",
+        "name": "Specially Selected Chilean Sauvignon Blanc",
+        "producer": null,
+        "grape": "Sauvignon Blanc",
+        "country": "Chile",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 1,
+        "price": 6.99,
+        "loyalty_price": 5.19,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.89,
+            "y": 0.08,
+            "w": 0.11,
+            "h": 0.27
+          },
+          {
+            "photo": 2,
+            "x": 0.14,
+            "y": 0,
+            "w": 0.38,
+            "h": 0.26
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.89,
+          "y": 0.08,
+          "w": 0.11,
+          "h": 0.27
+        },
+        "note": "25% off ticket; tag assumed to sit under the mountain-label bottles."
+      },
+      {
+        "id": "w4",
+        "name": "Specially Selected Chilean Chardonnay Reserva",
+        "producer": null,
+        "grape": "Chardonnay",
+        "country": "Chile",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 1,
+        "price": 6.49,
+        "loyalty_price": 4.79,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.89,
+            "y": 0.62,
+            "w": 0.11,
+            "h": 0.18
+          },
+          {
+            "photo": 3,
+            "x": 0.33,
+            "y": 0,
+            "w": 0.18,
+            "h": 0.2
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.89,
+          "y": 0.62,
+          "w": 0.11,
+          "h": 0.18
+        },
+        "note": "Old price partly cut off; 6.49 is my reading."
+      },
+      {
+        "id": "w5",
+        "name": "Côteaux d'Aix-en-Provence Rosé",
+        "producer": "Specially Selected",
+        "grape": null,
+        "country": "France",
+        "region": "Provence",
+        "style": "Rosé",
+        "vintage": null,
+        "shelf": 3,
+        "price": 7.19,
+        "loyalty_price": 5.39,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.65,
+            "y": 0.62,
+            "w": 0.17,
+            "h": 0.27
+          },
+          {
+            "photo": 3,
+            "x": 0.31,
+            "y": 0.34,
+            "w": 0.4,
+            "h": 0.28
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.65,
+          "y": 0.62,
+          "w": 0.17,
+          "h": 0.27
+        },
+        "note": "Old price read as about 7.19; check."
+      },
+      {
+        "id": "w6",
+        "name": "Sainte Victoire Provence Rosé",
+        "producer": "Pascaud et Fils",
+        "grape": null,
+        "country": "France",
+        "region": "Provence",
+        "style": "Rosé",
+        "vintage": null,
+        "shelf": 1,
+        "price": 8.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.88,
+            "y": 0.75,
+            "w": 0.12,
+            "h": 0.2
+          },
+          {
+            "photo": 3,
+            "x": 0.54,
+            "y": 0,
+            "w": 0.44,
+            "h": 0.29
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.88,
+          "y": 0.75,
+          "w": 0.12,
+          "h": 0.2
+        },
+        "note": null
+      },
+      {
+        "id": "w7",
+        "name": "Le Petit Poulet Rosé",
+        "producer": "Pierre Jaurant",
+        "grape": null,
+        "country": "France",
+        "region": null,
+        "style": "Rosé",
+        "vintage": null,
+        "shelf": 3,
+        "price": 6.29,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 3,
+            "x": 0.82,
+            "y": 0.36,
+            "w": 0.18,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 3,
+          "x": 0.82,
+          "y": 0.36,
+          "w": 0.18,
+          "h": 0.27
+        },
+        "note": null
+      },
+      {
+        "id": "w8",
+        "name": "Pinot Grigio Rosato delle Venezie",
+        "producer": "Costellore",
+        "grape": "Pinot Grigio",
+        "country": "Italy",
+        "region": "Veneto",
+        "style": "Rosé",
+        "vintage": null,
+        "shelf": 4,
+        "price": 4.89,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3,
+          5
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 3,
+            "x": 0.42,
+            "y": 0.72,
+            "w": 0.5,
+            "h": 0.27
+          },
+          {
+            "photo": 5,
+            "x": 0.42,
+            "y": 0,
+            "w": 0.5,
+            "h": 0.17
+          }
+        ],
+        "location": {
+          "photo": 3,
+          "x": 0.42,
+          "y": 0.72,
+          "w": 0.5,
+          "h": 0.27
+        },
+        "note": null
+      },
+      {
+        "id": "w9",
+        "name": "Prosecco Rosé",
+        "producer": "Costellore",
+        "grape": null,
+        "country": "Italy",
+        "region": null,
+        "style": "Sparkling",
+        "vintage": null,
+        "shelf": 4,
+        "price": 6.49,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          5
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 5,
+            "x": 0.36,
+            "y": 0.6,
+            "w": 0.64,
+            "h": 0.37
+          }
+        ],
+        "location": {
+          "photo": 5,
+          "x": 0.36,
+          "y": 0.6,
+          "w": 0.64,
+          "h": 0.37
+        },
+        "note": null
+      },
+      {
+        "id": "w10",
+        "name": "Mimo Moutinho Vinho Verde",
+        "producer": "Mimo Moutinho",
+        "grape": null,
+        "country": "Portugal",
+        "region": "Vinho Verde",
+        "style": "White",
+        "vintage": null,
+        "shelf": 3,
+        "price": 4.69,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.62,
+            "y": 0.72,
+            "w": 0.25,
+            "h": 0.26
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.62,
+          "y": 0.72,
+          "w": 0.25,
+          "h": 0.26
+        },
+        "note": null
+      },
+      {
+        "id": "w11",
+        "name": "Mimo Moutinho Douro White",
+        "producer": "Mimo Moutinho",
+        "grape": null,
+        "country": "Portugal",
+        "region": "Douro",
+        "style": "White",
+        "vintage": null,
+        "shelf": 3,
+        "price": 3.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 3,
+            "x": 0.05,
+            "y": 0.72,
+            "w": 0.37,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 3,
+          "x": 0.05,
+          "y": 0.72,
+          "w": 0.37,
+          "h": 0.27
+        },
+        "note": "Tag on the next shelf edge; match is a judgement."
+      },
+      {
+        "id": "w12",
+        "name": "Estevez Sauvignon Blanc",
+        "producer": "Estevez",
+        "grape": "Sauvignon Blanc",
+        "country": "Chile",
+        "region": "Central Valley",
+        "style": "White",
+        "vintage": null,
+        "shelf": 4,
+        "price": 4.69,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 4,
+            "x": 0.55,
+            "y": 0.26,
+            "w": 0.2,
+            "h": 0.28
+          }
+        ],
+        "location": {
+          "photo": 4,
+          "x": 0.55,
+          "y": 0.26,
+          "w": 0.2,
+          "h": 0.28
+        },
+        "note": null
+      },
+      {
+        "id": "w13",
+        "name": "Baron Amarillo Rioja Blanco",
+        "producer": "Baron Amarillo",
+        "grape": null,
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "White",
+        "vintage": null,
+        "shelf": 3,
+        "price": 6.49,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          4
+        ],
+        "confidence": "low",
+        "quality_score": 5,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.17,
+            "y": 0.72,
+            "w": 0.2,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.17,
+          "y": 0.72,
+          "w": 0.2,
+          "h": 0.27
+        },
+        "note": "Tag match unclear."
+      }
+    ],
+    "picks": [
+      {
+        "wine_id": "w4",
+        "reason": "Chilean Chardonnay Reserva with a loyalty price of £4.79 should be a decent, balanced wine for the money. Check the ticket."
+      },
+      {
+        "wine_id": "w5",
+        "reason": "Provence-style rosé at £5.39 is a good price for the region and usually dry and fresh. Check the offer price."
+      },
+      {
+        "wine_id": "w3",
+        "reason": "Chilean Sauvignon Blanc at £5.19 is dependable and a step above basic budget bottles."
+      }
+    ],
+    "poor_value": [
+      {
+        "wine_id": "w6",
+        "reason": "At £8.99 you are partly paying for the Provence name, and the wine is unfamiliar to me."
+      },
+      {
+        "wine_id": "w13",
+        "reason": "An ordinary Rioja Blanco at £6.49, with an uncertain tag match."
+      },
+      {
+        "wine_id": "w12",
+        "reason": "A mass-market Chilean white at £4.69 offers fair but unremarkable quality."
+      }
+    ],
+    "photo_count": 5,
+    "loyalty_card": true,
+    "shop_guessed": false,
+    "want": null,
+    "mode": "value",
+    "budget": null,
+    "scanned_at": "2026-12-05T18:08:18.908Z"
+  }
+}

@@ -1,0 +1,587 @@
+{
+  "photographed": "2026-12-05",
+  "checked": "We checked every price against the photos at full size, and every one we could read matches the tags. We couldn’t confirm the Kooliburra Pinot Grigio at £5.29.",
+  "photos": [
+    "/images/examples/aldi-white-wine-shelf-1.jpg",
+    "/images/examples/aldi-white-wine-shelf-2.jpg",
+    "/images/examples/aldi-white-wine-shelf-3.jpg",
+    "/images/examples/aldi-white-wine-shelf-4.jpg",
+    "/images/examples/aldi-white-wine-shelf-5.jpg"
+  ],
+  "result": {
+    "shop": "Aldi",
+    "summary": "A white wine bay of mostly Aldi own-label and exclusive brands (Cambalala, Kooliburra, Freeman's Bay, Costellore), with a few 25%-off Specially Selected bottles at the end.",
+    "overview_photo": 1,
+    "wines": [
+      {
+        "id": "w1",
+        "name": "Freeman's Bay Marlborough Sauvignon Blanc (gold label)",
+        "producer": "Freeman's Bay",
+        "grape": "Sauvignon Blanc",
+        "country": "New Zealand",
+        "region": "Marlborough",
+        "style": "White",
+        "vintage": null,
+        "shelf": 1,
+        "price": 7.79,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.1,
+            "y": 0,
+            "w": 0.57,
+            "h": 0.22
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.1,
+          "y": 0,
+          "w": 0.57,
+          "h": 0.22
+        },
+        "note": "Tag 7.79 assumed to belong to the gold-label bottles; check."
+      },
+      {
+        "id": "w2",
+        "name": "Freeman's Bay Marlborough Sauvignon Blanc (teal label)",
+        "producer": "Freeman's Bay",
+        "grape": "Sauvignon Blanc",
+        "country": "New Zealand",
+        "region": "Marlborough",
+        "style": "White",
+        "vintage": null,
+        "shelf": 1,
+        "price": 8.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.69,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.22
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.69,
+          "y": 0,
+          "w": 0.2,
+          "h": 0.22
+        },
+        "note": "Tag match is a judgement."
+      },
+      {
+        "id": "w3",
+        "name": "Specially Selected Rías Baixas Albariño (Baron Amarillo)",
+        "producer": "Baron Amarillo",
+        "grape": "Albariño",
+        "country": "Spain",
+        "region": "Rías Baixas",
+        "style": "White",
+        "vintage": null,
+        "shelf": 1,
+        "price": 8.99,
+        "loyalty_price": 6.69,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 7,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 3,
+            "x": 0.07,
+            "y": 0,
+            "w": 0.4,
+            "h": 0.22
+          }
+        ],
+        "location": {
+          "photo": 3,
+          "x": 0.07,
+          "y": 0,
+          "w": 0.4,
+          "h": 0.22
+        },
+        "note": "25% off ticket."
+      },
+      {
+        "id": "w4",
+        "name": "Athlon Greek Assyrtiko",
+        "producer": "Athlon",
+        "grape": "Assyrtiko",
+        "country": "Greece",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 1,
+        "price": 7.49,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 7,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 3,
+            "x": 0.48,
+            "y": 0,
+            "w": 0.3,
+            "h": 0.22
+          }
+        ],
+        "location": {
+          "photo": 3,
+          "x": 0.48,
+          "y": 0,
+          "w": 0.3,
+          "h": 0.22
+        },
+        "note": "Tag sits under the Assyrtiko bottles."
+      },
+      {
+        "id": "w5",
+        "name": "Specially Selected Pouilly-Fumé",
+        "producer": null,
+        "grape": "Sauvignon Blanc",
+        "country": "France",
+        "region": "Loire",
+        "style": "White",
+        "vintage": 2022,
+        "shelf": 1,
+        "price": 13.99,
+        "loyalty_price": 10.49,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 7,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 3,
+            "x": 0.69,
+            "y": 0,
+            "w": 0.31,
+            "h": 0.22
+          }
+        ],
+        "location": {
+          "photo": 3,
+          "x": 0.69,
+          "y": 0,
+          "w": 0.31,
+          "h": 0.22
+        },
+        "note": "25% off ticket; price partly obscured, check 10.49 and 13.99."
+      },
+      {
+        "id": "w6",
+        "name": "Freeman's Bay Marlborough Sauvignon Blanc (white cap)",
+        "producer": "Freeman's Bay",
+        "grape": "Sauvignon Blanc",
+        "country": "New Zealand",
+        "region": "Marlborough",
+        "style": "White",
+        "vintage": null,
+        "shelf": 2,
+        "price": 6.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.16,
+            "y": 0.37,
+            "w": 0.4,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.16,
+          "y": 0.37,
+          "w": 0.4,
+          "h": 0.27
+        },
+        "note": null
+      },
+      {
+        "id": "w7",
+        "name": "Cambalala South African Sauvignon Blanc (green cap)",
+        "producer": "Cambalala",
+        "grape": "Sauvignon Blanc",
+        "country": "South Africa",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 2,
+        "price": 5.79,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "high",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.55,
+            "y": 0.37,
+            "w": 0.3,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.55,
+          "y": 0.37,
+          "w": 0.3,
+          "h": 0.27
+        },
+        "note": null
+      },
+      {
+        "id": "w8",
+        "name": "Finca Las Marias Chardonnay",
+        "producer": "Finca Las Marias",
+        "grape": "Chardonnay",
+        "country": "Argentina",
+        "region": "Mendoza",
+        "style": "White",
+        "vintage": null,
+        "shelf": 2,
+        "price": 8.49,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 5,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.84,
+            "y": 0.36,
+            "w": 0.16,
+            "h": 0.28
+          },
+          {
+            "photo": 3,
+            "x": 0.02,
+            "y": 0.36,
+            "w": 0.35,
+            "h": 0.28
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.84,
+          "y": 0.36,
+          "w": 0.16,
+          "h": 0.28
+        },
+        "note": null
+      },
+      {
+        "id": "w9",
+        "name": "Cambalala South African Sauvignon Blanc (gold cap, lion label)",
+        "producer": "Cambalala",
+        "grape": "Sauvignon Blanc",
+        "country": "South Africa",
+        "region": "Western Cape",
+        "style": "White",
+        "vintage": null,
+        "shelf": 2,
+        "price": 5.29,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 3,
+            "x": 0.34,
+            "y": 0.36,
+            "w": 0.62,
+            "h": 0.28
+          }
+        ],
+        "location": {
+          "photo": 3,
+          "x": 0.34,
+          "y": 0.36,
+          "w": 0.62,
+          "h": 0.28
+        },
+        "note": null
+      },
+      {
+        "id": "w10",
+        "name": "Freeman's Bay New Zealand Sauvignon Blanc",
+        "producer": "Freeman's Bay",
+        "grape": "Sauvignon Blanc",
+        "country": "New Zealand",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 3,
+        "price": 5.95,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 5,
+        "value_score": 6,
+        "locations": [
+          {
+            "photo": 2,
+            "x": 0.17,
+            "y": 0.74,
+            "w": 0.55,
+            "h": 0.25
+          },
+          {
+            "photo": 4,
+            "x": 0.17,
+            "y": 0.04,
+            "w": 0.55,
+            "h": 0.2
+          }
+        ],
+        "location": {
+          "photo": 2,
+          "x": 0.17,
+          "y": 0.74,
+          "w": 0.55,
+          "h": 0.25
+        },
+        "note": "Tag match judged."
+      },
+      {
+        "id": "w11",
+        "name": "Cambalala South African Chardonnay",
+        "producer": "Cambalala",
+        "grape": "Chardonnay",
+        "country": "South Africa",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 3,
+        "price": 3.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          4
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 4,
+            "x": 0.8,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.15
+          }
+        ],
+        "location": {
+          "photo": 4,
+          "x": 0.8,
+          "y": 0,
+          "w": 0.2,
+          "h": 0.15
+        },
+        "note": null
+      },
+      {
+        "id": "w12",
+        "name": "Kooliburra Chapter & Verse Australian white wines",
+        "producer": "Kooliburra",
+        "grape": "Chardonnay/Sauvignon Blanc/Pinot Grigio",
+        "country": "Australia",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 4,
+        "price": 3.99,
+        "loyalty_price": null,
+        "photos": [
+          4
+        ],
+        "confidence": "low",
+        "quality_score": 3,
+        "value_score": 3,
+        "locations": [
+          {
+            "photo": 4,
+            "x": 0.25,
+            "y": 0.25,
+            "w": 0.65,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 4,
+          "x": 0.25,
+          "y": 0.25,
+          "w": 0.65,
+          "h": 0.27
+        },
+        "note": "Mixed varieties; tag not clearly matched."
+      },
+      {
+        "id": "w13",
+        "name": "Kooliburra Pinot Grigio",
+        "producer": "Kooliburra",
+        "grape": "Pinot Grigio",
+        "country": "Australia",
+        "region": null,
+        "style": "White",
+        "vintage": null,
+        "shelf": 5,
+        "price": 5.29,
+        "loyalty_price": null,
+        "photos": [
+          4,
+          5
+        ],
+        "confidence": "medium",
+        "quality_score": 3,
+        "value_score": 2,
+        "locations": [
+          {
+            "photo": 4,
+            "x": 0.74,
+            "y": 0.61,
+            "w": 0.26,
+            "h": 0.25
+          }
+        ],
+        "location": {
+          "photo": 4,
+          "x": 0.74,
+          "y": 0.61,
+          "w": 0.26,
+          "h": 0.25
+        },
+        "note": null
+      },
+      {
+        "id": "w14",
+        "name": "Costellore Italian Pinot Grigio delle Venezie",
+        "producer": "Costellore",
+        "grape": "Pinot Grigio",
+        "country": "Italy",
+        "region": "Veneto",
+        "style": "White",
+        "vintage": null,
+        "shelf": 3,
+        "price": 4.99,
+        "loyalty_price": null,
+        "photos": [
+          5
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 5,
+            "x": 0.58,
+            "y": 0.25,
+            "w": 0.42,
+            "h": 0.27
+          }
+        ],
+        "location": {
+          "photo": 5,
+          "x": 0.58,
+          "y": 0.25,
+          "w": 0.42,
+          "h": 0.27
+        },
+        "note": null
+      }
+    ],
+    "picks": [
+      {
+        "wine_id": "w3",
+        "reason": "Rías Baixas Albariño is usually a fresh, characterful style, and this is 25% off at £6.69 on the loyalty-free offer ticket. Check the ticket at the till."
+      },
+      {
+        "wine_id": "w5",
+        "reason": "Pouilly-Fumé is a proper Loire Sauvignon, and £10.49 on offer is fair for the appellation. Check the price as the ticket was partly obscured."
+      },
+      {
+        "wine_id": "w4",
+        "reason": "Assyrtiko is a distinctive, mineral Greek white and £7.49 is reasonable. I do not know this particular producer."
+      }
+    ],
+    "poor_value": [
+      {
+        "wine_id": "w8",
+        "reason": "£8.49 is a lot for an everyday Argentine Chardonnay."
+      },
+      {
+        "wine_id": "w13",
+        "reason": "Plain mass-market Pinot Grigio at £5.29 is dearer than similar, better Italian bottles nearby."
+      },
+      {
+        "wine_id": "w12",
+        "reason": "Very cheap, ordinary Australian white with little character."
+      }
+    ],
+    "photo_count": 5,
+    "loyalty_card": true,
+    "shop_guessed": false,
+    "want": null,
+    "mode": "value",
+    "budget": null,
+    "scanned_at": "2026-12-05T18:07:39.356Z"
+  }
+}

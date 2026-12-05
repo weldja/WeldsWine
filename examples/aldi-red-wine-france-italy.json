@@ -1,0 +1,591 @@
+{
+  "photographed": "2026-12-05",
+  "checked": "We checked every price against the photos at full size. There are two Châteauneuf-du-Pape tags: £12.69 for Specially Selected Châteauneuf-du-Pape (25% off, was £16.99) and £19.99 for another. The scanner used the £12.69 one and said to check. The yellow-label Baron Amarillo Rioja is £5.19, not £5.99 (marked low confidence). We couldn’t confirm the Nero d’Avola. The rest match.",
+  "photos": [
+    "/images/examples/aldi-red-wine-france-italy-1.jpg",
+    "/images/examples/aldi-red-wine-france-italy-2.jpg",
+    "/images/examples/aldi-red-wine-france-italy-3.jpg",
+    "/images/examples/aldi-red-wine-france-italy-4.jpg",
+    "/images/examples/aldi-red-wine-france-italy-5.jpg"
+  ],
+  "result": {
+    "shop": "Aldi",
+    "summary": "A bay of mostly French, Italian and Spanish reds, with a '25% off Specially Selected' promotion on the middle and higher-priced wines and cheaper mass-market reds on the lower shelves.",
+    "overview_photo": 1,
+    "wines": [
+      {
+        "id": "w1",
+        "name": "Châteauneuf-du-Pape",
+        "producer": null,
+        "grape": "Grenache blend",
+        "country": "France",
+        "region": "Rhône",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 16.99,
+        "loyalty_price": 12.69,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 7,
+        "value_score": 8,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.82,
+            "y": 0.55,
+            "w": 0.17,
+            "h": 0.1
+          },
+          {
+            "photo": 3,
+            "x": 0.18,
+            "y": 0.05,
+            "w": 0.15,
+            "h": 0.3
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.82,
+          "y": 0.55,
+          "w": 0.17,
+          "h": 0.1
+        },
+        "note": "The tag reading 12.69 (was 16.99) sits beside the Châteauneuf bottles. A separate 19.99 tag is further left and may belong to the Châteauneuf, so check the price."
+      },
+      {
+        "id": "w2",
+        "name": "Côtes du Rhône Villages Specially Selected",
+        "producer": null,
+        "grape": "Grenache/Syrah blend",
+        "country": "France",
+        "region": "Rhône",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 6.99,
+        "loyalty_price": 5.69,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.62,
+            "y": 0.42,
+            "w": 0.14,
+            "h": 0.16
+          },
+          {
+            "photo": 2,
+            "x": 0.78,
+            "y": 0.44,
+            "w": 0.2,
+            "h": 0.2
+          },
+          {
+            "photo": 3,
+            "x": 0,
+            "y": 0.45,
+            "w": 0.33,
+            "h": 0.15
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.62,
+          "y": 0.42,
+          "w": 0.14,
+          "h": 0.16
+        },
+        "note": "The old price is small print, so check it."
+      },
+      {
+        "id": "w3",
+        "name": "Chianti Governo Specially Selected",
+        "producer": null,
+        "grape": "Sangiovese",
+        "country": "Italy",
+        "region": "Tuscany",
+        "style": "Red",
+        "vintage": 2025,
+        "shelf": 3,
+        "price": 6.99,
+        "loyalty_price": 5.19,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.62,
+            "y": 0.73,
+            "w": 0.12,
+            "h": 0.1
+          },
+          {
+            "photo": 3,
+            "x": 0.47,
+            "y": 0.45,
+            "w": 0.2,
+            "h": 0.13
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.62,
+          "y": 0.73,
+          "w": 0.12,
+          "h": 0.1
+        },
+        "note": "The tag match is a reasonable judgement. The tag may be for the Chianti Governo or the neighbouring Salice Salentino."
+      },
+      {
+        "id": "w4",
+        "name": "Salice Salentino Specially Selected",
+        "producer": null,
+        "grape": "Negroamaro",
+        "country": "Italy",
+        "region": "Puglia",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 3,
+        "price": 6.99,
+        "loyalty_price": 5.19,
+        "photos": [
+          1,
+          3
+        ],
+        "confidence": "low",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.62,
+            "y": 0.82,
+            "w": 0.12,
+            "h": 0.1
+          },
+          {
+            "photo": 3,
+            "x": 0.67,
+            "y": 0.45,
+            "w": 0.15,
+            "h": 0.13
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.62,
+          "y": 0.82,
+          "w": 0.12,
+          "h": 0.1
+        },
+        "note": "The 5.19 tag may be shared with the Chianti, so check it."
+      },
+      {
+        "id": "w5",
+        "name": "Stellenbosch Shiraz Specially Selected",
+        "producer": null,
+        "grape": "Shiraz",
+        "country": "South Africa",
+        "region": "Stellenbosch",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 7.49,
+        "loyalty_price": 5.59,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 7,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.77,
+            "y": 0.15,
+            "w": 0.15,
+            "h": 0.07
+          },
+          {
+            "photo": 2,
+            "x": 0.27,
+            "y": 0.44,
+            "w": 0.1,
+            "h": 0.2
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.77,
+          "y": 0.15,
+          "w": 0.15,
+          "h": 0.07
+        },
+        "note": null
+      },
+      {
+        "id": "w6",
+        "name": "Pierre Jaurant Le Petit Poulet Red",
+        "producer": "Pierre Jaurant",
+        "grape": null,
+        "country": "France",
+        "region": null,
+        "style": "Red",
+        "vintage": null,
+        "shelf": 2,
+        "price": 6.49,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 4,
+        "value_score": 3,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.78,
+            "y": 0.2,
+            "w": 0.1,
+            "h": 0.17
+          },
+          {
+            "photo": 2,
+            "x": 0.4,
+            "y": 0.44,
+            "w": 0.35,
+            "h": 0.2
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.78,
+          "y": 0.2,
+          "w": 0.1,
+          "h": 0.17
+        },
+        "note": null
+      },
+      {
+        "id": "w7",
+        "name": "Château Les Trois Manoirs Médoc",
+        "producer": "Château Les Trois Manoirs",
+        "grape": "Bordeaux blend",
+        "country": "France",
+        "region": "Médoc",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 9.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 6,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.83,
+            "y": 0.27,
+            "w": 0.15,
+            "h": 0.1
+          },
+          {
+            "photo": 2,
+            "x": 0.3,
+            "y": 0.02,
+            "w": 0.17,
+            "h": 0.28
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.83,
+          "y": 0.27,
+          "w": 0.15,
+          "h": 0.1
+        },
+        "note": null
+      },
+      {
+        "id": "w8",
+        "name": "Beachfront California Merlot",
+        "producer": "Beachfront",
+        "grape": "Merlot",
+        "country": "USA",
+        "region": "California",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 3.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "medium",
+        "quality_score": 3,
+        "value_score": 3,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.83,
+            "y": 0.32,
+            "w": 0.15,
+            "h": 0.12
+          },
+          {
+            "photo": 2,
+            "x": 0.5,
+            "y": 0.05,
+            "w": 0.17,
+            "h": 0.28
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.83,
+          "y": 0.32,
+          "w": 0.15,
+          "h": 0.12
+        },
+        "note": null
+      },
+      {
+        "id": "w9",
+        "name": "Pierre Jaurant Bordeaux",
+        "producer": "Pierre Jaurant",
+        "grape": "Bordeaux blend",
+        "country": "France",
+        "region": "Bordeaux",
+        "style": "Red",
+        "vintage": 2024,
+        "shelf": 1,
+        "price": 6.79,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2,
+          3
+        ],
+        "confidence": "high",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.83,
+            "y": 0.45,
+            "w": 0.15,
+            "h": 0.12
+          },
+          {
+            "photo": 2,
+            "x": 0.8,
+            "y": 0.06,
+            "w": 0.2,
+            "h": 0.27
+          },
+          {
+            "photo": 3,
+            "x": 0,
+            "y": 0.05,
+            "w": 0.17,
+            "h": 0.3
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.83,
+          "y": 0.45,
+          "w": 0.15,
+          "h": 0.12
+        },
+        "note": null
+      },
+      {
+        "id": "w10",
+        "name": "Maison Louis Despres Rasteau",
+        "producer": "Maison Louis Despres",
+        "grape": "Grenache blend",
+        "country": "France",
+        "region": "Rhône",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 1,
+        "price": 13.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          2
+        ],
+        "confidence": "low",
+        "quality_score": 6,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.83,
+            "y": 0.1,
+            "w": 0.15,
+            "h": 0.07
+          },
+          {
+            "photo": 2,
+            "x": 0.2,
+            "y": 0.07,
+            "w": 0.12,
+            "h": 0.22
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.83,
+          "y": 0.1,
+          "w": 0.15,
+          "h": 0.07
+        },
+        "note": "The tag-to-bottle match is uncertain."
+      },
+      {
+        "id": "w11",
+        "name": "Baron Amarillo Rioja",
+        "producer": "Baron Amarillo",
+        "grape": "Tempranillo",
+        "country": "Spain",
+        "region": "Rioja",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 3,
+        "price": 5.99,
+        "loyalty_price": null,
+        "photos": [
+          1,
+          3,
+          5
+        ],
+        "confidence": "low",
+        "quality_score": 5,
+        "value_score": 5,
+        "locations": [
+          {
+            "photo": 1,
+            "x": 0.45,
+            "y": 0.84,
+            "w": 0.15,
+            "h": 0.1
+          },
+          {
+            "photo": 3,
+            "x": 0.7,
+            "y": 0.82,
+            "w": 0.2,
+            "h": 0.17
+          }
+        ],
+        "location": {
+          "photo": 1,
+          "x": 0.45,
+          "y": 0.84,
+          "w": 0.15,
+          "h": 0.1
+        },
+        "note": "Yellow-label bottles. The tag match is uncertain."
+      },
+      {
+        "id": "w12",
+        "name": "Nero d'Avola",
+        "producer": null,
+        "grape": "Nero d'Avola",
+        "country": "Italy",
+        "region": "Sicily",
+        "style": "Red",
+        "vintage": null,
+        "shelf": 4,
+        "price": 5.49,
+        "loyalty_price": 4.99,
+        "photos": [
+          1,
+          5
+        ],
+        "confidence": "low",
+        "quality_score": 4,
+        "value_score": 4,
+        "locations": [
+          {
+            "photo": 5,
+            "x": 0.29,
+            "y": 0.3,
+            "w": 0.2,
+            "h": 0.3
+          }
+        ],
+        "location": {
+          "photo": 5,
+          "x": 0.29,
+          "y": 0.3,
+          "w": 0.2,
+          "h": 0.3
+        },
+        "note": "There is a 4.99 offer tag next to the 5.49 tag. Check which wine each belongs to."
+      }
+    ],
+    "picks": [
+      {
+        "wine_id": "w1",
+        "reason": "Châteauneuf-du-Pape at £12.69 is a fair price for a proper appellation red with richness and depth. Check which tag belongs to it."
+      },
+      {
+        "wine_id": "w2",
+        "reason": "A Specially Selected Côtes du Rhône Villages at £5.69 is a solid step up from basic reds."
+      },
+      {
+        "wine_id": "w3",
+        "reason": "A Chianti at £5.19 on offer is a decent, food-friendly Sangiovese for the money. Check the tag."
+      }
+    ],
+    "poor_value": [
+      {
+        "wine_id": "w10",
+        "reason": "£13.99 is a lot for a Rasteau when I am not sure of this label, and it is not on offer."
+      },
+      {
+        "wine_id": "w8",
+        "reason": "A mass-market California Merlot with ordinary quality, so it is only fair at best."
+      },
+      {
+        "wine_id": "w6",
+        "reason": "A branded budget Rhône-style red at £6.49 with no discount."
+      }
+    ],
+    "photo_count": 5,
+    "loyalty_card": true,
+    "shop_guessed": false,
+    "want": null,
+    "mode": "value",
+    "budget": null,
+    "scanned_at": "2026-12-05T18:09:42.907Z"
+  }
+}
