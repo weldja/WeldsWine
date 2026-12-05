@@ -1,0 +1,150 @@
+{
+  "about": "Answer key for the Shelf Scanner test (shelf-test.html). Each case is one of the published example scans in /examples/<slug>.json, re-scanned from its photos. Every price here was read by hand from the full-size photos. A group matches the scanner's wines whose name (plus producer) contains every 'find' phrase and none of the 'not' phrases, after lower-casing and removing accents and punctuation. 'prices' has one entry per wine in the group: a number is the shelf price (what everyone pays, including any offer everyone gets); {price, card} also gives the loyalty-card-only price. Wines we could not confirm are left out, and the scanner's other wines are listed as 'not in the answer key' but not scored.",
+  "updated": "2026-12-05",
+  "cases": [
+    {
+      "slug": "sainsburys-red-wine-shelf", "label": "Sainsbury's reds", "shop": "Sainsbury's", "loyaltyCard": true,
+      "groups": [
+        { "find": ["eminence"], "prices": [14.75] },
+        { "find": ["sancerre"], "prices": [17] },
+        { "find": ["graves"], "prices": [18] },
+        { "find": ["vincent"], "prices": [21] },
+        { "find": ["estephe"], "prices": [{ "price": 23, "card": 20 }] },
+        { "find": ["pomerol"], "prices": [{ "price": 25, "card": 22 }] },
+        { "find": ["lagrange"], "prices": [{ "price": 35, "card": 30 }] },
+        { "find": ["chianti", "riserva"], "prices": [16.75] },
+        { "find": ["bouchard"], "prices": [{ "price": 9, "card": 7.75 }] },
+        { "find": ["calcaires"], "prices": [8.25] },
+        { "find": ["pinot noir"], "not": ["eminence", "bouchard", "calcaires"], "prices": [12.5] },
+        { "find": ["cahors"], "prices": [{ "price": 14.5, "card": 12.5 }] },
+        { "find": ["belgrave"], "prices": [{ "price": 16, "card": 11 }] },
+        { "find": ["barreyres"], "prices": [{ "price": 16, "card": 14 }] },
+        { "find": ["lussac"], "prices": [{ "price": 11, "card": 9.75 }] },
+        { "find": ["emilion"], "not": ["grand cru", "lussac", "vincent"], "prices": [15] },
+        { "find": ["languedoc"], "prices": [{ "price": 9.5, "card": 8 }] },
+        { "find": ["chianti"], "not": ["riserva"], "prices": [{ "price": 11.75, "card": 9.75 }] },
+        { "find": ["nero d"], "prices": [{ "price": 8.75, "card": 7.75 }] },
+        { "find": ["vieille ferme"], "prices": [{ "price": 9, "card": 7.5 }] },
+        { "find": ["calvet"], "prices": [{ "price": 9.25, "card": 8.5 }] },
+        { "find": ["fortant"], "prices": [5.25] },
+        { "find": ["ptite pierre"], "prices": [7.5] }
+      ]
+    },
+    {
+      "slug": "asda-argentinian-malbec-shelf", "label": "Asda Malbec", "shop": "Asda", "loyaltyCard": true,
+      "groups": [
+        { "find": ["norton", "select"], "prices": [8] },
+        { "find": ["norton"], "not": ["select"], "prices": [10] },
+        { "find": ["trivento", "golden"], "prices": [13] },
+        { "find": ["trivento"], "not": ["golden"], "prices": [8.5, 7.5] },
+        { "find": ["wanderer"], "prices": [11.5] },
+        { "find": ["punta"], "prices": [12.5] },
+        { "find": ["cabernet franc"], "prices": [7.5] },
+        { "find": ["19 crimes"], "prices": [7.75] },
+        { "find": ["trapiche"], "prices": [7.75] },
+        { "find": ["vinalba"], "prices": [10.11] },
+        { "find": ["carne rojo", "cabernet"], "prices": [5.75] },
+        { "find": ["carne rojo", "malbec"], "prices": [5.75] },
+        { "find": ["los cardos"], "prices": [7] },
+        { "find": ["errazuriz"], "prices": [9] }
+      ]
+    },
+    {
+      "slug": "asda-rioja-shelf", "label": "Asda Rioja", "shop": "Asda", "loyaltyCard": true,
+      "groups": [
+        { "find": ["norte", "crianza"], "prices": [7] },
+        { "find": ["norte", "reserva"], "prices": [9] },
+        { "find": ["campo viejo"], "prices": [7] },
+        { "find": ["espartero"], "prices": [6.9] },
+        { "find": ["garnacha"], "prices": [7] }
+      ]
+    },
+    {
+      "slug": "aldi-red-wine-spain-portugal", "label": "Aldi reds: Spain and Portugal", "shop": "Aldi", "loyaltyCard": false,
+      "groups": [
+        { "find": ["amarone"], "prices": [14.19] },
+        { "find": ["rioja gran reserva"], "prices": [7.49] },
+        { "find": ["rioja reserva"], "prices": [5.99, 5.99] },
+        { "find": ["animus", "reserva"], "prices": [7.69] },
+        { "find": ["animus"], "not": ["reserva"], "prices": [6.69] },
+        { "find": ["cabernet sauvignon", "californ"], "prices": [4.99] },
+        { "find": ["high altitude"], "prices": [7.49] },
+        { "find": ["buenas vides"], "not": ["high altitude", "jammy"], "prices": [6.85] },
+        { "find": ["estevez", "malbec"], "prices": [5.65] }
+      ]
+    },
+    {
+      "slug": "aldi-red-wine-france-italy", "label": "Aldi reds: France and Italy", "shop": "Aldi", "loyaltyCard": false,
+      "groups": [
+        { "find": ["rhone villages"], "prices": [5.69] },
+        { "find": ["chianti"], "prices": [5.19] },
+        { "find": ["salice"], "prices": [5.19] },
+        { "find": ["stellenbosch"], "prices": [5.59] },
+        { "find": ["poulet"], "prices": [6.49] },
+        { "find": ["medoc"], "prices": [9.99] },
+        { "find": ["merlot"], "prices": [3.99] },
+        { "find": ["bordeaux"], "not": ["medoc"], "prices": [6.79] },
+        { "find": ["rasteau"], "prices": [13.99] }
+      ]
+    },
+    {
+      "slug": "aldi-white-wine-shelf", "label": "Aldi white wine", "shop": "Aldi", "loyaltyCard": false,
+      "groups": [
+        { "find": ["freeman"], "prices": [7.79, 8.99, 6.99, 5.95] },
+        { "find": ["albarino"], "prices": [6.69] },
+        { "find": ["assyrtiko"], "prices": [7.49] },
+        { "find": ["pouilly"], "prices": [10.49] },
+        { "find": ["cambalala", "sauvignon"], "prices": [5.79, 5.29, 4.39] },
+        { "find": ["marias"], "prices": [8.49] },
+        { "find": ["chenin"], "prices": [4.29] },
+        { "find": ["chardonnay"], "not": ["marias"], "prices": [3.99, 3.99, 4.99, 4.99] },
+        { "find": ["pinot grigio"], "not": ["kooliburra", "chapter"], "prices": [4.99] }
+      ]
+    },
+    {
+      "slug": "aldi-white-rose-shelf", "label": "Aldi white and rosé", "shop": "Aldi", "loyaltyCard": false,
+      "groups": [
+        { "find": ["poulet", "rose"], "prices": [6.29] },
+        { "find": ["poulet"], "not": ["rose"], "prices": [6.49] },
+        { "find": ["vermentino"], "prices": [7.99] },
+        { "find": ["estevez", "sauvignon"], "prices": [4.89] },
+        { "find": ["estevez", "chardonnay"], "prices": [4.69] },
+        { "find": ["chilean", "sauvignon"], "prices": [5.19] },
+        { "find": ["chardonnay"], "prices": [4.79] },
+        { "find": ["aix"], "prices": [5.39] },
+        { "find": ["pinot grigio"], "prices": [4.89] },
+        { "find": ["prosecco"], "prices": [6.49] },
+        { "find": ["vinho verde"], "prices": [4.69] },
+        { "find": ["douro"], "prices": [7.99] },
+        { "find": ["rioja"], "prices": [5.99] }
+      ]
+    },
+    {
+      "slug": "aldi-specially-selected-whites-fizz", "label": "Aldi Specially Selected: whites and fizz", "shop": "Aldi", "loyaltyCard": false,
+      "groups": [
+        { "find": ["pinot grigio"], "prices": [5.19] },
+        { "find": ["gavi"], "prices": [5.69] },
+        { "find": ["valdobbiadene"], "prices": [5.49] },
+        { "find": ["shiraz"], "prices": [5.59] },
+        { "find": ["cremant"], "prices": [6.99] },
+        { "find": ["champagne", "rose"], "prices": [17.99] },
+        { "find": ["picpoul"], "prices": [5.99] },
+        { "find": ["vouvray"], "prices": [5.39] },
+        { "find": ["freeman"], "prices": [7.79] }
+      ]
+    },
+    {
+      "slug": "aldi-specially-selected-reds-rose", "label": "Aldi Specially Selected: reds and rosé", "shop": "Aldi", "loyaltyCard": false,
+      "groups": [
+        { "find": ["pinot noir"], "prices": [4.69] },
+        { "find": ["merlot"], "prices": [5.19] },
+        { "find": ["jolie"], "prices": [7.69] },
+        { "find": ["pinot grigio"], "not": ["rosato", "blush", "rose"], "prices": [5.19] },
+        { "find": ["picpoul"], "prices": [5.99] },
+        { "find": ["jammy"], "prices": [5.99, 5.99] },
+        { "find": ["rhone villages"], "prices": [8.99] },
+        { "find": ["marsannay"], "prices": [17.99] }
+      ]
+    }
+  ]
+}

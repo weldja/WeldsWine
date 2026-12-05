@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Shelf Scanner test | Welds Wine Wisdoms</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="icon" href="/favicon.ico" sizes="32x32"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Admin-only test of the Shelf Scanner.
+     Sends the photos of the checked example scans (/examples/<slug>.json) through the live
+     scanner and scores the answers against the hand-checked answer key in /tests/shelf-truth.json.
+     Use it before and after changing shelf-worker.js: paste the change into Cloudflare, run the
+     test, and compare with the previous run. Runs are kept in this browser (localStorage). -->
+<style>
+:root{--burgundy:#8B2439;--deep:#5C1525;--cream:#F9F5F0;--line:#E8DDD4;--text2:#5F5450;--green:#0B6B32;--red:#B3261E;--amber:#8A5A00}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--cream);color:#2D2420;line-height:1.5}
+header{background:var(--deep);color:#F5EDE2;padding:14px 16px}
+header a{color:#E2C070}
+main{max-width:980px;margin:0 auto;padding:16px 16px 60px}
+h1{font-family:Lora,Georgia,serif;color:var(--deep);margin:8px 0 4px;font-size:1.7rem}
+h2{font-family:Lora,Georgia,serif;color:var(--deep);font-size:1.2rem;margin:28px 0 8px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.small{font-size:.88rem;color:var(--text2)}
+button,select,input[type=text]{font:inherit}
+button{min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--burgundy);background:var(--burgundy);color:#fff;font-weight:600;cursor:pointer}
+button.line{background:#fff;color:var(--burgundy)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+label.case{display:flex;gap:8px;align-items:center;padding:4px 0}
+input[type=text]{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;min-width:260px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin-top:8px;background:#fff}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#F5EDE2}
+td.n{text-align:right;white-space:nowrap}
+.good{color:var(--green);font-weight:600}.bad{color:var(--red);font-weight:600}.warn{color:var(--amber);font-weight:600}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:600}
+ul.issues{margin:6px 0 0 1.2em;padding:0}
+.big{font-size:1.5rem;font-weight:700}
+</style>
+</head>
+<body>
+<header><strong>Welds Wine Wisdoms</strong> · Shelf Scanner test · <a href="/shelf.html">Shelf Scanner</a></header>
+<main>
+  <h1>Shelf Scanner test</h1>
+  <p class="small">Sends the photos of the checked example shelves through the live scanner and scores its prices against prices we read by hand from the photos. Run it before and after you change the scanner, and compare the two runs. One run of all nine shelves takes about 4 minutes and costs about the same as nine ordinary scans. Admin scans have no limit, and they appear in Activity like normal scans.</p>
+
+  <div class="box" id="authBox">Checking you’re signed in…</div>
+
+  <div id="testUi" hidden>
+    <h2>Run a test</h2>
+    <div class="box">
+      <div id="caseList"></div>
+      <div class="row">
+        <button class="line" type="button" id="allBtn">Tick all</button>
+        <button class="line" type="button" id="noneBtn">Tick none</button>
+      </div>
+      <div class="row">
+        <label for="runLabel">Name this run</label>
+        <input type="text" id="runLabel" placeholder="e.g. before tag-name change"/>
+      </div>
+      <div class="row">
+        <button type="button" id="runBtn">Run the test</button>
+        <span class="small" id="status"></span>
+      </div>
+    </div>
+
+    <h2>This run</h2>
+    <div id="current" class="small">No run yet.</div>
+
+    <h2>Earlier runs</h2>
+    <p class="small">Kept in this browser. “Same picks” counts the shelves whose three picks match the run above it in this list, so you can see if the advice is steady from run to run.</p>
+    <div id="history" class="small">None yet.</div>
+    <div class="row">
+      <button class="line" type="button" id="downloadBtn">Download all runs</button>
+      <button class="line" type="button" id="clearBtn">Delete all runs</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://phcnswuwrqarikzjvfqd.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6FvpnoWmZ8pSFy-GWZfFQw_ciawP5aA';
+const SHELF_WORKER_URL = 'https://weldswine-shelf.james-weld.workers.dev';
+// Photos are shrunk exactly as shelf.html shrinks them, so the test sees what a real scan sees
+const PHOTO_MAX_PX = 1568;
+const PHOTO_QUALITY = 0.85;
+const AT_ONCE = 3;                 // shelves scanned at the same time
+const SCAN_TIMEOUT_MS = 240000;
+const STORE = 'shelfTestRuns';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const money = v => v == null ? '—' : '£' + Number(v).toFixed(2);
+let sb, key;
+
+// ── Scoring ─────────────────────────────────────────────────
+// Lower case, no accents, no apostrophes, punctuation turned into spaces
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+const eq = (a, b) => a != null && b != null && Math.abs(a - b) < 0.005;
+function slotOk(w, slot) {
+  if (typeof slot === 'object') return eq(w.price, slot.price) && eq(w.loyalty_price, slot.card);
+  return eq(w.price, slot);
+}
+const slotText = s => typeof s === 'object' ? money(s.price) + ' (card ' + money(s.card) + ')' : money(s);
+const gotText = w => money(w.price) + (w.loyalty_price != null ? ' (card ' + money(w.loyalty_price) + ')' : '');
+
+function scoreCase(c, result) {
+  const wines = (result.wines || []).map(w => ({ ...w, n: norm((w.name || '') + ' ' + (w.producer || '')) }));
+  const used = new Set();
+  const s = { right: 0, wrong: 0, noprice: 0, notfound: 0, expected: 0, issues: [], flaggedWrong: 0 };
+  for (const g of c.groups) {
+    const find = g.find.map(norm), not = (g.not || []).map(norm);
+    const cands = [];
+    wines.forEach((w, i) => {
+      if (cands.length < g.prices.length && !used.has(i) && find.every(x => w.n.includes(x)) && !not.some(x => w.n.includes(x))) cands.push(i);
+    });
+    cands.forEach(i => used.add(i));
+    const slots = g.prices.slice(), rest = [];
+    for (const i of cands) {   // first, every wine whose price is right
+      const k = slots.findIndex(sl => slotOk(wines[i], sl));
+      if (k < 0) rest.push(i); else { slots.splice(k, 1); s.right++; }
+    }
+    for (const i of rest) {    // then the rest take the prices left over
+      const w = wines[i], sl = slots.shift();
+      if (w.price == null && w.loyalty_price == null) {
+        s.noprice++; s.issues.push({ kind: 'No price', text: w.name + ': no price read; the tag says ' + slotText(sl) });
+      } else {
+        s.wrong++;
+        const flagged = w.confidence === 'low' || (w.confidence === 'medium' && w.note);
+        if (flagged) s.flaggedWrong++;
+        s.issues.push({ kind: 'Wrong price', text: w.name + ': scanner said ' + gotText(w) + ', the tag says ' + slotText(sl) + (flagged ? ' (it had flagged this ' + w.confidence + ' confidence)' : ' (not flagged)') });
+      }
+    }
+    for (const sl of slots) { s.notfound++; s.issues.push({ kind: 'Not found', text: g.find.join(' + ') + ' at ' + slotText(sl) }); }
+    s.expected += g.prices.length;
+  }
+  s.extra = wines.filter((w, i) => !used.has(i)).map(w => w.name + ' ' + gotText(w));
+  s.picks = (result.picks || []).map(p => { const w = (result.wines || []).find(x => x.id === p.wine_id); return w ? w.name : p.wine_id; });
+  s.found = (result.wines || []).length;
+  return s;
+}
+
+// ── Photos ──────────────────────────────────────────────────
+function loadPhoto(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error('Could not load ' + url));
+    img.onload = () => {
+      const r = Math.min(PHOTO_MAX_PX / img.width, PHOTO_MAX_PX / img.height, 1);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', PHOTO_QUALITY));
+    };
+    img.src = url;
+  });
+}
+
+async function scanCase(c, token) {
+  const ex = await (await fetch('/examples/' + c.slug + '.json', { cache: 'no-cache' })).json();
+  const photos = [];
+  for (const u of ex.photos) photos.push(await loadPhoto(u));
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), SCAN_TIMEOUT_MS);
+  const started = Date.now();
+  try {
+    const res = await fetch(SHELF_WORKER_URL + '/scan', {
+      method: 'POST', signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ photos, loyaltyCard: c.loyaltyCard, shop: c.shop, want: null, mode: 'value', budget: null })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !Array.isArray(body.wines)) throw new Error(body.error || ('HTTP ' + res.status));
+    return { result: body, seconds: Math.round((Date.now() - started) / 1000) };
+  } finally { clearTimeout(t); }
+}
+
+// ── Running ─────────────────────────────────────────────────
+async function runTest() {
+  const chosen = key.cases.filter(c => $('case-' + c.slug).checked);
+  if (!chosen.length) { $('status').textContent = 'Tick at least one shelf.'; return; }
+  const { data } = await sb.auth.getSession();
+  const token = data && data.session && data.session.access_token;
+  if (!token) { $('status').textContent = 'You’ve been signed out. Sign in again and reload.'; return; }
+  $('runBtn').disabled = true;
+  const run = { label: $('runLabel').value.trim() || 'Untitled run', at: new Date().toISOString(), keyUpdated: key.updated, cases: {} };
+  let done = 0;
+  const show = () => { $('status').textContent = 'Scanning… ' + done + ' of ' + chosen.length + ' shelves done'; renderRun(run, $('current')); };
+  show();
+  const queue = chosen.slice();
+  async function worker() {
+    while (queue.length) {
+      const c = queue.shift();
+      try {
+        const { result, seconds } = await scanCase(c, token);
+        run.cases[c.slug] = { label: c.label, seconds, score: scoreCase(c, result), result };
+      } catch (e) {
+        run.cases[c.slug] = { label: c.label, error: e.name === 'AbortError' ? 'Timed out' : e.message };
+      }
+      done++; show();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, chosen.length) }, worker));
+  $('status').textContent = 'Finished.';
+  $('runBtn').disabled = false;
+  saveRun(run);
+  renderRun(run, $('current'));
+  renderHistory();
+}
+
+function totals(run) {
+  const t = { right: 0, wrong: 0, noprice: 0, notfound: 0, expected: 0, flaggedWrong: 0, failed: 0, shelves: 0 };
+  for (const k in run.cases) {
+    const c = run.cases[k];
+    if (c.error) { t.failed++; continue; }
+    t.shelves++;
+    for (const f of ['right', 'wrong', 'noprice', 'notfound', 'expected', 'flaggedWrong']) t[f] += c.score[f];
+  }
+  return t;
+}
+const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
+
+function renderRun(run, box) {
+  const t = totals(run);
+  let h = '<div class="box"><div class="big">' + t.right + ' of ' + t.expected + ' prices right (' + pct(t.right, t.expected) + ')</div>' +
+    '<p>Wrong price: <span class="' + (t.wrong ? 'bad' : 'good') + '">' + t.wrong + '</span>' + (t.wrong ? ' (' + t.flaggedWrong + ' flagged as uncertain)' : '') +
+    ' · No price: ' + t.noprice + ' · Not found: ' + t.notfound + (t.failed ? ' · <span class="bad">Scans that failed: ' + t.failed + '</span>' : '') + '</p></div>';
+  h += '<table><tr><th>Shelf</th><th>Right</th><th>Wrong</th><th>No price</th><th>Not found</th><th>Time</th></tr>';
+  for (const c of key.cases) {
+    const r = run.cases[c.slug];
+    if (!r) continue;
+    if (r.error) { h += '<tr><td>' + esc(c.label) + '</td><td colspan="5" class="bad">Scan failed: ' + esc(r.error) + '</td></tr>'; continue; }
+    const s = r.score;
+    h += '<tr><td>' + esc(c.label) +
+      '<details><summary>Details</summary>' +
+      (s.issues.length ? '<ul class="issues">' + s.issues.map(i => '<li><strong>' + esc(i.kind) + ':</strong> ' + esc(i.text) + '</li>').join('') + '</ul>' : '<p class="good">Every price in the answer key was right.</p>') +
+      '<p><strong>Picks:</strong> ' + (s.picks.map(esc).join(' · ') || 'none') + '</p>' +
+      (s.extra.length ? '<p><strong>Not in the answer key (not scored):</strong> ' + s.extra.map(esc).join('; ') + '</p>' : '') +
+      '</details></td>' +
+      '<td class="n good">' + s.right + ' / ' + s.expected + '</td><td class="n ' + (s.wrong ? 'bad' : '') + '">' + s.wrong + '</td><td class="n">' + s.noprice + '</td><td class="n">' + s.notfound + '</td><td class="n">' + r.seconds + 's</td></tr>';
+  }
+  box.innerHTML = h + '</table>';
+}
+
+// ── Saved runs ──────────────────────────────────────────────
+function loadRuns() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (_) { return []; } }
+function saveRun(run) {
+  const runs = loadRuns();
+  runs.unshift(run);
+  // Keep the full answers for the latest 10 runs, and just the scores for older ones (storage is small)
+  runs.forEach((r, i) => { if (i >= 10) for (const k in r.cases) delete r.cases[k].result; });
+  try { localStorage.setItem(STORE, JSON.stringify(runs.slice(0, 50))); }
+  catch (_) { runs.forEach(r => { for (const k in r.cases) delete r.cases[k].result; }); localStorage.setItem(STORE, JSON.stringify(runs.slice(0, 50))); }
+}
+function samePicks(a, b) {
+  let same = 0, both = 0;
+  for (const k in a.cases) {
+    const x = a.cases[k], y = b.cases[k];
+    if (!x || !y || x.error || y.error) continue;
+    both++;
+    const p = x.score.picks.map(norm).sort().join('|'), q = y.score.picks.map(norm).sort().join('|');
+    if (p === q) same++;
+  }
+  return both ? same + ' of ' + both : '—';
+}
+function renderHistory() {
+  const runs = loadRuns();
+  if (!runs.length) { $('history').textContent = 'None yet.'; return; }
+  let h = '<table><tr><th>When</th><th>Name</th><th>Prices right</th><th>Wrong</th><th>No price</th><th>Not found</th><th>Same picks</th><th></th></tr>';
+  runs.forEach((r, i) => {
+    const t = totals(r);
+    h += '<tr><td>' + esc(new Date(r.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</td><td>' + esc(r.label) + '</td>' +
+      '<td class="n">' + t.right + ' / ' + t.expected + ' (' + pct(t.right, t.expected) + ')</td><td class="n">' + t.wrong + '</td><td class="n">' + t.noprice + '</td><td class="n">' + t.notfound + '</td>' +
+      '<td class="n">' + (runs[i + 1] ? samePicks(r, runs[i + 1]) : '—') + '</td>' +
+      '<td><button class="line" type="button" data-show="' + i + '" style="min-height:32px;padding:0 10px">Show</button></td></tr>';
+  });
+  $('history').innerHTML = h + '</table>';
+  $('history').querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => {
+    renderRun(loadRuns()[Number(b.dataset.show)], $('current'));
+    $('current').scrollIntoView({ behavior: 'smooth' });
+  }));
+}
+
+// ── Start ───────────────────────────────────────────────────
+(async function start() {
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'implicit' } });
+  let session = null;
+  try { session = (await sb.auth.getSession()).data.session; } catch (_) {}
+  if (!session) { $('authBox').innerHTML = 'Please <a href="/app">sign in</a> as an admin, then come back to this page.'; return; }
+  const { data } = await sb.from('profiles').select('is_admin').eq('id', session.user.id).maybeSingle();
+  if (!(data && data.is_admin)) { $('authBox').textContent = 'This page is for admins only.'; return; }
+  key = await (await fetch('/tests/shelf-truth.json', { cache: 'no-cache' })).json();
+  const total = key.cases.reduce((n, c) => n + c.groups.reduce((m, g) => m + g.prices.length, 0), 0);
+  $('authBox').innerHTML = 'Signed in as an admin. The answer key has <strong>' + total + ' checked prices</strong> on ' + key.cases.length + ' shelves (updated ' + esc(key.updated) + ').';
+  $('caseList').innerHTML = key.cases.map(c => '<label class="case"><input type="checkbox" id="case-' + esc(c.slug) + '" checked/> ' + esc(c.label) + ' <span class="small">(' + c.groups.reduce((m, g) => m + g.prices.length, 0) + ' prices)</span></label>').join('');
+  $('testUi').hidden = false;
+  $('runBtn').addEventListener('click', runTest);
+  $('allBtn').addEventListener('click', () => key.cases.forEach(c => $('case-' + c.slug).checked = true));
+  $('noneBtn').addEventListener('click', () => key.cases.forEach(c => $('case-' + c.slug).checked = false));
+  $('downloadBtn').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(loadRuns(), null, 2)], { type: 'application/json' }));
+    a.download = 'shelf-test-runs-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+  });
+  $('clearBtn').addEventListener('click', () => { if (confirm('Delete every saved test run in this browser?')) { localStorage.removeItem(STORE); renderHistory(); } });
+  renderHistory();
+})();
+</script>
+</body>
+</html>
