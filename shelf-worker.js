@@ -276,6 +276,8 @@ YOUR TASKS
    - The same wine often appears in more than one photo, and there are often several bottles of the same wine side by side. List each different wine ONCE.
    - Where a wine or its price appears in more than one photo, use the clearest reading, and record every photo it appears in.
    - Number the shelves from the top: the top shelf is 1.
+   - Wines are most often missed on the top and bottom shelves and at the left and right edges of the photos. Before you answer, go through every shelf row from top to bottom, including the very top and very bottom rows and bottles that are only partly in a photo, and check you have listed each one.
+   - Every price tag you can see should belong to a wine in your list. If a tag names a wine you have not listed (for example a bottom-shelf wine that is hard to see), add that wine, using the name on the tag, even if you can hardly see its bottles. If the space above the tag is empty, still list it, and say "no bottles seen, may be out of stock" in "note".
    - Give each wine a "style". Use the colour of the wine and the glass, the grape, the label and what you know of the wine. Sparkling wines are "Sparkling" (not White or Rosé), sweet wines are "Dessert", and port, sherry and similar are "Fortified". If you cannot tell, use null.
 
 2. Match each wine to its price tag.
