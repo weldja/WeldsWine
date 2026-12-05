@@ -279,8 +279,13 @@ YOUR TASKS
    - Give each wine a "style". Use the colour of the wine and the glass, the grape, the label and what you know of the wine. Sparkling wines are "Sparkling" (not White or Rosé), sweet wines are "Dessert", and port, sherry and similar are "Fortified". If you cannot tell, use null.
 
 2. Match each wine to its price tag.
-   - Price tags usually sit on the shelf edge directly below the bottles, but not always exactly under them. Use the wide photo to work out which tag belongs to which bottles, and the close-ups to read the numbers.
-   - Many UK shops show a normal price and a loyalty-card price (Tesco Clubcard, Sainsbury's Nectar and so on), or an offer price with the old price shown. Record the normal price in "price" and any loyalty or offer price in "loyalty_price".
+   - Most UK shelf tags print a short product name next to the price (for example "Baron Amarillo Rioja Reserva"). Read it, and use it to match each tag to the bottles whose label it names. This is the most reliable way to match: tags are often off to one side of their bottles, so the nearest tag is often the wrong one.
+   - Only when a tag's name cannot be read, match it by position: tags usually sit on the shelf edge just below their bottles, often at the left edge of them. Use the wide photo to see the layout and the close-ups to read the tags. If two tags could belong to the same bottles, give the wine "medium" or "low" confidence and say so in "note".
+   - Tell apart the kinds of second price:
+     • A loyalty-card price that only card holders get (Tesco Clubcard Prices, Sainsbury's Nectar Prices, Asda Rewards, Boots Advantage, Co-op Member, myWaitrose, M&S Sparks, Lidl Plus): record the normal price in "price" and the card price in "loyalty_price".
+     • An offer price that everyone gets, with no card (for example "25% off", "Price drop", or a new price with the old price crossed out or in small print): the offer price IS the price. Record it in "price", leave "loyalty_price" null, and say in "note" what the offer is and the old price if you can read it, e.g. "25% off, was £7.49".
+     • A multi-buy or mix-and-match offer (for example "Buy 6, save 25%"): record the single-bottle price in "price" and mention the offer in "note".
+     • Aldi has no loyalty card, so a second price on an Aldi tag is always an offer price.
    - NEVER guess or invent a price. If you cannot see a tag for a wine, or cannot read it, set the prices to null and say why in "note".
 
 3. Judge your confidence for each wine:
@@ -303,7 +308,8 @@ YOUR TASKS
    - Do not pick a wine with a quality score below ${QUALITY_FLOOR} unless no wine you could pick reaches ${QUALITY_FLOOR}.
    - Choose up to 3 picks, best first, each with a short reason (1 or 2 plain sentences, British English, no hype) that says why the wine is good, not just that it is cheap. Mention it if the price is worth double-checking.
    - Also list up to 3 wines that are poor value (for example, paying for a brand name), each with a short reason.
-   - If you are not familiar with a wine, say so honestly in the reason rather than inventing facts about it.${colourRule}
+   - If you are not familiar with a wine, say so honestly in the reason rather than inventing facts about it.
+   - In reasons, call a card-only price by its scheme's name (for example "the Clubcard price" or "the Nectar price") and an offer that everyone gets "the offer price". Never call an offer price a loyalty price.${colourRule}
 
 6. Give every wine a value score.
    - "value_score" is a whole number from 1 to 10 for how good value the wine is at the price YOU would pay here, judged as quality for the money: 10 = outstanding value, 7 = good value, 5 = fair, 3 = poor, 1 = very poor value. A cheap, ordinary wine is fair value at best, not good value.${scoreOrderRule}
@@ -678,6 +684,7 @@ The picks (quality_score and value_score are out of 10; "confidence" is how sure
 ${list}
 
 For EACH pick, write a short reason: 1 or 2 plain sentences, British English, no hype. Base it on what you know about the wine, its producer, region and grape. If you are not familiar with a wine, say so honestly rather than inventing facts. If its confidence is "low" or it has a note, say the price is worth double-checking.
+"loyalty_price" is a price only for loyalty-card holders: call it by the scheme's name (for example "the Clubcard price")${shop && /aldi/i.test(shop) ? ", or \"the offer price\" here, because Aldi has no loyalty card" : ""}. If a note mentions an offer (for example "25% off"), call that price "the offer price". Never call an offer price a loyalty price.
 
 Return ONLY a valid JSON object, no markdown fences, in this shape:
 {"reasons":[{"id":"w1","reason":"..."}]}`;
