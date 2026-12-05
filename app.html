@@ -10401,6 +10401,12 @@ function updateKeyBadge() {
       <!-- AI usage and limits tab (filled in by loadAdminUsageTab) -->
       <!-- Activity tab: every scan as it happens, plus alert and daily summary settings -->
       <div class="admin-tab-body" id="adminTabActivity">
+        <!-- The Shelf Scanner test (shelf-test.html): scores the scanner against hand-checked prices -->
+        <div style="border:1px solid var(--light-gray);border-radius:12px;padding:14px 16px;margin-bottom:18px;background:var(--ivory)">
+          <div style="font-weight:600">Test the Shelf Scanner</div>
+          <div style="font-size:.85rem;color:var(--warm-gray);margin:4px 0 10px">Sends nine checked shelves through the scanner and scores its prices. Run it after any change to the scanner. Takes about 4 minutes.</div>
+          <a href="/shelf-test.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:20px;background:var(--burgundy);color:#fff;font-weight:600;text-decoration:none">Open the scanner test</a>
+        </div>
         <div id="adminAlertSettings"></div>
         <div id="adminActivityBody"><div class="admin-empty">Loading…</div></div>
       </div>
