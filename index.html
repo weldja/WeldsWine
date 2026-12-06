@@ -9,6 +9,8 @@
        This is the page Google sees. It holds only the words and links that
        describe the site; the app itself lives in app.html (weldswine.co.uk/app),
        which is kept out of Google.
+       The page leads with the Shelf Scanner (shelf.html); the wine journal and
+       bottle scanner come second.
        People who are signed in, people using the installed home-screen app,
        and links meant for the app (shared wines, invites, sign-in emails,
        notifications) are sent straight on to /app by the script below.
@@ -39,12 +41,11 @@
   })();
   </script>
 
-  <!-- What people see in Google. "Free wine journal" and "label scanner" come first so they survive Google's cut-off.
-       Keep the title under about 60 characters and the description under about 160. -->
-  <title>Free Wine Journal &amp; Label Scanner App | Welds Wine Wisdoms</title>
+  <!-- What people see in Google. Keep the title under about 60 characters and the description under about 160. -->
+  <title>Better Supermarket Wine for Your Money | Welds Wine Wisdoms</title>
 
   <!-- Primary SEO -->
-  <meta name="description" content="Your free wine journal and cellar app: rate bottles out of 10, keep tasting notes and track your cellar. Snap a label to add a wine in seconds."/>
+  <meta name="description" content="Photograph a supermarket wine shelf and see which bottles are worth the money. Free, independent, no paid rankings. Try it without an account."/>
   <meta name="author" content="Welds Wine Wisdoms"/>
   <meta name="robots" content="index, follow, max-image-preview:large"/>
   <link rel="canonical" href="https://weldswine.co.uk/"/>
@@ -52,21 +53,21 @@
   <!-- Open Graph — Facebook, WhatsApp, LinkedIn previews -->
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="Welds Wine Wisdoms"/>
-  <meta property="og:title" content="Free Wine Journal &amp; Label Scanner App | Welds Wine Wisdoms"/>
-  <meta property="og:description" content="Scan any wine label with your camera and AI reads the details automatically. Rate bottles, jot tasting notes, and build your personal wine collection. Share recommendations with friends."/>
+  <meta property="og:title" content="Find better wine for your money | Welds Wine Wisdoms"/>
+  <meta property="og:description" content="Photograph a supermarket wine shelf. Welds Wine reads every bottle and price tag and shows you the best-value wines, and the ones where you’re paying for the name."/>
   <meta property="og:url" content="https://weldswine.co.uk/"/>
   <meta property="og:locale" content="en_GB"/>
-  <meta property="og:image" content="https://weldswine.co.uk/og-image.png"/>
+  <meta property="og:image" content="https://weldswine.co.uk/wine-shelf-scanner.png"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
-  <meta property="og:image:alt" content="Welds Wine Wisdoms — AI-powered wine label scanner and personal wine journal"/>
+  <meta property="og:image:alt" content="Welds Wine Wisdoms Shelf Scanner: find the best-value wine on the shelf"/>
 
   <!-- Twitter / X card -->
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Free Wine Journal &amp; Label Scanner App | Welds Wine Wisdoms"/>
-  <meta name="twitter:description" content="Scan wine labels, rate bottles 1–10, track tasting notes, and share your favourite finds. Your personal wine journal in your pocket."/>
-  <meta name="twitter:image" content="https://weldswine.co.uk/og-image.png"/>
-  <meta name="twitter:image:alt" content="Welds Wine Wisdoms — AI-powered wine label scanner and personal wine journal"/>
+  <meta name="twitter:title" content="Find better wine for your money | Welds Wine Wisdoms"/>
+  <meta name="twitter:description" content="Photograph a supermarket wine shelf and see the best-value bottles. Independent: no paid rankings."/>
+  <meta name="twitter:image" content="https://weldswine.co.uk/wine-shelf-scanner.png"/>
+  <meta name="twitter:image:alt" content="Welds Wine Wisdoms Shelf Scanner: find the best-value wine on the shelf"/>
 
   <!-- Mobile & home-screen app -->
   <meta name="theme-color" content="#5C1525"/>
@@ -80,11 +81,11 @@
        by their "@id". If you open social media accounts for the site, list their addresses in "sameAs",
        e.g. "sameAs":["https://www.instagram.com/..."]; it helps Google show the brand properly. -->
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://weldswine.co.uk/#organization","name":"Welds Wine Wisdoms","url":"https://weldswine.co.uk/","logo":{"@type":"ImageObject","url":"https://weldswine.co.uk/icon-512.png","width":512,"height":512},"email":"hello@weldswine.co.uk"},{"@type":"WebSite","@id":"https://weldswine.co.uk/#website","name":"Welds Wine Wisdoms","url":"https://weldswine.co.uk/","inLanguage":"en-GB","publisher":{"@id":"https://weldswine.co.uk/#organization"}},{"@type":"WebApplication","@id":"https://weldswine.co.uk/#app","name":"Welds Wine Wisdoms","alternateName":"Welds Wine Scanner","url":"https://weldswine.co.uk/","description":"A free wine journal and cellar app. Photograph any wine label and AI reads the name, region, grape and vintage. Rate wines 1–10, record tasting notes, find the best-value wine on a shop shelf, and share recommendations.","applicationCategory":"LifestyleApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"featureList":["AI wine label scanner","Wine shelf scanner for the best-value bottle","1–10 wine rating system","Tasting notes journal","Wine collection tracker","Interactive map of wine origins","Share wine recommendations"],"inLanguage":"en-GB","publisher":{"@id":"https://weldswine.co.uk/#organization"},"isPartOf":{"@id":"https://weldswine.co.uk/#website"}}]}
+  {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://weldswine.co.uk/#organization","name":"Welds Wine Wisdoms","url":"https://weldswine.co.uk/","logo":{"@type":"ImageObject","url":"https://weldswine.co.uk/icon-512.png","width":512,"height":512},"email":"hello@weldswine.co.uk"},{"@type":"WebSite","@id":"https://weldswine.co.uk/#website","name":"Welds Wine Wisdoms","url":"https://weldswine.co.uk/","inLanguage":"en-GB","publisher":{"@id":"https://weldswine.co.uk/#organization"}},{"@type":"WebApplication","@id":"https://weldswine.co.uk/#app","name":"Welds Wine Wisdoms","alternateName":"Welds Wine Shelf Scanner","url":"https://weldswine.co.uk/","description":"The independent supermarket wine checker. Photograph a wine shelf and it reads every bottle and price tag, scores each wine for quality and value, and shows the best-value wines. Also a free wine journal: snap a label to save a wine, rate it 1–10 and keep tasting notes.","applicationCategory":"LifestyleApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"featureList":["Wine shelf scanner for the best-value bottle","Loyalty-card and offer prices read from the shelf tag","Quality and value scores for every wine","AI wine label scanner","1–10 wine rating system","Tasting notes journal","Share wine recommendations"],"inLanguage":"en-GB","publisher":{"@id":"https://weldswine.co.uk/#organization"},"isPartOf":{"@id":"https://weldswine.co.uk/#website"}}]}
   </script>
   <!-- FAQ: keep these answers the same as the visible FAQ further down -->
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Welds Wine Wisdoms free?","acceptedAnswer":{"@type":"Answer","text":"Yes, it is free. You can try the bottle and shelf scanners straight away without signing up. Create a free account whenever you want to keep your journal: anything you saved while trying it comes with you."}},{"@type":"Question","name":"How does the wine label scanner work?","acceptedAnswer":{"@type":"Answer","text":"Point your phone or laptop camera at the front and back of any wine bottle. AI reads the label and automatically extracts the wine name, region, grape variety, vintage and tasting notes — no typing required."}},{"@type":"Question","name":"What devices does it work on?","acceptedAnswer":{"@type":"Answer","text":"It works on any device with a camera — iPhone, Android, iPad, laptop or desktop. Install it as an app from your browser for the best experience, or use it directly in any modern web browser."}},{"@type":"Question","name":"Can I share wines with friends?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can share individual wine recommendations and join a shared cellar with friends to see each other's finds, ratings, comments and tasting events."}}]}
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Welds Wine Wisdoms free?","acceptedAnswer":{"@type":"Answer","text":"Yes, it is free. You can try the Shelf Scanner and the bottle scanner straight away without an account. Create a free account whenever you want to keep a wine journal: anything you saved while trying it comes with you."}},{"@type":"Question","name":"How does the Shelf Scanner work?","acceptedAnswer":{"@type":"Answer","text":"Take a wide photo of a supermarket wine shelf, plus a few close-ups of the price tags. It reads every bottle and tag, including loyalty-card and offer prices, scores each wine for quality and for value at that price, and shows you the three best buys and the wines where you’re mostly paying for the name."}},{"@type":"Question","name":"Can a shop or producer pay to be recommended?","acceptedAnswer":{"@type":"Answer","text":"No. Welds Wine Wisdoms is independent. It isn’t connected with any supermarket or producer, nobody pays for a pick, and there are no sponsored rankings."}},{"@type":"Question","name":"How accurate is it?","acceptedAnswer":{"@type":"Answer","text":"In our checked test scans it matched the right price to the right wine for the large majority of bottles, and it flags wines it isn’t sure about. Scores are AI judgements, not tastings, and a price is never guessed, so always check the tag before you buy."}},{"@type":"Question","name":"What devices does it work on?","acceptedAnswer":{"@type":"Answer","text":"It works on any device with a camera — iPhone, Android, iPad, laptop or desktop. Use it directly in any modern web browser, or install it as an app from your browser."}}]}
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,7 +97,7 @@
 :root{
   --burgundy:#8B2439; --burgundy-deep:#5C1525; --burgundy-lt:#A63350; --blush:#C4788A;
   --parchment:#F5EDE2; --cream:#F9F5F0; --ivory:#FFFFFF; --charcoal:#2D2420; --warm-gray:#7A6E6A;
-  --light-gray:#E8DDD4; --gold:#C9A34A; --gold-lt:#E2C070;
+  --light-gray:#E8DDD4; --gold:#C9A34A; --gold-lt:#E2C070; --best:#1E8E3E; --poor:#C2410C;
   --font-d:'Lora',Georgia,serif; --font-b:'Inter',system-ui,sans-serif;
   --r:10px; --rl:16px; --tr:0.18s ease;
 }
@@ -104,12 +105,13 @@
 html{font-size:16px;-webkit-text-size-adjust:100%}
 body{font-family:var(--font-b);background:var(--burgundy-deep);color:var(--charcoal);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+img{max-width:100%;height:auto;display:block}
 
-/* ── Page layout: words on the left, sign-in card on the right (desktop) ── */
+/* ── Page layout: words on the left, the side card on the right (desktop) ── */
 .page{display:flex;flex-direction:column;min-height:100vh}
 .landing-scrollable{display:flex;flex-direction:column}
 
-/* ── Landing nav bar (mobile only) ── */
+/* ── Nav bar (mobile only) ── */
 .landing-nav{background:var(--burgundy-deep);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.06)}
 .landing-nav-logo{display:flex;align-items:center;gap:9px;text-decoration:none}
 .landing-nav-logo-icon{font-size:1.3rem;line-height:1}
@@ -118,82 +120,56 @@ body{font-family:var(--font-b);background:var(--burgundy-deep);color:var(--charc
 .landing-nav-signin:hover{border-color:var(--blush);color:var(--parchment)}
 
 /* ── Hero ── */
-.landing-hero{background:var(--burgundy-deep);padding:48px 24px 52px;text-align:center;flex-shrink:0}
+.landing-hero{background:var(--burgundy-deep);padding:44px 20px 40px;text-align:center;flex-shrink:0}
 .landing-eyebrow{display:inline-block;background:rgba(201,163,74,.12);border:1px solid rgba(201,163,74,.28);color:var(--gold);font-family:var(--font-b);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:20px}
-.landing-headline{font-family:var(--font-d);font-size:2.4rem;font-weight:600;color:var(--ivory);line-height:1.15;margin-bottom:12px}
-.landing-headline em{display:block;font-size:.6em;line-height:1.3;margin-top:10px;color:var(--gold);font-style:normal}
-.landing-sub{font-family:var(--font-b);font-size:1rem;color:rgba(245,237,226,.62);line-height:1.65;margin-bottom:36px;max-width:400px;margin-left:auto;margin-right:auto}
+.landing-headline{font-family:var(--font-d);font-size:2.5rem;font-weight:600;color:var(--ivory);line-height:1.12;margin-bottom:16px}
+.landing-sub{font-family:var(--font-b);font-size:1.02rem;color:rgba(245,237,226,.72);line-height:1.6;margin:0 auto 28px;max-width:440px}
+.hero-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:260px;min-height:56px;background:var(--gold);color:var(--burgundy-deep);border-radius:14px;padding:14px 28px;font-family:var(--font-d);font-size:1.2rem;font-weight:600;text-decoration:none;transition:var(--tr);-webkit-tap-highlight-color:transparent}
+.hero-cta:hover{background:var(--gold-lt)}
+.hero-cta:active{transform:scale(.98)}
+.hero-cta-note{font-family:var(--font-b);font-size:.82rem;color:rgba(245,237,226,.7);margin-top:10px}
+.hero-trust{font-family:var(--font-b);font-size:.78rem;color:var(--gold-lt);margin-top:4px}
 
-/* The house joke, kept as a small aside */
-.landing-notice{margin:26px auto 0;max-width:320px;padding:14px 18px 4px;border:1px dashed rgba(201,163,74,.3);border-radius:14px;text-align:center}
-.landing-notice-label{font-family:var(--font-b);font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;opacity:.85}
-.landing-notice-line{font-family:var(--font-d);font-size:1.05rem;font-weight:600;color:var(--ivory);line-height:1.3;margin-bottom:4px}
-.landing-notice-line em{color:var(--gold);font-style:normal}
-.landing-notice-warning{font-family:var(--font-d);font-size:.95rem;font-weight:600;color:rgba(239,159,39,.9);line-height:1.35;margin-bottom:4px}
-.landing-notice-kicker{font-family:var(--font-b);font-size:.8rem;font-style:italic;color:rgba(245,237,226,.35);margin-bottom:10px}
-
-/* ── The two big choices: scan a bottle or scan a shelf ── */
-.landing-fork{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:0 auto 12px}
-.fork-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:118px;padding:16px 10px;border-radius:14px;text-decoration:none;font-family:var(--font-b);text-align:center;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,background .15s ease}
-.fork-btn:active{transform:scale(.98)}
-.fork-ic{font-size:1.7rem;line-height:1}
-.fork-t{font-family:var(--font-d);font-size:1.08rem;font-weight:600;line-height:1.2}
-.fork-s{font-size:.76rem;line-height:1.35;opacity:.78}
-.fork-bottle{background:var(--gold);color:var(--burgundy-deep)}
-.fork-bottle:hover{background:var(--gold-lt)}
-.fork-shelf{background:#3D0F1E;color:var(--ivory);border:1.5px solid rgba(201,163,74,.6)}
-.fork-shelf:hover{border-color:var(--gold)}
-.landing-fork-note{text-align:center;font-family:var(--font-b);font-size:.78rem;line-height:1.5;color:rgba(245,237,226,.6);margin:0 auto 6px;max-width:380px}
-.landing-fork-note a{color:var(--gold-lt)}
-.landing-shelf-link{display:inline-block;max-width:360px;padding:12px 8px;line-height:1.45;font-family:var(--font-b);font-size:.86rem;color:var(--gold-lt);text-decoration:none;-webkit-tap-highlight-color:transparent}
-.landing-shelf-link:hover{text-decoration:underline}
+/* ── Before / after: a real shelf photo and what the scanner said about it ── */
+.ba{max-width:560px;margin:36px auto 0;text-align:left}
+.ba-step{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;font-family:var(--font-b);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.ba-step span{color:rgba(245,237,226,.75);letter-spacing:0;text-transform:none;font-weight:400;font-size:.85rem}
+.ba-photo{border-radius:var(--rl);overflow:hidden;border:1px solid rgba(255,255,255,.12);margin-bottom:20px}
+.ba-result{background:var(--ivory);color:var(--charcoal);border-radius:var(--rl);overflow:hidden}
+.ba-head{background:var(--cream);border-bottom:1px solid var(--light-gray);padding:10px 16px;font-family:var(--font-b);font-size:.75rem;color:var(--warm-gray);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ba-head strong{color:var(--charcoal);font-weight:600}
+.ba-list{list-style:none;padding:6px 16px}
+.ba-list li{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--light-gray)}
+.ba-list li:last-child{border-bottom:none}
+.ba-n{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--burgundy-deep);color:var(--parchment);font-family:var(--font-d);font-weight:600;font-size:.95rem;display:flex;align-items:center;justify-content:center}
+.ba-w{font-family:var(--font-d);font-weight:600;font-size:.98rem;line-height:1.3}
+.ba-p{font-family:var(--font-b);font-weight:600;font-size:.95rem;white-space:nowrap}
+.ba-why{grid-column:2 / 4;font-family:var(--font-b);font-size:.8rem;color:var(--warm-gray);line-height:1.45}
+.ba-score{display:inline-block;font-size:.7rem;font-weight:600;color:var(--best);background:rgba(30,142,62,.1);border-radius:6px;padding:1px 6px;margin-right:6px}
+.ba-sub{padding:12px 16px 4px;border-top:1px solid var(--light-gray);font-family:var(--font-b);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--poor);font-weight:600}
+.ba-poor{list-style:none;padding:4px 16px 12px}
+.ba-poor li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-family:var(--font-b);font-size:.86rem}
+.ba-poor li span:first-child::before{content:'✕';color:var(--poor);font-weight:600;margin-right:8px}
+.ba-foot{padding:12px 16px 14px;background:var(--cream);border-top:1px solid var(--light-gray);font-family:var(--font-b);font-size:.78rem;color:var(--warm-gray);line-height:1.5}
+.ba-foot a{color:var(--burgundy);font-weight:600}
 
 /* ── Proof strip ── */
 .landing-proof{background:rgba(255,255,255,.04);border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:12px 20px;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;flex-shrink:0}
-.landing-proof-item{display:flex;align-items:center;gap:6px;font-family:var(--font-b);font-size:.75rem;color:rgba(245,237,226,.5)}
+.landing-proof-item{display:flex;align-items:center;gap:6px;font-family:var(--font-b);font-size:.75rem;color:rgba(245,237,226,.6)}
 .landing-proof-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;opacity:.7}
 
 /* ── Body sections ── */
 .landing-body{background:var(--cream);flex:1}
-.landing-section{padding:40px 20px;max-width:480px;margin:0 auto}
+.landing-section{padding:40px 20px;max-width:560px;margin:0 auto}
 .landing-section + .landing-section{border-top:1px solid rgba(0,0,0,.06)}
 .landing-section-label{font-family:var(--font-b);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:600}
 .landing-section-title{font-family:var(--font-d);font-size:1.4rem;font-weight:600;color:var(--charcoal);margin-bottom:8px}
-.landing-section-body{font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.7;margin-bottom:24px}
-.landing-more{display:inline-block;min-height:44px;line-height:44px;color:var(--burgundy);font-size:.9rem;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.landing-section-body{font-family:var(--font-b);font-size:.9rem;color:var(--warm-gray);line-height:1.7;margin-bottom:20px}
+.landing-section-body p + p{margin-top:10px}
+.landing-section-body strong{color:var(--charcoal);font-weight:600}
+.landing-section-body a{color:var(--burgundy);font-weight:600}
+.landing-more{display:inline-block;min-height:44px;padding:12px 0;line-height:1.4;color:var(--burgundy);font-size:.9rem;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .landing-more:hover{text-decoration:underline}
-
-/* ── Demo result card ── */
-.landing-demo-card{background:#3D0F1E;border-radius:var(--rl);border:1px solid rgba(255,255,255,.1);overflow:hidden}
-.landing-demo-header{background:#2A0A12;padding:10px 14px;display:flex;align-items:center;gap:8px}
-.landing-demo-header-dot{width:6px;height:6px;border-radius:50%;background:#C9A34A;flex-shrink:0}
-.landing-demo-header-text{font-family:var(--font-b);font-size:.72rem;color:rgba(245,237,226,.6);letter-spacing:.04em}
-.landing-demo-header-badge{background:rgba(201,163,74,.2);color:var(--gold);font-family:var(--font-b);font-size:.65rem;padding:2px 8px;border-radius:10px;margin-left:auto;letter-spacing:.06em}
-.landing-demo-body{padding:14px;display:flex;gap:12px;align-items:flex-start}
-.landing-demo-img{width:76px;height:104px;background:#4A1020;border-radius:8px;border:1px solid rgba(255,255,255,.1);flex-shrink:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.landing-demo-label-inner{width:52px;height:76px;background:rgba(255,255,255,.05);border-radius:4px;border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.landing-demo-crest{width:20px;height:20px;border-radius:50%;background:rgba(201,163,74,.2);border:1px solid rgba(201,163,74,.25)}
-.landing-demo-line{height:3px;background:rgba(255,255,255,.12);border-radius:2px}
-.landing-demo-beam{position:absolute;left:0;right:0;height:2px;background:#C9A34A;opacity:0;top:0;pointer-events:none}
-.landing-demo-corner{position:absolute;border-color:#C9A34A;border-style:solid;width:10px;height:10px;opacity:.7}
-.landing-demo-corner.tl{top:4px;left:4px;border-width:1.5px 0 0 1.5px}
-.landing-demo-corner.tr{top:4px;right:4px;border-width:1.5px 1.5px 0 0}
-.landing-demo-corner.bl{bottom:4px;left:4px;border-width:0 0 1.5px 1.5px}
-.landing-demo-corner.br{bottom:4px;right:4px;border-width:0 1.5px 1.5px 0}
-.landing-demo-fields{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
-.landing-demo-field{opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s}
-.landing-demo-field.ld-visible{opacity:1;transform:translateX(0)}
-.landing-demo-field-label{font-family:var(--font-b);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,237,226,.4);margin-bottom:2px}
-.landing-demo-field-value{font-family:var(--font-b);font-size:.82rem;font-weight:500;color:#F5EDE2}
-.landing-demo-field-value.ld-typing::after{content:"|";animation:ldBlink .6s step-end infinite;color:#C9A34A}
-@keyframes ldBlink{0%,100%{opacity:1}50%{opacity:0}}
-.landing-demo-ai-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(22,163,74,.15);border:1px solid rgba(22,163,74,.3);border-radius:6px;padding:2px 7px;font-family:var(--font-b);font-size:.65rem;color:#4ade80;opacity:0;transition:opacity .4s;margin-top:1px}
-.landing-demo-ai-pill.ld-visible{opacity:1}
-.landing-demo-actions{padding:0 14px 14px;display:flex;gap:8px;opacity:0;transition:opacity .4s}
-.landing-demo-actions.ld-visible{opacity:1}
-.landing-demo-save{flex:1;display:block;text-align:center;text-decoration:none;background:var(--burgundy);color:var(--ivory);border-radius:8px;padding:9px;font-family:var(--font-b);font-size:.82rem;font-weight:600}
-.landing-demo-edit{border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:9px 12px;font-family:var(--font-b);font-size:.82rem;color:rgba(245,237,226,.55)}
-.landing-phase-label{font-family:var(--font-b);font-size:.68rem;color:#C9A34A;letter-spacing:.1em;text-transform:uppercase;text-align:center;min-height:16px;margin-bottom:6px;opacity:.8}
 
 /* ── How it works steps ── */
 .landing-steps{display:flex;flex-direction:column;gap:0}
@@ -205,14 +181,35 @@ body{font-family:var(--font-b);background:var(--burgundy-deep);color:var(--charc
 .landing-step-title{font-family:var(--font-d);font-size:.95rem;font-weight:600;color:var(--charcoal);margin-bottom:3px}
 .landing-step-text{font-family:var(--font-b);font-size:.84rem;color:var(--warm-gray);line-height:1.55}
 
-/* ── Bottom CTA (mobile) ── */
+/* ── Real examples ── */
+.ex-list{list-style:none;display:grid;gap:10px;margin-bottom:12px}
+.ex-list a{display:flex;flex-direction:column;gap:2px;background:var(--ivory);border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 14px;text-decoration:none;color:var(--charcoal);transition:var(--tr)}
+.ex-list a:hover{border-color:var(--burgundy)}
+.ex-t{font-family:var(--font-d);font-weight:600;font-size:.98rem}
+.ex-s{font-family:var(--font-b);font-size:.8rem;color:var(--warm-gray)}
+
+/* ── Scores explained ── */
+.score-grid{display:grid;gap:10px;margin-bottom:16px}
+.score-card{background:var(--ivory);border:1px solid var(--light-gray);border-radius:var(--r);padding:12px 14px}
+.score-card h3{font-family:var(--font-d);font-size:.98rem;font-weight:600;color:var(--charcoal);margin-bottom:2px}
+.score-card p{font-family:var(--font-b);font-size:.84rem;color:var(--warm-gray);line-height:1.5}
+.heat{margin:4px 0 6px;border-radius:var(--r);overflow:hidden;border:1px solid var(--light-gray)}
+.heat-cap{font-family:var(--font-b);font-size:.78rem;color:var(--warm-gray);line-height:1.5;margin-bottom:12px}
+
+/* ── Bottom CTA ── */
 .landing-bottom-cta{background:var(--burgundy-deep);padding:44px 24px;text-align:center;flex-shrink:0}
 .landing-bottom-title{font-family:var(--font-d);font-size:1.5rem;font-weight:600;color:var(--ivory);margin-bottom:8px}
-.landing-bottom-sub{font-family:var(--font-b);font-size:.88rem;color:rgba(245,237,226,.55);line-height:1.65;margin-bottom:24px}
-.landing-bottom-btn{display:inline-block;background:var(--gold);color:var(--burgundy-deep);border-radius:var(--r);padding:13px 28px;font-family:var(--font-b);font-size:.95rem;font-weight:600;text-decoration:none;transition:var(--tr);-webkit-tap-highlight-color:transparent}
-.landing-bottom-btn:hover{background:var(--gold-lt)}
-.landing-bottom-note{font-family:var(--font-b);font-size:.72rem;color:rgba(245,237,226,.5);margin-top:12px}
+.landing-bottom-sub{font-family:var(--font-b);font-size:.9rem;color:rgba(245,237,226,.65);line-height:1.65;margin-bottom:22px}
+.landing-bottom-note{font-family:var(--font-b);font-size:.75rem;color:rgba(245,237,226,.55);margin-top:12px}
 .landing-bottom-note a{color:inherit}
+
+/* The house joke, kept as a small aside */
+.landing-notice{margin:0 auto 28px;max-width:320px;padding:14px 18px 4px;border:1px dashed rgba(122,110,106,.35);border-radius:14px;text-align:center}
+.landing-notice-label{font-family:var(--font-b);font-size:.62rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.landing-notice-line{font-family:var(--font-d);font-size:1rem;font-weight:600;color:var(--charcoal);line-height:1.3;margin-bottom:4px}
+.landing-notice-line em{color:var(--burgundy);font-style:normal}
+.landing-notice-warning{font-family:var(--font-d);font-size:.92rem;font-weight:600;color:var(--poor);line-height:1.35;margin-bottom:4px}
+.landing-notice-kicker{font-family:var(--font-b);font-size:.78rem;font-style:italic;color:var(--warm-gray);margin-bottom:10px}
 
 /* ── Links to the guide pages, and the footer ── */
 .landing-public-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;text-align:center;padding:8px 20px 24px}
@@ -221,7 +218,7 @@ body{font-family:var(--font-b);background:var(--burgundy-deep);color:var(--charc
 .landing-footer{text-align:center;padding:0 20px 32px;font-size:.78rem;color:var(--warm-gray)}
 .landing-footer a{color:var(--warm-gray)}
 
-/* ── Sign-in card (right on desktop, bottom on mobile) ── */
+/* ── Side card (right on desktop, bottom on mobile) ── */
 .side{background:var(--ivory);padding:36px 28px 44px;flex-shrink:0}
 .side-card{width:100%;max-width:400px;margin:0 auto;text-align:center}
 .side-logo{margin-bottom:24px}
@@ -233,6 +230,7 @@ body{font-family:var(--font-b);background:var(--burgundy-deep);color:var(--charc
 .side-btn:hover{background:var(--burgundy-lt);border-color:var(--burgundy-lt)}
 .side-btn-line{background:transparent;color:var(--burgundy)}
 .side-btn-line:hover{background:var(--cream);color:var(--burgundy);border-color:var(--burgundy)}
+.side-btn + .side-btn{margin-top:10px}
 .side-divider{display:flex;align-items:center;gap:10px;margin:22px 0 14px;color:var(--warm-gray);font-family:var(--font-b);font-size:.8rem}
 .side-divider::before,.side-divider::after{content:'';flex:1;height:1px;background:var(--light-gray)}
 .side-note{font-family:var(--font-b);font-size:.78rem;color:var(--warm-gray);line-height:1.55;margin-top:12px}
@@ -242,29 +240,36 @@ body{font-family:var(--font-b);background:var(--burgundy-deep);color:var(--charc
 @media(min-width:700px){
   .page{flex-direction:row;align-items:flex-start}
   .landing-scrollable{flex:1;min-width:0}
-  .side{width:400px;position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:52px 40px}
+  .side{width:360px;position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:52px 36px}
   .landing-nav{display:none}
-  .landing-headline{font-size:2.8rem}
+  .landing-headline{font-size:3rem}
   .landing-body{background:var(--burgundy-deep)}
   .landing-section{padding:36px 24px}
   .landing-section + .landing-section{border-top-color:rgba(255,255,255,.08)}
-  .landing-section-title{color:var(--ivory)}
-  .landing-section-body{color:rgba(245,237,226,.6)}
-  .landing-step-title{color:var(--ivory)}
-  .landing-step-text{color:rgba(245,237,226,.6)}
+  .landing-section-title,.landing-step-title{color:var(--ivory)}
+  .landing-section-body,.landing-step-text,.heat-cap{color:rgba(245,237,226,.68)}
+  .landing-section-body strong{color:var(--ivory)}
   .landing-step:not(:last-child)::after{background:rgba(255,255,255,.1)}
+  .landing-step-num{border:1.5px solid rgba(201,163,74,.6);color:var(--gold-lt)}
+  .landing-section-body a{color:var(--gold-lt)}
   .landing-more,.landing-public-links a{color:var(--gold-lt)}
-  .landing-footer,.landing-footer a{color:rgba(245,237,226,.45)}
-  .landing-demo-actions{display:none}
-  .landing-bottom-cta{display:none}
+  .landing-footer,.landing-footer a{color:rgba(245,237,226,.5)}
   .landing-proof{background:rgba(0,0,0,.15);border-color:rgba(255,255,255,.06)}
+  .heat{border-color:rgba(255,255,255,.12)}
+  .landing-notice{border-color:rgba(201,163,74,.3)}
+  .landing-notice-line{color:var(--ivory)}
+  .landing-notice-line em{color:var(--gold)}
+  .landing-notice-warning{color:rgba(239,159,39,.9)}
+  .landing-notice-kicker{color:rgba(245,237,226,.4)}
+}
+@media(min-width:1100px){
+  /* Wide screens: the photo and the result side by side */
+  .ba{max-width:920px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .ba-photo{margin-bottom:0}
 }
 @media(max-width:699px){
   .side-logo{display:none}
-  .landing-headline{font-size:1.9rem}
-}
-@media(prefers-reduced-motion:reduce){
-  .landing-demo-field,.landing-demo-ai-pill,.landing-demo-actions{transition:none}
+  .landing-headline{font-size:2.1rem}
 }
   </style>
 </head>
@@ -284,29 +289,202 @@ body{font-family:var(--font-b);background:var(--burgundy-deep);color:var(--charc
       <a class="landing-nav-signin" href="/app?signin=1">Sign in</a>
     </nav>
 
-    <!-- Hero -->
+    <!-- 1. Hero: the Shelf Scanner. Visitors get a few free scans (a free trial) without an account. -->
     <div class="landing-hero">
-      <div class="landing-eyebrow">Free wine journal · Try it without signing up</div>
-      <h1 class="landing-headline">Your free wine journal and cellar.<em>Snap the label and it fills itself in.</em></h1>
-      <p class="landing-sub">Remember every bottle you’ve loved, and the ones you didn’t. Take a photo and AI reads the name, region, grape and vintage. Add your score and a note, and your journal builds itself.</p>
+      <div class="landing-eyebrow">The independent supermarket wine checker</div>
+      <h1 class="landing-headline">Find better wine for your money.</h1>
+      <p class="landing-sub">Photograph a supermarket wine shelf. Welds Wine reads the bottles and price tags, compares their quality and prices, and shows you the best-value wines.</p>
 
-      <!-- The two big choices. Visitors get a few free scans (a free trial) without
-           an account; creating a free account keeps everything they saved. -->
-      <div class="landing-fork" role="group" aria-label="What would you like to scan?">
-        <a class="fork-btn fork-bottle" href="/app?action=scan">
-          <span class="fork-ic" aria-hidden="true">📷</span>
-          <span class="fork-t">Scan a bottle</span>
-          <span class="fork-s">Start your journal</span>
-        </a>
-        <a class="fork-btn fork-shelf" href="/shelf.html">
-          <span class="fork-ic" aria-hidden="true">🛒</span>
-          <span class="fork-t">Scan a shelf</span>
-          <span class="fork-s">Find the best-value wine</span>
-        </a>
+      <a class="hero-cta" href="/shelf.html"><span aria-hidden="true">🛒</span> Scan a wine shelf</a>
+      <p class="hero-cta-note">Free. No account needed to try it.</p>
+      <p class="hero-trust">Independent recommendations. No paid rankings.</p>
+
+      <!-- A real scan: the photo is the wide shot from examples/asda-argentinian-malbec-shelf.json
+           (resized copy: images/home-asda-malbec-shelf.jpg) and the picks, scores and reasons
+           below are that scan's output. If you change the example, change both. -->
+      <div class="ba">
+        <div>
+          <div class="ba-step">Before <span>You photograph the shelf</span></div>
+          <figure class="ba-photo">
+            <a href="/shelf.html?example=asda-argentinian-malbec-shelf">
+              <img src="/images/home-asda-malbec-shelf.jpg" width="960" height="720" fetchpriority="high" decoding="async"
+                   alt="A real Asda wine bay: three shelves of Argentinian Malbec and other reds, priced from £5.75 to £13 on electronic shelf tags."/>
+            </a>
+          </figure>
+        </div>
+        <div>
+          <div class="ba-step">After <span>You see the best value</span></div>
+          <div class="ba-result">
+            <div class="ba-head"><span><strong>Asda</strong> · Argentinian reds</span><span>17 wines read</span></div>
+            <ol class="ba-list" aria-label="Best buys">
+              <li><span class="ba-n">1</span><span class="ba-w">Trapiche Reserve Malbec</span><span class="ba-p">£7.75</span>
+                <span class="ba-why"><span class="ba-score">Value 8/10</span>A dependable, well-made Mendoza Malbec with more depth than most wines at this price.</span></li>
+              <li><span class="ba-n">2</span><span class="ba-w">Norton Select Malbec</span><span class="ba-p">£8</span>
+                <span class="ba-why"><span class="ba-score">Value 7/10</span>Norton is a respected Mendoza producer; a clean, honest wine at £8.</span></li>
+              <li><span class="ba-n">3</span><span class="ba-w">Los Cardos Red Blend</span><span class="ba-p">£7</span>
+                <span class="ba-why"><span class="ba-score">Value 7/10</span>From Doña Paula: a decent, easy red blend for £7.</span></li>
+            </ol>
+            <div class="ba-sub">Paying for the name</div>
+            <ul class="ba-poor">
+              <li><span>Trivento Golden Reserve Malbec</span><span>£13</span></li>
+              <li><span>The Wanderer Malbec</span><span>£11.50</span></li>
+              <li><span>19 Crimes Malbec</span><span>£7.75</span></li>
+            </ul>
+            <div class="ba-foot">Real Shelf Scanner output from five photos taken at Asda on 21 November 2026. <a href="/shelf.html?example=asda-argentinian-malbec-shelf">Open the full scan →</a></div>
+          </div>
+        </div>
       </div>
-      <p class="landing-fork-note">Try either one now, free, with no sign-up. <a href="/app?signup=1">Create a free account</a> when you want to keep your journal.</p>
-      <a class="landing-shelf-link" href="/wine-label-scanner.html">How does the wine label scanner work? →</a>
-      <a class="landing-shelf-link" href="/wine-shelf-scanner.html">How does the Shelf Scanner work? →</a>
+    </div>
+
+    <!-- Proof strip -->
+    <div class="landing-proof">
+      <div class="landing-proof-item"><div class="landing-proof-dot"></div>Every bottle and price tag read</div>
+      <div class="landing-proof-item"><div class="landing-proof-dot"></div>Clubcard, Nectar and offer prices</div>
+      <div class="landing-proof-item"><div class="landing-proof-dot"></div>Prices are never guessed</div>
+    </div>
+
+    <div class="landing-body">
+
+      <!-- 2. How it works -->
+      <section class="landing-section">
+        <div class="landing-section-label">How it works</div>
+        <h2 class="landing-section-title">Photograph, analyse, compare</h2>
+        <div class="landing-steps">
+          <div class="landing-step">
+            <div class="landing-step-num">1</div>
+            <div class="landing-step-body">
+              <h3 class="landing-step-title">Photograph the shelf</h3>
+              <div class="landing-step-text">One wide photo of the bay, then a few close-ups so the price tags can be read.</div>
+            </div>
+          </div>
+          <div class="landing-step">
+            <div class="landing-step-num">2</div>
+            <div class="landing-step-body">
+              <h3 class="landing-step-title">Every wine is identified and priced</h3>
+              <div class="landing-step-text">Each bottle is matched to its tag, with loyalty-card and offer prices noted. Each wine is scored for quality, then for value at the price on this shelf.</div>
+            </div>
+          </div>
+          <div class="landing-step">
+            <div class="landing-step-num">3</div>
+            <div class="landing-step-body">
+              <h3 class="landing-step-title">Compare and choose</h3>
+              <div class="landing-step-text">See the three best buys, the wines where you’re paying for the name, and the whole shelf coloured from best to worst value.</div>
+            </div>
+          </div>
+        </div>
+        <a class="landing-more" href="/wine-shelf-scanner.html">More about the Shelf Scanner →</a>
+      </section>
+
+      <!-- 3. Real supermarket examples (shelf-scan-examples.html) -->
+      <section class="landing-section">
+        <div class="landing-section-label">Real supermarket examples</div>
+        <h2 class="landing-section-title">See it on real shelves</h2>
+        <div class="landing-section-body">We photographed wine shelves ourselves, ran them through the scanner, and checked every price tag by hand. Open any scan to see the full result.</div>
+        <ul class="ex-list">
+          <li><a href="/shelf.html?example=sainsburys-red-wine-shelf"><span class="ex-t">Sainsbury’s red wine bay</span><span class="ex-s">24 wines, with Nectar prices</span></a></li>
+          <li><a href="/shelf.html?example=asda-argentinian-malbec-shelf"><span class="ex-t">Asda Argentinian Malbec</span><span class="ex-s">17 wines, £5.75 to £13</span></a></li>
+          <li><a href="/shelf.html?example=asda-rioja-shelf"><span class="ex-t">Asda Rioja and Spanish reds</span><span class="ex-s">6 wines</span></a></li>
+          <li><a href="/shelf-scan-examples.html#aldi"><span class="ex-t">Aldi: six shelves</span><span class="ex-s">71 wines, reds, whites, rosé and fizz</span></a></li>
+        </ul>
+        <a class="landing-more" href="/shelf-scan-examples.html">All real shelf scans, and how accurate they were →</a>
+      </section>
+
+      <!-- 4. How we assess wine (summary of how-we-judge-value.html) -->
+      <section class="landing-section">
+        <div class="landing-section-label">How we assess wine</div>
+        <h2 class="landing-section-title">Two scores, and an honest “not sure”</h2>
+        <div class="score-grid">
+          <div class="score-card">
+            <h3>Quality, out of 10</h3>
+            <p>How good the wine is, judged before looking at the price: producer, region, grape, vintage and what critics say about it.</p>
+          </div>
+          <div class="score-card">
+            <h3>Value, out of 10</h3>
+            <p>Whether it’s worth what this shop is charging. A £7 wine that drinks like £12 scores high; a famous label at a premium price scores low.</p>
+          </div>
+          <div class="score-card">
+            <h3>Confidence</h3>
+            <p>If a tag is blurred or it isn’t clear which bottles a price belongs to, the wine is marked “price to check”. A price is never guessed.</p>
+          </div>
+        </div>
+        <figure>
+          <picture class="heat">
+            <source srcset="/images/wine-shelf-scanner-heat-map-example.webp" type="image/webp"/>
+            <img src="/images/wine-shelf-scanner-heat-map-example.jpg" width="920" height="825" loading="lazy" decoding="async"
+                 alt="A Shelf Scanner result on an Asda wine shelf: each wine outlined from green for best value to red for worst, the three best buys numbered 1 to 3 and three poor-value wines marked with a cross."/>
+          </picture>
+          <figcaption class="heat-cap">Every wine on the shelf, coloured from best value (green) to worst (red). Numbers are the best buys; a cross marks poor value.</figcaption>
+        </figure>
+        <div class="landing-section-body">The scores are AI judgements based on what’s known about each wine, not tastings, so always check the tag before you buy.</div>
+        <a class="landing-more" href="/how-we-judge-value.html">How we judge value, in full →</a>
+      </section>
+
+      <!-- 5. Independence -->
+      <section class="landing-section">
+        <div class="landing-section-label">Why you can trust the picks</div>
+        <h2 class="landing-section-title">Independent. No paid rankings.</h2>
+        <div class="landing-section-body">
+          <p>Welds Wine Wisdoms isn’t connected with any supermarket or wine producer. <strong>Nobody pays for a pick</strong>, and there are no sponsored results or affiliate links deciding what comes top.</p>
+          <p>The same written rules are used for every scan, and they’re <a href="/how-we-judge-value.html">published in full</a>.</p>
+        </div>
+      </section>
+
+      <!-- 6. Wine journal and bottle scanner (secondary) -->
+      <section class="landing-section">
+        <div class="landing-section-label">Also from Welds Wine</div>
+        <h2 class="landing-section-title">Remember the ones you liked</h2>
+        <div class="landing-section-body">Keep a free wine journal. Snap a bottle’s label and the name, region, grape and vintage fill themselves in. Add a score out of 10 and a note, and share your finds with friends.</div>
+        <a class="landing-more" href="/app?action=scan">Scan a bottle →</a><br>
+        <a class="landing-more" href="/wine-label-scanner.html">How the wine label scanner works →</a>
+      </section>
+
+      <!-- FAQ (visible copy of the FAQPage structured data in the head — keep the two in step) -->
+      <section class="landing-section">
+        <div class="landing-section-label">Questions</div>
+        <h2 class="landing-section-title">Frequently asked questions</h2>
+        <div class="landing-faq">
+          <div class="landing-step-body">
+            <h3 class="landing-step-title">Is Welds Wine Wisdoms free?</h3>
+            <div class="landing-step-text">Yes, it is free. You can try the Shelf Scanner and the bottle scanner straight away without an account. Create a free account whenever you want to keep a wine journal: anything you saved while trying it comes with you.</div>
+          </div>
+          <div class="landing-step-body">
+            <h3 class="landing-step-title">How does the Shelf Scanner work?</h3>
+            <div class="landing-step-text">Take a wide photo of a supermarket wine shelf, plus a few close-ups of the price tags. It reads every bottle and tag, including loyalty-card and offer prices, scores each wine for quality and for value at that price, and shows you the three best buys and the wines where you’re mostly paying for the name.</div>
+          </div>
+          <div class="landing-step-body">
+            <h3 class="landing-step-title">Can a shop or producer pay to be recommended?</h3>
+            <div class="landing-step-text">No. Welds Wine Wisdoms is independent. It isn’t connected with any supermarket or producer, nobody pays for a pick, and there are no sponsored rankings.</div>
+          </div>
+          <div class="landing-step-body">
+            <h3 class="landing-step-title">How accurate is it?</h3>
+            <div class="landing-step-text">In our checked test scans it matched the right price to the right wine for the large majority of bottles, and it flags wines it isn’t sure about. Scores are AI judgements, not tastings, and a price is never guessed, so always check the tag before you buy.</div>
+          </div>
+          <div class="landing-step-body">
+            <h3 class="landing-step-title">What devices does it work on?</h3>
+            <div class="landing-step-text">It works on any device with a camera — iPhone, Android, iPad, laptop or desktop. Use it directly in any modern web browser, or install it as an app from your browser.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom CTA -->
+      <div class="landing-bottom-cta">
+        <h2 class="landing-bottom-title">Better wine. Better value. No guesswork.</h2>
+        <p class="landing-bottom-sub">Try it on the next shelf you’re standing in front of.</p>
+        <a class="hero-cta" href="/shelf.html"><span aria-hidden="true">🛒</span> Scan a wine shelf</a>
+        <div class="landing-bottom-note">Free · No account needed · <a href="/app?signup=1">Create a free account</a> to keep a wine journal</div>
+      </div>
+
+      <!-- Links to the public pages -->
+      <nav class="landing-public-links" aria-label="More from Welds Wine Wisdoms">
+        <a href="/wine-shelf-scanner.html">Shelf Scanner: how it works →</a>
+        <a href="/shelf-scan-examples.html">Real shelf scans →</a>
+        <a href="/supermarket-wine-deals.html">Is that Clubcard or Nectar wine deal really a bargain? →</a>
+        <a href="/best-value-wine-aldi.html">Best value wine at Aldi →</a>
+        <a href="/best-value-wine-asda.html">Best value wine at Asda →</a>
+        <a href="/best-value-wine-sainsburys.html">Best value wine at Sainsbury’s →</a>
+        <a href="/wines">Browse the cellar — every bottle we’ve rated →</a>
+        <a href="/wine-label-scanner.html">Wine label scanner →</a>
+      </nav>
 
       <!-- The house joke, kept as a small aside. data-nosnippet keeps it out of Google's search snippets. -->
       <aside class="landing-notice" aria-label="Notice to all users">
@@ -317,255 +495,33 @@ body{font-family:var(--font-b);background:var(--burgundy-deep);color:var(--charc
         <p class="landing-notice-kicker">We’re watching the SSB too.</p>
         </div>
       </aside>
-    </div>
 
-    <!-- Proof strip -->
-    <div class="landing-proof">
-      <div class="landing-proof-item"><div class="landing-proof-dot"></div>No typing required</div>
-      <div class="landing-proof-item"><div class="landing-proof-dot"></div>AI reads both sides</div>
-      <div class="landing-proof-item"><div class="landing-proof-dot"></div>Saves in seconds</div>
-    </div>
-
-    <div class="landing-body">
-
-      <!-- What you get -->
-      <section class="landing-section">
-        <div class="landing-section-label">What you see after scanning</div>
-        <h2 class="landing-section-title">Instant label read</h2>
-        <div class="landing-section-body">AI scans the front and back label, pulls the key details, and pre-fills everything. Just check it looks right and save.</div>
-
-        <p class="landing-phase-label" id="ldPhaseLabel" aria-hidden="true"></p>
-        <div class="landing-demo-card" aria-label="Example: a scanned label for Château Pichon Baron, Pauillac, Bordeaux, Cabernet Sauvignon 2018, with tasting notes of blackcurrant, cedar and firm tannins">
-          <div class="landing-demo-header" aria-hidden="true">
-            <div class="landing-demo-header-dot"></div>
-            <span class="landing-demo-header-text">Label scan</span>
-            <span class="landing-demo-header-badge" id="ldHeaderBadge">reading...</span>
-          </div>
-          <div class="landing-demo-body" aria-hidden="true">
-            <div class="landing-demo-img">
-              <div class="landing-demo-label-inner">
-                <div class="landing-demo-crest"></div>
-                <div class="landing-demo-line" style="width:32px"></div>
-                <div class="landing-demo-line" style="width:22px"></div>
-                <div class="landing-demo-line" style="width:28px"></div>
-              </div>
-              <div class="landing-demo-beam" id="ldBeam"></div>
-              <div class="landing-demo-corner tl"></div>
-              <div class="landing-demo-corner tr"></div>
-              <div class="landing-demo-corner bl"></div>
-              <div class="landing-demo-corner br"></div>
-            </div>
-            <div class="landing-demo-fields">
-              <div class="landing-demo-field" id="ldf0">
-                <div class="landing-demo-field-label">Wine name</div>
-                <div class="landing-demo-field-value" id="ldv0"></div>
-              </div>
-              <div class="landing-demo-field" id="ldf1">
-                <div class="landing-demo-field-label">Region</div>
-                <div class="landing-demo-field-value" id="ldv1"></div>
-              </div>
-              <div class="landing-demo-field" id="ldf2">
-                <div class="landing-demo-field-label">Grape · Vintage</div>
-                <div class="landing-demo-field-value" id="ldv2"></div>
-              </div>
-              <div class="landing-demo-field" id="ldf3">
-                <div class="landing-demo-field-label">Tasting notes</div>
-                <div class="landing-demo-field-value" id="ldv3" style="font-size:.75rem;font-weight:400;white-space:normal;line-height:1.4"></div>
-              </div>
-              <div class="landing-demo-ai-pill" id="ldAiPill">✓ AI read from label</div>
-            </div>
-          </div>
-          <div class="landing-demo-actions" id="ldActions">
-            <a class="landing-demo-save" href="/app?action=scan">Try it on your bottle</a>
-            <span class="landing-demo-edit" aria-hidden="true">Edit</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- How it works -->
-      <section class="landing-section">
-        <div class="landing-section-label">How it works</div>
-        <h2 class="landing-section-title">Three steps to your wine journal</h2>
-        <div class="landing-steps">
-          <div class="landing-step">
-            <div class="landing-step-num">1</div>
-            <div class="landing-step-body">
-              <h3 class="landing-step-title">Scan the bottle</h3>
-              <div class="landing-step-text">Point your camera at the label — front and back. AI reads it instantly.</div>
-            </div>
-          </div>
-          <div class="landing-step">
-            <div class="landing-step-num">2</div>
-            <div class="landing-step-body">
-              <h3 class="landing-step-title">Rate &amp; add notes</h3>
-              <div class="landing-step-text">Give it a score out of 10 and jot down what you thought. Takes 10 seconds.</div>
-            </div>
-          </div>
-          <div class="landing-step">
-            <div class="landing-step-num">3</div>
-            <div class="landing-step-body">
-              <h3 class="landing-step-title">Build your journal</h3>
-              <div class="landing-step-text">See your collection grow — by region on a map, by rating, by grape. Share bottles with friends.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Shelf Scanner -->
-      <section class="landing-section">
-        <div class="landing-section-label">Also from Welds Wine</div>
-        <h2 class="landing-section-title">Shelf Scanner: the best-value wine on the shelf</h2>
-        <div class="landing-section-body" style="margin-bottom:8px">Photograph a supermarket wine shelf and the Shelf Scanner reads every bottle and price tag, including Clubcard and Nectar prices. Then it shows you the three best-value wines, and the ones where you’re paying for the name.</div>
-        <a class="landing-more" href="/wine-shelf-scanner.html">See how the Shelf Scanner works →</a><br>
-        <a class="landing-more" href="/supermarket-wine-deals.html">Is that Clubcard or Nectar wine deal really a bargain? →</a>
-      </section>
-
-      <!-- FAQ (visible copy of the FAQPage structured data in the head — keep the two in step) -->
-      <section class="landing-section">
-        <div class="landing-section-label">Questions</div>
-        <h2 class="landing-section-title">Frequently asked questions</h2>
-        <div class="landing-faq">
-          <div class="landing-step-body">
-            <h3 class="landing-step-title">Is Welds Wine Wisdoms free?</h3>
-            <div class="landing-step-text">Yes, it is free. You can try the bottle and shelf scanners straight away without signing up. Create a free account whenever you want to keep your journal: anything you saved while trying it comes with you.</div>
-          </div>
-          <div class="landing-step-body">
-            <h3 class="landing-step-title">How does the wine label scanner work?</h3>
-            <div class="landing-step-text">Point your phone or laptop camera at the front and back of any wine bottle. AI reads the label and automatically extracts the wine name, region, grape variety, vintage and tasting notes — no typing required.</div>
-          </div>
-          <div class="landing-step-body">
-            <h3 class="landing-step-title">What devices does it work on?</h3>
-            <div class="landing-step-text">It works on any device with a camera — iPhone, Android, iPad, laptop or desktop. Install it as an app from your browser for the best experience, or use it directly in any modern web browser.</div>
-          </div>
-          <div class="landing-step-body">
-            <h3 class="landing-step-title">Can I share wines with friends?</h3>
-            <div class="landing-step-text">Yes. You can share individual wine recommendations and join a shared cellar with friends to see each other&#39;s finds, ratings, comments and tasting events.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mobile bottom CTA -->
-      <div class="landing-bottom-cta">
-        <h2 class="landing-bottom-title">Start with your next bottle</h2>
-        <p class="landing-bottom-sub">Scan a bottle, or a whole shelf.<br>Try it now, no sign-up needed.</p>
-        <a class="landing-bottom-btn" href="/app?action=scan">Try it free</a>
-        <div class="landing-bottom-note">Free · <a href="/app?signup=1">Create a free account</a> to keep your journal</div>
-      </div>
-
-      <!-- Links to the public pages -->
-      <nav class="landing-public-links" aria-label="More from Welds Wine Wisdoms">
-        <a href="/wines">Browse the cellar — every bottle we’ve rated →</a>
-        <a href="/wine-label-scanner.html">Wine label scanner: how it works →</a>
-        <a href="/wine-shelf-scanner.html">Shelf Scanner: find the best-value wine on a shelf →</a>
-        <a href="/supermarket-wine-deals.html">Supermarket wine deals: Clubcard &amp; Nectar prices checked →</a>
-      </nav>
       <footer class="landing-footer">
-        Welds Wine Wisdoms · <a href="/how-we-judge-value.html">How we judge value</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="mailto:hello@weldswine.co.uk">Contact</a>
+        Welds Wine Wisdoms is independent and not connected with, or endorsed by, any supermarket or producer named on this site.<br>
+        <a href="/how-we-judge-value.html">How we judge value</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="mailto:hello@weldswine.co.uk">Contact</a>
       </footer>
     </div>
 
   </main>
 
-  <!-- Sign-in card (right on desktop, bottom on mobile). The sign-in form itself is in the app. -->
+  <!-- Side card (right on desktop, bottom on mobile). The sign-in form itself is in the app. -->
   <aside class="side" aria-labelledby="sideTitle">
     <div class="side-card">
       <div class="side-logo">
         <span class="side-logo-icon" aria-hidden="true">🍷</span>
         <div class="side-logo-title">Welds Wine Wisdoms</div>
-        <div class="side-logo-sub">Personal Wine Journal</div>
+        <div class="side-logo-sub">Independent supermarket wine checker</div>
       </div>
-      <h2 class="side-title" id="sideTitle">Already keep a journal here?</h2>
-      <a class="side-btn" href="/app?signin=1">Sign in</a>
-      <div class="side-divider">New here?</div>
+      <h2 class="side-title" id="sideTitle">Standing at the wine shelf?</h2>
+      <a class="side-btn" href="/shelf.html">Scan a wine shelf</a>
+      <p class="side-note">Free. No account needed to try it.</p>
+      <div class="side-divider">Keep a wine journal?</div>
+      <a class="side-btn side-btn-line" href="/app?signin=1">Sign in</a>
       <a class="side-btn side-btn-line" href="/app?signup=1">Create a free account</a>
-      <p class="side-note">Free. Or just <a href="/app?action=scan">scan a bottle</a> first: no sign-up needed.</p>
     </div>
   </aside>
 
 </div>
-
-<!-- The "label scan" demo: types the example wine's details in, over and over -->
-<script>
-(function(){
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // No animation: just show the finished card
-    [['ldv0','Château Pichon Baron'],['ldv1','Pauillac, Bordeaux'],['ldv2','Cab Sauv · 2018'],['ldv3','Blackcurrant, cedar, firm tannins']].forEach(function(d,i){
-      var v=document.getElementById(d[0]),f=document.getElementById('ldf'+i);if(v)v.textContent=d[1];if(f)f.classList.add('ld-visible');
-    });
-    ['ldAiPill','ldActions'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.add('ld-visible');});
-    var b=document.getElementById('ldHeaderBadge');if(b)b.textContent='AI filled';
-    return;
-  }
-  var ldData=[
-    {f:'ldf0',v:'ldv0',t:'Château Pichon Baron'},
-    {f:'ldf1',v:'ldv1',t:'Pauillac, Bordeaux'},
-    {f:'ldf2',v:'ldv2',t:'Cab Sauv · 2018'},
-    {f:'ldf3',v:'ldv3',t:'Blackcurrant, cedar, firm tannins'}
-  ];
-  function ldType(el,text,cb){
-    el.textContent='';el.classList.add('ld-typing');
-    var i=0,iv=setInterval(function(){
-      el.textContent=text.slice(0,++i);
-      if(i>=text.length){clearInterval(iv);el.classList.remove('ld-typing');if(cb)cb();}
-    },36);
-  }
-  function ldReset(){
-    ldData.forEach(function(d){
-      var fe=document.getElementById(d.f),ve=document.getElementById(d.v);
-      if(fe)fe.classList.remove('ld-visible');
-      if(ve)ve.textContent='';
-    });
-    var pill=document.getElementById('ldAiPill'),act=document.getElementById('ldActions');
-    var badge=document.getElementById('ldHeaderBadge'),phase=document.getElementById('ldPhaseLabel');
-    if(pill)pill.classList.remove('ld-visible');
-    if(act)act.classList.remove('ld-visible');
-    if(badge)badge.textContent='reading...';
-    if(phase)phase.textContent='scanning label...';
-  }
-  function ldRun(){
-    var beam=document.getElementById('ldBeam');
-    if(!beam)return;
-    ldReset();
-    beam.style.transition='none';beam.style.top='0';beam.style.opacity='0.9';
-    setTimeout(function(){beam.style.transition='top 1.6s linear';beam.style.top='100px';},60);
-    setTimeout(function(){beam.style.transition='top 1.6s linear';beam.style.top='0';},1700);
-    setTimeout(function(){
-      beam.style.transition='top 1.6s linear';beam.style.top='100px';
-      var p=document.getElementById('ldPhaseLabel');if(p)p.textContent='reading with AI...';
-    },3350);
-    setTimeout(function(){
-      beam.style.transition='opacity .4s';beam.style.opacity='0';
-      var b=document.getElementById('ldHeaderBadge');if(b)b.textContent='AI filled';
-      var p=document.getElementById('ldPhaseLabel');if(p)p.textContent='fields extracted';
-    },4950);
-    function showField(idx,cb){
-      var d=ldData[idx],fe=document.getElementById(d.f),ve=document.getElementById(d.v);
-      if(!fe||!ve){if(cb)cb();return;}
-      fe.classList.add('ld-visible');
-      setTimeout(function(){ldType(ve,d.t,cb);},100);
-    }
-    setTimeout(function(){
-      showField(0,function(){setTimeout(function(){
-        showField(1,function(){setTimeout(function(){
-          showField(2,function(){setTimeout(function(){
-            showField(3,function(){
-              setTimeout(function(){
-                var pill=document.getElementById('ldAiPill'),act=document.getElementById('ldActions');
-                var p=document.getElementById('ldPhaseLabel');
-                if(pill)pill.classList.add('ld-visible');
-                if(act)act.classList.add('ld-visible');
-                if(p)p.textContent='ready to save';
-                setTimeout(ldRun,3400);
-              },250);
-            });
-          },180);});
-        },180);});
-      },180);});
-    },5100);
-  }
-  setTimeout(ldRun,600);
-})();
-</script>
 
 </body>
 </html>
