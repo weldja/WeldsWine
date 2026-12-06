@@ -11,7 +11,7 @@
        which is kept out of Google.
        The page leads with the Shelf Scanner (shelf.html); the wine journal and
        bottle scanner come second.
-       People who are signed in, people using the installed home-screen app,
+       People signed in to an account (not free-trial users), people using the installed home-screen app,
        and links meant for the app (shared wines, invites, sign-in emails,
        notifications) are sent straight on to /app by the script below.
        Add ?home=1 to the address to see this page while signed in.
@@ -28,12 +28,13 @@
       if (h.indexOf('=') > -1) toApp = true;
       // Opened from the home-screen app
       if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) toApp = true;
-      // Signed in (or on a free trial) on this device
+      // Signed in to a real account on this device. Free-trial users (Supabase
+      // "anonymous" users, user.is_anonymous) still see this page.
       for (var i = 0; !toApp && i < localStorage.length; i++) {
         var k = localStorage.key(i);
         if (/^sb-.*-auth-token$/.test(k)) {
           var t = JSON.parse(localStorage.getItem(k) || 'null');
-          if (t && t.access_token) toApp = true;
+          if (t && t.access_token && !(t.user && t.user.is_anonymous)) toApp = true;
         }
       }
       if (toApp) location.replace('/app' + s + h);
