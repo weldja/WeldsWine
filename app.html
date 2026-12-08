@@ -1260,6 +1260,21 @@ textarea{resize:vertical;min-height:76px;line-height:1.6}
 .admin-tab .admin-badge{display:inline-flex;align-items:center;justify-content:center;background:var(--burgundy);color:var(--ivory);font-size:.68rem;font-weight:600;min-width:18px;height:18px;border-radius:9px;padding:0 5px;margin-left:4px;position:relative;top:-1px}
 .admin-tab-body{display:none;padding:20px 0 0}
 .admin-tab-body.active{display:block}
+.admin-tab-intro{font-family:var(--font-b);font-size:.82rem;color:var(--warm-gray);line-height:1.5;margin:0 0 14px}
+.admin-section-note{font-family:var(--font-b);font-size:.78rem;color:var(--warm-gray);line-height:1.45;margin:-4px 0 8px}
+/* Costs & limits: one row per feature or person, with a bar for its share of the cost */
+.cost-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;border-bottom:1px solid #f0ebe5;background:none;text-align:left;font:inherit;color:inherit}
+.cost-row:last-child{border-bottom:none}
+button.cost-row{cursor:pointer}
+button.cost-row:hover{background:var(--cream)}
+.cost-row-main{flex:1;min-width:0}
+.cost-row-name{font-family:var(--font-b);font-size:.86rem;font-weight:600;color:var(--charcoal);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cost-row-sub{font-family:var(--font-b);font-size:.72rem;color:var(--warm-gray);margin-top:2px}
+.cost-bar{height:4px;background:var(--light-gray);border-radius:2px;margin-top:6px;overflow:hidden}
+.cost-bar>span{display:block;height:100%;background:var(--burgundy);border-radius:2px}
+.cost-row-side{text-align:right;flex-shrink:0;font-family:var(--font-b);font-size:.72rem;color:var(--warm-gray)}
+.cost-row-side strong{display:block;font-size:.86rem;color:var(--charcoal)}
+.admin-chip.full{background:#F6DEDC;color:#8A2A22}
 .usage-periods{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .usage-total{font-family:var(--font-b);font-size:.8rem;color:var(--warm-gray);margin-bottom:14px;line-height:1.5}
 .usage-total strong{color:var(--charcoal)}
@@ -10362,8 +10377,9 @@ function updateKeyBadge() {
     <div class="admin-tabs" role="tablist">
       <button class="admin-tab active" data-admin-tab="people" onclick="switchAdminTab('people')">People</button>
       <button class="admin-tab" data-admin-tab="activity" onclick="switchAdminTab('activity')">Activity</button>
+      <button class="admin-tab" data-admin-tab="insights" onclick="switchAdminTab('insights')">Insights</button>
+      <button class="admin-tab" data-admin-tab="usage" onclick="switchAdminTab('usage')">Costs &amp; limits</button>
       <button class="admin-tab" data-admin-tab="cellars" onclick="switchAdminTab('cellars')">Cellars</button>
-      <button class="admin-tab" data-admin-tab="usage" onclick="switchAdminTab('usage')">Usage</button>
       <button class="admin-tab" data-admin-tab="intel" onclick="switchAdminTab('intel')">Intel</button>
       <!-- Only shown when someone has asked for access (sign-ups switched off) -->
       <button class="admin-tab" data-admin-tab="requests" id="adminRequestsTabBtn" onclick="switchAdminTab('requests')" hidden>Requests <span class="admin-badge" id="adminReqBadge" style="display:none">0</span></button>
@@ -10434,20 +10450,31 @@ function updateKeyBadge() {
         <div class="admin-form-help" style="text-align:center;margin-top:12px">Each wine takes ~20–30s to research. Keep this panel open while it runs.</div>
       </div>
 
-      <!-- AI usage and limits tab (filled in by loadAdminUsageTab) -->
+      <!-- The admin tabs, by the question each answers:
+           Activity = what is happening now; Insights = is it growing, are scans right;
+           Costs & limits = what it costs and who may use how much. -->
       <!-- Activity tab: every scan as it happens, plus alert and daily summary settings -->
       <div class="admin-tab-body" id="adminTabActivity">
-        <!-- The Shelf Scanner test (shelf-test.html): scores the scanner against hand-checked prices -->
-        <div style="border:1px solid var(--light-gray);border-radius:12px;padding:14px 16px;margin-bottom:18px;background:var(--ivory)">
-          <div style="font-weight:600">Test the Shelf Scanner</div>
-          <div style="font-size:.85rem;color:var(--warm-gray);margin:4px 0 10px">Sends nine checked shelves through the scanner and scores its prices. Run it after any change to the scanner. Takes about 4 minutes.</div>
-          <a href="/shelf-test.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:20px;background:var(--burgundy);color:#fff;font-weight:600;text-decoration:none">Open the scanner test</a>
-        </div>
+        <p class="admin-tab-intro">Every scan as it happens: who, what, and whether it worked. Tap a name to see only their scans.</p>
         <div id="adminAlertSettings"></div>
         <div id="adminActivityBody"><div class="admin-empty">Loading…</div></div>
       </div>
 
+      <!-- Insights tab: growth, people coming back, scan accuracy, and the Shelf Scanner test -->
+      <div class="admin-tab-body" id="adminTabInsights">
+        <p class="admin-tab-intro">Trends over a period: are new people trying the app, do they stay, and are the scans right?</p>
+        <div id="adminInsightsBody"><div class="admin-empty">Loading…</div></div>
+        <!-- The Shelf Scanner test (shelf-test.html): scores the scanner against hand-checked prices -->
+        <div class="admin-section-h">Test the Shelf Scanner</div>
+        <div class="admin-trial-note" style="border-style:solid;background:var(--ivory)">
+          Sends nine checked shelves through the scanner and scores its prices. Run it after any change to the scanner. Takes about 4 minutes.
+          <div style="margin-top:10px"><a href="/shelf-test.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:20px;background:var(--burgundy);color:#fff;font-weight:600;text-decoration:none">Open the scanner test</a></div>
+        </div>
+      </div>
+
+      <!-- Costs & limits tab (filled in by loadAdminUsageTab) -->
       <div class="admin-tab-body" id="adminTabUsage">
+        <p class="admin-tab-intro">What the AI costs, who it’s spent on, and how much each person may use.</p>
         <div id="adminUsageBody"><div class="admin-empty">Loading…</div></div>
       </div>
 
@@ -11437,7 +11464,9 @@ function switchAdminTab(tab) {
   let addPerson = false;
   if (tab === 'create') { tab = 'people'; addPerson = true; }
   if (tab === 'users' || tab === 'members') tab = 'people';
-  if (!['people', 'activity', 'cellars', 'usage', 'intel', 'requests'].includes(tab)) tab = 'people';
+  if (tab === 'costs' || tab === 'limits') tab = 'usage';
+  if (tab === 'growth') tab = 'insights';
+  if (!['people', 'activity', 'insights', 'cellars', 'usage', 'intel', 'requests'].includes(tab)) tab = 'people';
   if (tab === 'requests') { const rb = document.getElementById('adminRequestsTabBtn'); if (rb) rb.hidden = false; }
   document.querySelectorAll('.admin-tab').forEach(t => { const on = t.dataset.adminTab === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
   document.getElementById('adminTabPeople').classList.toggle('active', tab === 'people');
@@ -11446,8 +11475,10 @@ function switchAdminTab(tab) {
   document.getElementById('adminTabIntel').classList.toggle('active', tab === 'intel');
   document.getElementById('adminTabUsage').classList.toggle('active', tab === 'usage');
   document.getElementById('adminTabActivity').classList.toggle('active', tab === 'activity');
+  document.getElementById('adminTabInsights').classList.toggle('active', tab === 'insights');
   if (tab === 'people') { showPeopleList(); loadAdminPeople(); if (addPerson) toggleAddPerson(true); }
   if (tab === 'activity') { loadAdminActivity(); loadAlertSettings(); }
+  if (tab === 'insights') loadAdminInsights();
   if (tab === 'usage') loadAdminUsageTab();
   if (tab === 'requests') loadAdminRequests();
   if (tab === 'cellars') loadAdminCellars();
@@ -11560,7 +11591,6 @@ async function loadAdminActivity(more) {
     _act.items = more ? _act.items.concat(data.items || []) : (data.items || []);
     _act.next = data.next_before || null;
     if (!more) { _act.today = data.today || null; _act.todayDate = data.today_date || null; }
-    if (!more) await _loadAdminGrowth();
     renderAdminActivity();
   } catch (e) {
     if (!more) box.innerHTML = '<div class="admin-empty">' + escHtml('Could not load activity: ' + (e.message || 'unknown error')) + '</div>';
@@ -11615,46 +11645,78 @@ function _actPct(n, d, label) {
   n = n || 0; d = d || 0;
   return _actStat(d ? Math.round(100 * n / d) + '%' : '–', label + ' · ' + n + ' of ' + d);
 }
-function _renderAdminGrowth() {
+/* ── Insights tab: growth, people coming back, scan accuracy ──
+   Three questions, one section each, all for the same chosen period. */
+async function loadAdminInsights() {
+  const box = document.getElementById('adminInsightsBody');
+  if (!box) return;
+  if (!_act.growth) box.innerHTML = '<div class="admin-empty">Loading…</div>';
+  await _loadAdminGrowth();
+  renderAdminInsights();
+}
+
+function renderAdminInsights() {
+  const box = document.getElementById('adminInsightsBody');
+  if (!box) return;
   const g = _act.growth;
-  if (!g) return '';
-  const dayChip = (d) => '<button class="admin-btn-sm' + ((_act.growthDays || 30) === d ? '' : ' admin-btn-dismiss') + '" data-act-days="' + d + '">' + d + ' days</button>';
-  let h = '<div class="admin-section-h">Growth and accuracy</div>' +
-    '<div class="act-filters">' + dayChip(7) + dayChip(30) + dayChip(90) + '</div>';
+  const days = _act.growthDays || 30;
+  const dayChip = (d) => '<button class="admin-btn-sm' + (days === d ? '' : ' admin-btn-dismiss') + '" data-act-days="' + d + '">Last ' + d + ' days</button>';
+  let h = '<div class="act-filters">' + dayChip(7) + dayChip(30) + dayChip(90) + '</div>';
+  if (!g) { box.innerHTML = h + '<div class="admin-empty">Could not load insights. Try again in a moment.</div>'; return; }
   if (g.needs_setup || !g.funnel) {
-    return h + '<div class="admin-trial-note">To see these numbers, run <strong>supabase-scan-feedback.sql</strong> in Supabase (SQL Editor), then come back here.</div>';
+    box.innerHTML = h + '<div class="admin-trial-note">To see these numbers, run <strong>supabase-scan-feedback.sql</strong> in Supabase (SQL Editor), then come back here.</div>';
+    return;
   }
   const f = g.funnel, r = f.ratings || {};
-  h += '<p class="admin-help" style="font-size:.8rem;color:var(--warm-gray);margin:4px 0 8px">People who arrived in the last ' + g.days + ' days (admins left out).</p>';
-  h += '<div class="admin-summary">' +
-    _actStat(f.guests || 0, 'Tried as a guest') +
+  const note = (t) => '<p class="admin-section-note">' + t + '</p>';
+
+  h += '<div class="admin-section-h">Are new people trying it?</div>' +
+    note('People who first arrived in the last ' + g.days + ' days. Admins are left out.') +
+    '<div class="admin-summary">' +
+    _actStat(f.guests || 0, 'Tried it as a guest') +
     _actPct(f.guests_scanned, f.guests, 'Guests who scanned') +
     _actPct(f.converted, f.guests, 'Guests who made an account') +
-    _actStat(f.direct || 0, 'Signed up directly') + '</div>';
-  h += '<div class="admin-summary">' +
+    _actStat(f.direct || 0, 'Made an account straight away') + '</div>';
+
+  h += '<div class="admin-section-h">Do they come back?</div>' +
+    note('Of the members who joined in this period. “7+ days later” only counts people who joined at least a week ago, and so on.') +
+    '<div class="admin-summary">' +
     _actPct(f.came_back, f.members, 'Came back another day') +
-    _actPct(f.active_after_7d, f.week_eligible, 'Active 7+ days later') +
-    _actPct(f.active_after_30d, f.month_eligible, 'Active 30+ days later') +
-    _actPct(f.journal_returners, f.journal_keepers, 'Added wines on 2+ days') + '</div>';
+    _actPct(f.active_after_7d, f.week_eligible, 'Still active a week later') +
+    _actPct(f.active_after_30d, f.month_eligible, 'Still active a month later') +
+    _actPct(f.journal_returners, f.journal_keepers, 'Of those saving wines, saved on 2+ days') + '</div>';
+
   const shelfRated = (r.shelf_up || 0) + (r.shelf_down || 0);
   const labelRated = (r.label_kept || 0) + (r.label_edited || 0);
-  h += '<div class="admin-summary">' +
-    _actPct(r.shelf_up, shelfRated, 'Shelf picks 👍') +
-    _actPct(shelfRated, r.shelf_scans, 'Shelf scans rated') +
-    _actPct(r.label_kept, labelRated, 'Labels saved as read') +
-    _actPct(labelRated, r.label_scans, 'Label scans saved') + '</div>';
+  h += '<div class="admin-section-h">Are the scans right?</div>' +
+    note('From people’s thumbs up/down on shelf picks, and whether label details were saved as read or corrected first.') +
+    '<div class="admin-summary">' +
+    _actPct(r.shelf_up, shelfRated, 'Shelf picks rated 👍') +
+    _actPct(shelfRated, r.shelf_scans, 'Shelf scans that got a rating') +
+    _actPct(r.label_kept, labelRated, 'Labels saved without corrections') +
+    _actPct(labelRated, r.label_scans, 'Label scans saved to the journal') + '</div>';
   const fields = (r.edited_fields || []).map(x => x.field + ' (' + x.n + ')').join(', ');
-  if (fields) h += '<p style="font-size:.82rem;color:var(--warm-gray);margin:6px 0">Most corrected on labels: ' + escHtml(fields) + '</p>';
+  if (fields) h += note('Most often corrected on labels: ' + escHtml(fields));
   const notes = r.shelf_notes || [];
   if (notes.length) {
-    h += '<div class="act-list">' + notes.map(n =>
+    h += '<div class="admin-section-h" style="margin-top:10px">What people said about shelf picks</div><div class="act-list">' + notes.map(n =>
       '<div class="act-row' + (n.feedback === 'down' ? ' failed' : '') + '"><div class="act-icon" aria-hidden="true">' + (n.feedback === 'down' ? '👎' : '👍') + '</div>' +
       '<div class="act-main"><div class="act-what">' + escHtml(n.note || '') + '</div>' +
       (n.summary ? '<div class="act-meta">' + escHtml(n.summary) + '</div>' : '') + '</div>' +
       '<div class="act-side">' + escHtml(new Date(n.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + '</div></div>').join('') + '</div>';
   }
-  return h;
+  box.innerHTML = h;
 }
+
+document.addEventListener('click', function (e) {
+  const box = document.getElementById('adminInsightsBody');
+  if (!box || !box.contains(e.target)) return;
+  const el = e.target.closest('button[data-act-days]');
+  if (!el) return;
+  _act.growthDays = parseInt(el.dataset.actDays, 10) || 30;
+  el.disabled = true;
+  loadAdminInsights();
+});
 
 function renderAdminActivity() {
   const box = document.getElementById('adminActivityBody');
@@ -11663,16 +11725,15 @@ function renderAdminActivity() {
   // Today's numbers (whole app, not filtered)
   const t = _act.today;
   if (t) {
-    const cost = Number(t.cost) || 0;
+    // Counts only: money lives in Costs & limits, trends in Insights
     h += '<div class="admin-section-h">Today so far</div><div class="admin-summary">' +
       _actStat(t.scans || 0, 'Scans') +
-      _actStat(t.guests || 0, 'Guests' + (t.new_guests ? ' (' + t.new_guests + ' new)' : '')) +
-      _actStat(t.members || 0, 'Members') +
+      _actStat(t.members || 0, 'Members scanning') +
+      _actStat(t.guests || 0, 'Guests scanning' + (t.new_guests ? ' (' + t.new_guests + ' new)' : '')) +
       _actStat(t.failed || 0, 'Failed') +
-      _actStat(t.denied || 0, 'Turned away') +
-      _actStat('$' + (cost < 1 ? cost.toFixed(3) : cost.toFixed(2)), 'AI cost') + '</div>';
+      _actStat(t.denied || 0, 'Turned away (limit)') + '</div>';
   }
-  h += _renderAdminGrowth();
+  h += '<div class="admin-section-h">Scans, newest first</div>';
   // Filters
   const chip = (group, key, label) => '<button class="admin-btn-sm' + (_act[group] === key ? '' : ' admin-btn-dismiss') +
     '" data-act-filter="' + group + '" data-act-key="' + key + '">' + label + '</button>';
@@ -11720,8 +11781,7 @@ document.addEventListener('click', function (e) {
   if (!box || !box.contains(e.target)) return;
   const el = e.target.closest('button');
   if (!el) return;
-  if (el.dataset.actDays) { _act.growthDays = parseInt(el.dataset.actDays, 10) || 30; el.disabled = true; _loadAdminGrowth().then(renderAdminActivity); }
-  else if (el.dataset.actFilter) { _act[el.dataset.actFilter] = el.dataset.actKey; loadAdminActivity(); }
+  if (el.dataset.actFilter) { _act[el.dataset.actFilter] = el.dataset.actKey; loadAdminActivity(); }
   else if (el.dataset.actUser) { _act.user = el.dataset.actUser; _act.userLabel = el.dataset.actLabel || 'this person'; loadAdminActivity(); }
   else if (el.hasAttribute('data-act-clear-user')) { _act.user = null; _act.userLabel = ''; loadAdminActivity(); }
   else if (el.hasAttribute('data-act-refresh')) loadAdminActivity();
@@ -11820,7 +11880,7 @@ async function testAlert(what, btn) {
   btn.disabled = false; btn.textContent = was;
 }
 
-/* ── Usage tab: AI usage, estimated cost and monthly limits per person ── */
+/* ── Costs & limits tab (tab key "usage"): AI cost by feature and person, and the limits ── */
 var _adminUsagePeriod = 'month';
 var _adminUsage = null;
 var USAGE_FEATURE_NAMES = { label: 'Label scans', shelf: 'Shelf scans', shelf_reasons: 'Shelf re-picks', research: 'Wine Intel', deals: 'Deals checks' };
@@ -11904,13 +11964,23 @@ async function _saveUsageLimit(path, body, label) {
   loadAdminUsageTab();
 }
 
+/* Costs & limits tab, top to bottom:
+   1. the period and its totals
+   2. where the money goes (by feature)
+   3. who it is spent on (by person: tap a member to open their page in People,
+      which is where one person's own limits are set)
+   4. the limits everyone gets: members' monthly defaults and the free trial */
 function renderAdminUsage() {
   const box = document.getElementById('adminUsageBody');
   const d = _adminUsage;
   if (!box || !d) return;
   box.innerHTML = '';
+  const add = (html) => { const w = document.createElement('div'); w.innerHTML = html; while (w.firstChild) box.appendChild(w.firstChild); };
+  const section = (title, noteHtml) => add('<div class="admin-section-h">' + title + '</div>' + (noteHtml ? '<p class="admin-section-note">' + noteHtml + '</p>' : ''));
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const featName = (f) => USAGE_FEATURE_NAMES[f] || f;
 
-  // Period chooser
+  // 1. Period chooser and totals
   const bar = document.createElement('div');
   bar.className = 'usage-periods';
   [['month', 'This month'], ['last-month', 'Last month'], ['all', 'All time']].forEach(([k, label]) => {
@@ -11923,47 +11993,140 @@ function renderAdminUsage() {
     bar.appendChild(b);
   });
   box.appendChild(bar);
+  const periodWords = { month: 'this month', 'last-month': 'last month', all: 'since tracking began' }[_adminUsagePeriod] || 'in this period';
 
-  // Totals for the period
-  let users = (d.users || []).map(u => {
-    const usage = u.usage || {};
-    const cost = Object.values(usage).reduce((s, x) => s + (Number(x.cost_usd) || 0), 0);
-    const calls = Object.values(usage).reduce((s, x) => s + (Number(x.calls) || 0), 0);
-    return Object.assign({}, u, { _cost: cost, _calls: calls });
+  const users = (d.users || []).map(u => {
+    const usage = Object.values(u.usage || {});
+    return Object.assign({}, u, {
+      _cost: usage.reduce((s, x) => s + (Number(x.cost_usd) || 0), 0),
+      _calls: usage.reduce((s, x) => s + (Number(x.calls) || 0), 0),
+      _failed: usage.reduce((s, x) => s + (Number(x.failed) || 0), 0)
+    });
   });
   const totalCost = users.reduce((s, u) => s + u._cost, 0);
   const totalCalls = users.reduce((s, u) => s + u._calls, 0);
-  const total = document.createElement('div');
-  total.className = 'usage-total';
-  total.innerHTML = '<strong>' + totalCalls + '</strong> AI call' + (totalCalls === 1 ? '' : 's') +
-    ' · about <strong>' + escHtml(_fmtCost(totalCost)) + '</strong>' +
-    '<br>Costs are estimates from token counts. Your Anthropic bill is the true figure. Limits are per calendar month and reset on the 1st.';
-  box.appendChild(total);
+  const totalFailed = users.reduce((s, u) => s + u._failed, 0);
+  const members = users.filter(u => !u.trial && !u.deleted);
+  const guests = users.filter(u => u.trial);
+  const stat = (n, l) => '<div class="admin-stat"><div class="admin-stat-n">' + escHtml(String(n)) + '</div><div class="admin-stat-l">' + escHtml(l) + '</div></div>';
+  add('<div class="admin-summary">' +
+    stat(_fmtCost(totalCost), 'AI cost ' + periodWords + ' (estimate)') +
+    stat(totalCalls, 'AI calls') +
+    stat(totalFailed, 'Failed calls') +
+    stat(members.filter(u => u._calls > 0).length, 'Members using AI') +
+    stat(guests.filter(u => u._calls > 0).length, 'Guests using AI') + '</div>');
 
-  // Defaults for everyone
+  // 2. Where the money goes: one row per feature, with its share of the cost
+  section('Where the money goes', 'Each AI feature ' + escHtml(periodWords) + ', everyone added together.');
+  const byFeature = {};
+  users.forEach(u => Object.entries(u.usage || {}).forEach(([f, x]) => {
+    const s = byFeature[f] || (byFeature[f] = { calls: 0, failed: 0, cost: 0 });
+    s.calls += Number(x.calls) || 0; s.failed += Number(x.failed) || 0; s.cost += Number(x.cost_usd) || 0;
+  }));
+  const feats = Object.entries(byFeature).sort((a, b) => b[1].cost - a[1].cost || b[1].calls - a[1].calls);
+  if (!feats.length) {
+    add('<div class="admin-empty">No AI use ' + escHtml(periodWords) + '.</div>');
+  } else {
+    add('<div class="admin-cellar-card">' + feats.map(([f, s]) => {
+      const share = totalCost ? Math.round(100 * s.cost / totalCost) : 0;
+      const each = s.calls ? s.cost / s.calls : 0;
+      return '<div class="cost-row"><div class="cost-row-main"><div class="cost-row-name">' + escHtml(featName(f)) + '</div>' +
+        '<div class="cost-row-sub">' + escHtml(plural(s.calls, 'call') + (s.failed ? ' (+' + s.failed + ' failed)' : '') + (s.calls ? ' · about ' + _fmtCost(each) + ' each' : '')) + '</div>' +
+        '<div class="cost-bar"><span style="width:' + share + '%"></span></div></div>' +
+        '<div class="cost-row-side"><strong>' + escHtml(_fmtCost(s.cost)) + '</strong>' + share + '%</div></div>';
+    }).join('') + '</div>');
+  }
+
+  // 3. Who it is spent on
+  section('Who it’s spent on', 'Tap a member to open their page, where you can give them their own limits.');
+  const card = document.createElement('div');
+  card.className = 'admin-cellar-card';
+  const spenders = members.filter(u => u._calls > 0)
+    .sort((a, b) => (b._cost - a._cost) || (a.display_name || a.email || '').localeCompare(b.display_name || b.email || ''));
+  spenders.forEach(u => {
+    const name = u.display_name || (u.email ? u.email.split('@')[0] : 'Member');
+    const ownLimits = USAGE_LIMITED_FEATURES.some(f => (u.limits || {})[f] && u.limits[f].source === 'user');
+    const full = USAGE_LIMITED_FEATURES.filter(f => {
+      const lim = (u.limits || {})[f];
+      return lim && lim.limit !== null && ((u.month_used || {})[f] || 0) >= lim.limit;
+    });
+    const parts = Object.entries(u.usage || {}).filter(([, x]) => x.calls)
+      .sort((a, b) => b[1].calls - a[1].calls)
+      .map(([f, x]) => x.calls + ' ' + featName(f).toLowerCase());
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'cost-row';
+    row.onclick = () => _adminOpenPerson(u.id);
+    row.innerHTML = '<div class="cost-row-main"><div class="cost-row-name">' + escHtml(name) +
+        (u.is_admin ? '<span class="admin-chip admin">Admin</span>' : '') +
+        (ownLimits ? '<span class="admin-chip" title="Has their own limits instead of the defaults">Own limits</span>' : '') +
+        (full.length ? '<span class="admin-chip full" title="' + escHtml(full.map(featName).join(', ')) + '">Limit reached this month</span>' : '') + '</div>' +
+      '<div class="cost-row-sub">' + escHtml(parts.join(' · ')) + '</div>' +
+      '<div class="cost-bar"><span style="width:' + (totalCost ? Math.round(100 * u._cost / totalCost) : 0) + '%"></span></div></div>' +
+      '<div class="cost-row-side"><strong>' + escHtml(_fmtCost(u._cost)) + '</strong>' + escHtml(plural(u._calls, 'call')) + '</div>';
+    card.appendChild(row);
+  });
+  // Everyone on the free trial together, then deleted accounts (no page to open for either)
+  const extraRow = (title, sub, cost, calls) => {
+    const row = document.createElement('div');
+    row.className = 'cost-row';
+    row.innerHTML = '<div class="cost-row-main"><div class="cost-row-name">' + escHtml(title) + '</div><div class="cost-row-sub">' + escHtml(sub) + '</div>' +
+      '<div class="cost-bar"><span style="width:' + (totalCost ? Math.round(100 * cost / totalCost) : 0) + '%"></span></div></div>' +
+      '<div class="cost-row-side"><strong>' + escHtml(_fmtCost(cost)) + '</strong>' + escHtml(plural(calls, 'call')) + '</div>';
+    card.appendChild(row);
+  };
+  const guestSpend = guests.filter(u => u._calls > 0);
+  if (guestSpend.length) extraRow('Free-trial guests', plural(guestSpend.length, 'guest') + ' without an account',
+    guestSpend.reduce((s, u) => s + u._cost, 0), guestSpend.reduce((s, u) => s + u._calls, 0));
+  users.filter(u => u.deleted && u._calls > 0).forEach(u => extraRow('Deleted accounts', 'Use by accounts that no longer exist', u._cost, u._calls));
+  if (card.children.length) box.appendChild(card);
+  else add('<div class="admin-empty">No one used AI ' + escHtml(periodWords) + '.</div>');
+  const idle = members.length - spenders.length;
+  if (idle > 0 && spenders.length) add('<p class="admin-section-note" style="margin-top:6px">' + escHtml(plural(idle, 'other member') + ' used no AI ' + periodWords + '.') + '</p>');
+
+  // 4. Limits
+  section('Limits', 'Members’ limits count per calendar month and reset on the 1st. When someone hits a limit they’re turned away, and it shows in Activity.');
   const defCard = document.createElement('div');
   defCard.className = 'admin-cellar-card';
-  defCard.innerHTML = '<div class="admin-cellar-header"><div><div class="admin-cellar-title">Default monthly limits</div>' +
-    '<div class="admin-cellar-meta">Everyone gets these unless you set their own below. Admins are unlimited unless you set theirs.</div></div></div>';
+  defCard.innerHTML = '<div class="admin-cellar-header"><div><div class="admin-cellar-title">Members: monthly limit for each person</div>' +
+    '<div class="admin-cellar-meta">Applies to every member unless you give them their own limit on their page in People. Admins are unlimited unless given their own.</div></div></div>';
   const defList = document.createElement('div');
   defList.className = 'admin-member-list';
   USAGE_LIMITED_FEATURES.forEach(f => {
     const row = document.createElement('div');
     row.className = 'usage-feature-row';
-    row.innerHTML = '<div class="usage-feature-name">' + escHtml(USAGE_FEATURE_NAMES[f]) + '</div>';
+    row.innerHTML = '<div class="usage-feature-name">' + escHtml(featName(f)) + '</div>';
     row.appendChild(_limitControl(d.defaults[f], true, null, (v) =>
-      _saveUsageLimit('/api/admin/usage-defaults', { feature: f, limit: v }, 'Default for ' + USAGE_FEATURE_NAMES[f].toLowerCase() + ': ' + _limitWords(v))));
+      _saveUsageLimit('/api/admin/usage-defaults', { feature: f, limit: v }, 'Default for ' + featName(f).toLowerCase() + ': ' + _limitWords(v)), 'a month'));
     defList.appendChild(row);
   });
   defCard.appendChild(defList);
+  // Who has their own limits instead
+  const own = members.filter(u => USAGE_LIMITED_FEATURES.some(f => (u.limits || {})[f] && u.limits[f].source === 'user'));
+  if (own.length) {
+    const ownBox = document.createElement('div');
+    ownBox.className = 'usage-feature-row';
+    ownBox.innerHTML = '<div class="usage-feature-name" style="flex-basis:100%">Members with their own limits</div>';
+    own.forEach(u => {
+      const name = u.display_name || (u.email ? u.email.split('@')[0] : 'Member');
+      const what = USAGE_LIMITED_FEATURES.filter(f => u.limits[f] && u.limits[f].source === 'user')
+        .map(f => featName(f).toLowerCase() + ' ' + _limitWords(u.limits[f].limit)).join(', ');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'admin-btn-text'; b.style.marginLeft = '0';
+      b.textContent = name + ': ' + what;
+      b.onclick = () => _adminOpenPerson(u.id);
+      ownBox.appendChild(b);
+    });
+    defCard.appendChild(ownBox);
+  }
   box.appendChild(defCard);
 
   // Free trial: what each visitor gets without an account, and a daily cap for all of them
   const trialCard = document.createElement('div');
   trialCard.className = 'admin-cellar-card';
-  trialCard.innerHTML = '<div class="admin-cellar-header"><div><div class="admin-cellar-title">Free trial (no account)</div>' +
+  trialCard.innerHTML = '<div class="admin-cellar-header"><div><div class="admin-cellar-title">Free-trial guests (no account)</div>' +
     '<div class="admin-cellar-meta">' + (d.trial
-      ? 'Visitors can try the app without signing up. “Each visitor” is in total, not per month. “All visitors a day” is a safety cap for everyone on the trial together, over 24 hours.'
+      ? '“Each guest” is in total, not per month: once it’s used up they need an account. “All guests a day” is a safety cap for every guest together, over 24 hours.'
       : 'Not set up yet: run supabase-free-trial.sql in Supabase, and switch on “Allow anonymous sign-ins” under Authentication.') + '</div></div></div>';
   if (d.trial) {
     const tList = document.createElement('div');
@@ -11972,17 +12135,17 @@ function renderAdminUsage() {
       const t = d.trial[f] || { per_user: 0, daily_total: 0 };
       const row = document.createElement('div');
       row.className = 'usage-feature-row';
-      row.innerHTML = '<div class="usage-feature-name">' + escHtml(USAGE_FEATURE_NAMES[f]) + '</div>';
+      row.innerHTML = '<div class="usage-feature-name">' + escHtml(featName(f)) + '</div>';
       const save = (changes, what) => _saveUsageLimit('/api/admin/usage-trial', Object.assign({ feature: f, per_user: t.per_user, daily_total: t.daily_total }, changes),
-        'Free trial · ' + USAGE_FEATURE_NAMES[f].toLowerCase() + ' · ' + what);
+        'Free trial · ' + featName(f).toLowerCase() + ' · ' + what);
       const each = document.createElement('div');
       each.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap';
-      each.appendChild(Object.assign(document.createElement('span'), { className: 'usage-used', textContent: 'Each visitor' }));
-      each.appendChild(_limitControl(t.per_user, true, null, (v) => save({ per_user: v }, 'each visitor: ' + _limitWords(v)), 'in total'));
+      each.appendChild(Object.assign(document.createElement('span'), { className: 'usage-used', textContent: 'Each guest' }));
+      each.appendChild(_limitControl(t.per_user, true, null, (v) => save({ per_user: v }, 'each guest: ' + _limitWords(v)), 'in total'));
       const all = document.createElement('div');
       all.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap';
-      all.appendChild(Object.assign(document.createElement('span'), { className: 'usage-used', textContent: 'All visitors a day' }));
-      all.appendChild(_limitControl(t.daily_total, true, null, (v) => save({ daily_total: v }, 'all visitors a day: ' + _limitWords(v)), 'a day'));
+      all.appendChild(Object.assign(document.createElement('span'), { className: 'usage-used', textContent: 'All guests a day' }));
+      all.appendChild(_limitControl(t.daily_total, true, null, (v) => save({ daily_total: v }, 'all guests a day: ' + _limitWords(v)), 'a day'));
       row.appendChild(each);
       row.appendChild(all);
       tList.appendChild(row);
@@ -11991,80 +12154,16 @@ function renderAdminUsage() {
   }
   box.appendChild(trialCard);
 
-  // Everyone on the free trial, added together in one card
-  const trialUsers = users.filter(u => u.trial);
-  if (trialUsers.length) {
-    const sum = {};
-    trialUsers.forEach(u => Object.entries(u.usage || {}).forEach(([f, x]) => {
-      const s = sum[f] || (sum[f] = { calls: 0, failed: 0, cost_usd: 0 });
-      s.calls += Number(x.calls) || 0; s.failed += Number(x.failed) || 0; s.cost_usd += Number(x.cost_usd) || 0;
-    }));
-    const cost = trialUsers.reduce((s, u) => s + u._cost, 0);
-    const used = trialUsers.filter(u => u._calls > 0).length;
-    const tc = document.createElement('div');
-    tc.className = 'admin-cellar-card';
-    tc.innerHTML = '<div class="admin-cellar-header"><div style="min-width:0">' +
-      '<div class="admin-cellar-title">Free trial visitors</div>' +
-      '<div class="admin-cellar-meta">' + escHtml(trialUsers.length + ' visitor' + (trialUsers.length === 1 ? '' : 's') + ' without an account · ' + used + ' used AI in this period') + '</div></div>' +
-      '<div class="usage-user-cost">' + escHtml(_fmtCost(cost)) + '</div></div>';
-    const list = document.createElement('div');
-    list.className = 'admin-member-list';
-    Object.keys(sum).forEach(f => {
-      const s = sum[f];
-      const row = document.createElement('div');
-      row.className = 'usage-feature-row';
-      row.innerHTML = '<div class="usage-feature-name">' + escHtml(USAGE_FEATURE_NAMES[f] || f) + '<small>' +
-        escHtml(s.calls + ' call' + (s.calls === 1 ? '' : 's') + (s.failed ? ' (+' + s.failed + ' failed)' : '') + ' · ' + _fmtCost(s.cost_usd)) + '</small></div>';
-      list.appendChild(row);
-    });
-    tc.appendChild(list);
-    box.appendChild(tc);
-  }
+  add('<p class="admin-section-note" style="margin-top:12px">Costs are estimates from token counts. Your Anthropic bill is the true figure.</p>');
+}
 
-  // One card per person (members only), biggest spender first
-  users = users.filter(u => !u.trial);
-  users.sort((a, b) => (b._cost - a._cost) || (a.display_name || a.email || '').localeCompare(b.display_name || b.email || ''));
-  users.forEach(u => {
-    const name = u.deleted ? 'Deleted accounts' : (u.display_name || (u.email ? u.email.split('@')[0] : 'Member'));
-    const card = document.createElement('div');
-    card.className = 'admin-cellar-card';
-    card.innerHTML = '<div class="admin-cellar-header"><div style="min-width:0">' +
-      '<div class="admin-cellar-title">' + escHtml(name) + (u.is_admin ? '<span class="admin-member-role">Admin</span>' : '') + '</div>' +
-      '<div class="admin-cellar-meta">' + escHtml(u.deleted ? 'Usage from accounts that no longer exist' : (u.email || '')) + '</div></div>' +
-      '<div class="usage-user-cost">' + escHtml(_fmtCost(u._cost)) + '</div></div>';
-    const list = document.createElement('div');
-    list.className = 'admin-member-list';
-    const features = u.deleted ? Object.keys(u.usage || {}) : (d.features || USAGE_LIMITED_FEATURES);
-    features.forEach(f => {
-      const us = (u.usage || {})[f];
-      const limited = !u.deleted && USAGE_LIMITED_FEATURES.includes(f);
-      if (!us && !limited) return;   // e.g. no deals checks: nothing to show
-      const row = document.createElement('div');
-      row.className = 'usage-feature-row';
-      const stats = us
-        ? us.calls + ' call' + (us.calls === 1 ? '' : 's') + (us.failed ? ' (+' + us.failed + ' failed)' : '') +
-          ' · ' + _fmtTokens(us.input_tokens) + ' in / ' + _fmtTokens(us.output_tokens) + ' out' +
-          (us.web_searches ? ' · ' + us.web_searches + ' search' + (us.web_searches === 1 ? '' : 'es') : '') +
-          ' · ' + _fmtCost(us.cost_usd)
-        : 'No use';
-      row.innerHTML = '<div class="usage-feature-name">' + escHtml(USAGE_FEATURE_NAMES[f] || f) + '<small>' + escHtml(stats) + '</small></div>';
-      if (limited) {
-        const lim = (u.limits || {})[f] || { limit: null, source: 'default' };
-        const used = (u.month_used || {})[f] || 0;
-        const usedEl = document.createElement('span');
-        usedEl.className = 'usage-used' + (lim.limit !== null && used >= lim.limit ? ' full' : '');
-        usedEl.textContent = lim.limit === null ? used + ' this month' : used + ' / ' + lim.limit + ' this month';
-        row.appendChild(usedEl);
-        const defText = u.is_admin ? 'Default (admin: unlimited)' : 'Default (' + _limitWords(d.defaults[f]) + ')';
-        row.appendChild(_limitControl(lim.limit, lim.source === 'user', defText, (v) =>
-          _saveUsageLimit('/api/admin/usage-limits', { user_id: u.id, feature: f, limit: v },
-            name + ' · ' + USAGE_FEATURE_NAMES[f].toLowerCase() + ': ' + (v === 'default' ? 'default' : _limitWords(v)))));
-      }
-      list.appendChild(row);
-    });
-    card.appendChild(list);
-    box.appendChild(card);
-  });
+// Open one person's page in People (from Costs & limits), once People has loaded
+let _pendingPerson = null;
+function _adminOpenPerson(id) {
+  if (!id) return;
+  switchAdminTab('people');
+  if (_adminPeople && (_adminPeople.people || []).some(p => p.id === id)) openPerson(id);
+  else _pendingPerson = id;
 }
 
 /* ── Requests tab ──────────────────────────────────────────── */
@@ -12302,7 +12401,8 @@ async function loadAdminPeople() {
     renderAdminPeople();
     // Keep an open person page up to date
     const detail = document.getElementById('adminPersonDetail');
-    if (!detail.hidden && detail.dataset.id) openPerson(detail.dataset.id);
+    if (_pendingPerson) { const id = _pendingPerson; _pendingPerson = null; openPerson(id); }
+    else if (!detail.hidden && detail.dataset.id) openPerson(detail.dataset.id);
   } catch (e) {
     list.innerHTML = '<div class="admin-empty">' + escHtml('Could not load people: ' + (e.message || 'unknown error') +
       '. If this is new, deploy the latest worker.js.') + '</div>';
@@ -12449,9 +12549,12 @@ function openPerson(id) {
     d.appendChild(n);
   }
 
-  // This month's AI use, with their limits (same controls as the Usage tab)
+  // This month's AI use, with their limits (the one place to set a person's own limits)
   const uh = document.createElement('div'); uh.className = 'admin-section-h'; uh.textContent = 'AI use this month and limits';
   d.appendChild(uh);
+  const un = document.createElement('p'); un.className = 'admin-section-note';
+  un.textContent = 'Leave a feature on “Default” to use the limits set in Costs & limits, or give ' + name + ' their own here.';
+  d.appendChild(un);
   const ucard = document.createElement('div'); ucard.className = 'admin-cellar-card';
   const ulist = document.createElement('div'); ulist.className = 'admin-member-list'; ulist.style.borderTop = 'none';
   const defaults = _adminPeople.defaults || {};
