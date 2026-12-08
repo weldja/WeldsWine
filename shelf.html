@@ -533,6 +533,35 @@ const DRAFT_KEY = 'wwShelfDraft';   // photos in progress (this tab only)
 const RESULT_KEY = 'wwShelfResult'; // last result (this tab only)
 const PREFS_KEY = 'wwShelfPrefs';   // loyalty card, shop and colour (remembered on this device)
 
+// ── Where the scan is made (admin Activity tab) ──────────────
+// Only the town and country code, never coordinates, and only when this site already
+// has permission to use location (the journal asks for it). This page never asks.
+// Without it the worker falls back to a rough guess from the network, marked "≈".
+let scanPlaceHdr = null, scanPlaceAt = 0, scanPlaceBusy = null;
+function refreshScanPlace() {
+  if (scanPlaceBusy) return scanPlaceBusy;
+  if (scanPlaceHdr && Date.now() - scanPlaceAt < 10 * 60 * 1000) return Promise.resolve(scanPlaceHdr);
+  scanPlaceBusy = (async () => {
+    try {
+      if (!navigator.geolocation || !navigator.permissions || !navigator.permissions.query) return scanPlaceHdr;
+      const st = await navigator.permissions.query({ name: 'geolocation' });
+      if (st.state !== 'granted') { scanPlaceHdr = null; return null; }
+      const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, maximumAge: 600000, timeout: 8000 }));
+      const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + pos.coords.latitude + '&longitude=' + pos.coords.longitude + '&localityLanguage=en');
+      if (!r.ok) return scanPlaceHdr;
+      const d = await r.json();
+      const city = d.city || d.locality || d.principalSubdivision || '';
+      if (city) {
+        scanPlaceHdr = encodeURIComponent(city) + '|' + (/^[A-Za-z]{2}$/.test(d.countryCode || '') ? d.countryCode.toUpperCase() : '');
+        scanPlaceAt = Date.now();
+      }
+    } catch (_) { /* no place: the worker uses its network guess */ }
+    return scanPlaceHdr;
+  })().finally(() => { scanPlaceBusy = null; });
+  return scanPlaceBusy;
+}
+refreshScanPlace();   // warm up while photos are taken
+
 // ── State ────────────────────────────────────────────────────
 let sb = null;
 let photos = [];          // [{ id, url }]
@@ -992,9 +1021,13 @@ async function runScan() {
     const { data } = await sb.auth.getSession();
     const token = data && data.session && data.session.access_token;
     if (!token) throw Object.assign(new Error('NOT_SIGNED_IN'), { code: 'NOT_SIGNED_IN' });
+    // Where the scan was made, if location is already allowed (waits at most 1.5 seconds)
+    const place = await Promise.race([refreshScanPlace(), new Promise(r => setTimeout(() => r(scanPlaceHdr), 1500))]);
+    const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+    if (place) headers['X-Scan-Place'] = place;
     const res = await fetch(SHELF_WORKER_URL.replace(/\/$/, '') + '/scan', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      headers,
       body: JSON.stringify({ photos: photos.map(p => p.url), loyaltyCard: $('loyaltyInput').checked, shop: $('shopInput').value.trim() || null, want: wantColour === 'any' ? null : wantColour, mode: pickMode, budget: pickMode === 'budget' ? budgetValue() : null }),
       signal: scanAbort.signal
     });

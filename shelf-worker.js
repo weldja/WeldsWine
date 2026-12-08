@@ -60,7 +60,7 @@ function corsHeaders(request) {
   return {
     "Access-Control-Allow-Origin": allowed ? origin : ALLOWED_ORIGINS[0],
     "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Scan-Place",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
     "Content-Type": "application/json"
@@ -138,13 +138,22 @@ async function sbService(env, path, method, body) {
   return text ? JSON.parse(text) : null;
 }
 
-// Roughly where a request came from, as Cloudflare sees it (no IP addresses are kept)
+// Where a scan was made, for the admin Activity tab (same as worker.js). No IP addresses or coordinates are kept.
+// 1. The town from the phone's own location, sent by shelf.html in the X-Scan-Place header
+//    ("Town|GB", town URI-encoded), only when the person has already allowed location.
+// 2. Otherwise Cloudflare's guess from the network, marked "≈" (mobile networks often route through London).
 function scanPlace(request) {
   const cf = (request && request.cf) || {};
-  return {
-    city: cf.city ? String(cf.city).slice(0, 80) : null,
-    country: cf.country ? String(cf.country).slice(0, 2).toUpperCase() : null
-  };
+  const netCountry = cf.country ? String(cf.country).slice(0, 2).toUpperCase() : null;
+  try {
+    const raw = request && request.headers && request.headers.get("X-Scan-Place");
+    if (raw) {
+      const [c, cc] = raw.split("|");
+      const city = decodeURIComponent(c || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 80);
+      if (city) return { city, country: /^[A-Za-z]{2}$/.test(cc || "") ? cc.toUpperCase() : netCountry };
+    }
+  } catch (_) { /* a bad header: fall back to the network guess */ }
+  return { city: cf.city ? ("≈ " + String(cf.city)).slice(0, 80) : null, country: netCountry };
 }
 
 // Returns { allowed, id, used, limit, resets_at }, or { allowed: true } if the check couldn't run.

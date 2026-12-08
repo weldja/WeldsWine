@@ -7172,6 +7172,14 @@ function closeModal() { modalOverlay.classList.remove('open'); modalOverlay.styl
 ──────────────────────────────────────────────────────────── */
 let _locDenied = false;
 
+// The town the phone says it's in (from the location the journal already uses), sent with
+// scans as X-Scan-Place so the admin Activity tab shows where scans were really made.
+// Only the town and country code, never coordinates. Null when location isn't allowed.
+let _scanPlace = null;
+function _noteScanPlace(city, countryCode) {
+  if (city) _scanPlace = { city: String(city), cc: /^[A-Za-z]{2}$/.test(countryCode || '') ? countryCode.toUpperCase() : '' };
+}
+
 let _lastGeocode = null; // { lat, lng, promise } of the most recent place-name lookup
 function startLocationTracking() {
   if (!navigator.geolocation) { _locDenied = true; return; }
@@ -7198,6 +7206,7 @@ function startLocationTracking() {
       const d = await r.json();
       const place = d.city || d.locality || d.principalSubdivision || '';
       const country = d.countryName || '';
+      _noteScanPlace(place, d.countryCode);
       return [place, country].filter(Boolean).join(', ');
     } catch(_) { return ''; }
   }
@@ -7296,6 +7305,7 @@ function captureLocation() {
       if (r.ok) {
         const d = await r.json();
         const place = d.city || d.locality || d.principalSubdivision || '';
+        _noteScanPlace(place, d.countryCode);
         _appLocLabel = [place, d.countryName].filter(Boolean).join(', ');
       }
     } catch(_) {}
@@ -10460,7 +10470,7 @@ function updateKeyBadge() {
            Costs & limits = what it costs and who may use how much. -->
       <!-- Activity tab: every scan as it happens, plus alert and daily summary settings -->
       <div class="admin-tab-body" id="adminTabActivity">
-        <p class="admin-tab-intro">Every scan as it happens: who, what, and whether it worked. Tap a name to see only their scans.</p>
+        <p class="admin-tab-intro">Every scan as it happens: who, what, and whether it worked. Tap a name to see only their scans. Places come from the phone’s location when the person has allowed it; a place marked ≈ is only a rough guess from their network (mobile data often shows as London).</p>
         <div id="adminAlertSettings"></div>
         <div id="adminActivityBody"><div class="admin-empty">Loading…</div></div>
       </div>
@@ -11339,6 +11349,7 @@ async function _authHeaders() {
       if (token) h.Authorization = 'Bearer ' + token;
     }
   } catch (_) {}
+  if (_scanPlace && !_locDenied) h['X-Scan-Place'] = encodeURIComponent(_scanPlace.city) + '|' + _scanPlace.cc;
   return h;
 }
 
