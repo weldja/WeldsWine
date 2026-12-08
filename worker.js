@@ -730,6 +730,15 @@ async function makeSetPasswordLink(env, email) {
   }
 }
 __name(makeSetPasswordLink, "makeSetPasswordLink");
+// The claims inside a sign-in token (JWT). Does not check the signature:
+// use only on a token Supabase has already accepted.
+function jwtClaims(token) {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(part + "=".repeat((4 - part.length % 4) % 4)));
+  } catch (_) { return {}; }
+}
+__name(jwtClaims, "jwtClaims");
 async function verifyAdmin(env, request) {
   const authHeader = request.headers.get("Authorization") || "";
   const token = authHeader.replace(/^Bearer\s+/i, "").trim();
@@ -763,6 +772,11 @@ async function verifyAdmin(env, request) {
     }
     if (!profiles[0].is_admin) {
       return { user: null, reason: "not_admin" };
+    }
+    // Admins must have passed the two-step code check this sign-in (Supabase "aal2").
+    // Supabase has just accepted this token above, so reading its claims is safe.
+    if (jwtClaims(token).aal !== "aal2") {
+      return { user: null, reason: "mfa_required" };
     }
     return { user, reason: null };
   } catch (e) {

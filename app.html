@@ -10316,6 +10316,42 @@ function updateKeyBadge() {
   </div>
 </div>
 
+<!-- ADMIN TWO-STEP CHECK: an authenticator-app code is needed before the admin panel opens.
+     Set up the first time (QR code), then asked for once per sign-in. The worker refuses
+     /api/admin/* without it (verifyAdmin in worker.js checks the session's "aal2"). -->
+<div class="modal-overlay" id="adminMfaOverlay" role="dialog" aria-modal="true" aria-labelledby="adminMfaTitle">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h2 class="modal-title" id="adminMfaTitle">🔐 Admin sign-in check</h2>
+      <button class="modal-close" onclick="_adminMfaDone(false)" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="adminMfaSetup" hidden>
+        <p style="font-family:var(--font-b);font-size:.88rem;color:var(--warm-gray);line-height:1.6;margin-bottom:12px">
+          Admin accounts need a second step to sign in. Scan this QR code with an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password or similar), then type the 6-digit code it shows.
+        </p>
+        <div style="text-align:center;margin-bottom:10px"><img id="adminMfaQr" alt="QR code to add this account to an authenticator app" style="width:180px;height:180px;background:#fff;padding:6px;border-radius:8px"/></div>
+        <p style="font-family:var(--font-b);font-size:.8rem;color:var(--warm-gray);line-height:1.5;margin-bottom:12px;word-break:break-all">
+          Can't scan it? Type this key into the app instead: <code id="adminMfaSecret"></code>
+        </p>
+      </div>
+      <p id="adminMfaVerifyText" hidden style="font-family:var(--font-b);font-size:.88rem;color:var(--warm-gray);line-height:1.6;margin-bottom:12px">
+        Type the 6-digit code from your authenticator app to open the admin panel.
+      </p>
+      <div class="form-group" style="margin-bottom:10px">
+        <label for="adminMfaCode">6-digit code</label>
+        <input type="text" id="adminMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="123456"
+               onkeydown="if(event.key==='Enter')_adminMfaSubmit()"/>
+      </div>
+      <div id="adminMfaError" role="alert" style="display:none;color:var(--burgundy);font-size:.85rem;margin-bottom:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="_adminMfaDone(false)">Cancel</button>
+      <button class="btn-primary" id="adminMfaBtn" onclick="_adminMfaSubmit()">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN PANEL OVERLAY -->
 <div class="modal-overlay" id="adminOverlay" role="dialog" aria-modal="true">
   <div class="modal admin-modal">
@@ -11306,8 +11342,78 @@ function _adminFetch(path, opts = {}) {
   });
 }
 
+/* ── Admin two-step check (authenticator app codes, Supabase MFA) ──
+   The admin panel opens only once this sign-in has passed a code check
+   (Supabase calls that level "aal2"). The worker refuses /api/admin/*
+   without it, so this window is the way in, not the only lock. */
+let _adminMfa = null;   // { factorId, resolve } while the window is open
+
+async function _adminMfaReady() {
+  const { data, error } = await _sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error) { showToast('Could not check admin sign-in'); return false; }
+  if (data.currentLevel === 'aal2') return true;
+  return new Promise(async resolve => {
+    _adminMfa = { factorId: null, resolve };
+    const setup = data.nextLevel !== 'aal2';   // no code app set up yet
+    document.getElementById('adminMfaSetup').hidden = !setup;
+    document.getElementById('adminMfaVerifyText').hidden = setup;
+    document.getElementById('adminMfaCode').value = '';
+    _adminMfaError('');
+    try {
+      const { data: f, error: fErr } = await _sb.auth.mfa.listFactors();
+      if (fErr) throw fErr;
+      if (setup) {
+        // An earlier set-up that was never finished blocks a new one: clear it first
+        for (const old of (f.all || []).filter(x => x.factor_type === 'totp' && x.status !== 'verified')) {
+          await _sb.auth.mfa.unenroll({ factorId: old.id });
+        }
+        const { data: en, error: enErr } = await _sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Welds Wine Wisdoms admin' });
+        if (enErr) throw enErr;
+        _adminMfa.factorId = en.id;
+        const qr = en.totp.qr_code || '';
+        document.getElementById('adminMfaQr').src = qr.startsWith('data:') ? qr : 'data:image/svg+xml;utf-8,' + encodeURIComponent(qr);
+        document.getElementById('adminMfaSecret').textContent = en.totp.secret || '';
+      } else {
+        _adminMfa.factorId = f.totp[0].id;
+      }
+    } catch (e) {
+      console.error('Admin two-step check:', e);
+      showToast('Could not start the admin sign-in check');
+      _adminMfaDone(false);
+      return;
+    }
+    document.getElementById('adminMfaOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('adminMfaCode').focus(), 50);
+  });
+}
+
+function _adminMfaError(msg) {
+  const el = document.getElementById('adminMfaError');
+  el.textContent = msg; el.style.display = msg ? '' : 'none';
+}
+
+async function _adminMfaSubmit() {
+  if (!_adminMfa || !_adminMfa.factorId) return;
+  const code = document.getElementById('adminMfaCode').value.replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) { _adminMfaError('Type the 6 digits your app shows.'); return; }
+  const btn = document.getElementById('adminMfaBtn');
+  btn.disabled = true;
+  try {
+    const { error } = await _sb.auth.mfa.challengeAndVerify({ factorId: _adminMfa.factorId, code });
+    if (error) { _adminMfaError('That code didn’t work. Codes change every 30 seconds: try the current one.'); return; }
+    _adminMfaDone(true);
+  } finally { btn.disabled = false; }
+}
+
+function _adminMfaDone(ok) {
+  document.getElementById('adminMfaOverlay').classList.remove('open');
+  const m = _adminMfa; _adminMfa = null;
+  if (m) m.resolve(ok);
+}
+
 async function openAdminPanel(tab) {
   if (!window._isAdmin) { showToast('Admin access required'); return; }
+  if (!(await _adminMfaReady())) return;
   document.getElementById('adminOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
   switchAdminTab(tab || 'people');
