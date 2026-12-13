@@ -524,6 +524,99 @@ function readJson(text) {
   return null;
 }
 
+/* ── Score memory (sql/run-in-order/6-wine-scores.sql) ───────────
+   The AI judges each wine's quality afresh on every scan, so the same
+   wine could score 6 one day and 8 the next, and the picks wobbled.
+   After a scan, each wine is looked up in wine_scores. A wine seen at
+   least MEMORY_MIN_SEEN times before (or locked by an admin) gets its
+   settled score instead, and its value score moves by the same amount.
+   If that changes the picks, the new ones go back with no reason and
+   pending: true; the page then fetches just those reasons from /reasons
+   (text only, a fraction of a cent). The AI's own scores are saved
+   afterwards, so the settled scores keep learning. No extra AI cost on
+   the scan itself, and if Supabase can't be reached the scan is
+   returned exactly as the AI gave it. */
+
+const MEMORY_MIN_SEEN = 2;
+
+// The same wine gives the same key from scan to scan: its style, then
+// the words of its producer and name, lower case, sorted, without years.
+function scoreKey(w) {
+  const words = `${w.producer || ""} ${w.name || ""}`.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").split(" ")
+    .filter((t) => t.length > 1 && !/^(19|20)\d\d$/.test(t));
+  if (!words.length) return null;
+  const style = styleKey(w.style) || (w.style ? w.style.toLowerCase() : "any");
+  return (style + ":" + [...new Set(words)].sort().join(" ")).slice(0, 200);
+}
+
+// The best few wines from the scores (the same rules as localPicks in shelf.html)
+function picksByScores(result, mode, budget, want, loyaltyCard) {
+  const pay = (w) => (loyaltyCard && w.loyalty_price) || w.price;
+  const poor = new Set(result.poor_value.map((p) => p.wine_id));
+  let c = result.wines.filter((w) => pay(w) && !poor.has(w.id)
+    && (!want || styleKey(w.style) === want)
+    && (mode !== "budget" || !budget || pay(w) <= budget));
+  if (c.some((w) => (w.quality_score || 0) >= QUALITY_FLOOR)) c = c.filter((w) => (w.quality_score || 0) >= QUALITY_FLOOR);
+  const q = (w) => w.quality_score || 0, v = (w) => w.value_score || 0, low = (w) => (w.confidence === "low" ? 1 : 0);
+  c.sort((a, b) => low(a) - low(b)
+    || (mode === "treat" ? (q(b) - q(a) || v(b) - v(a)) : (v(b) - v(a) || q(b) - q(a)))
+    || pay(a) - pay(b));
+  return c.slice(0, 3).map((w) => w.id);
+}
+
+// Swap in settled scores and re-pick if needed. Returns the rows to save (the AI's own scores).
+async function applyScoreMemory(env, result, mode, budget, want, loyaltyCard) {
+  const seen = new Set();
+  const toSave = [];
+  const entries = result.wines.map((w) => {
+    const key = scoreKey(w);
+    if (key && w.quality_score != null && !seen.has(key)) {
+      seen.add(key);
+      toSave.push({ key, name: w.name, producer: w.producer, style: w.style, quality_score: w.quality_score });
+    }
+    return { w, key };
+  });
+  const keys = [...new Set(entries.map((e) => e.key).filter(Boolean))];
+  if (!keys.length) return toSave;
+
+  let changed = false;
+  try {
+    const list = keys.map((k) => '"' + k + '"').join(",");
+    const rows = await sbService(env, "/wine_scores?select=key,quality_score,times_seen,locked&key=in.(" + encodeURIComponent(list) + ")", "GET");
+    const byKey = new Map((Array.isArray(rows) ? rows : []).map((r) => [r.key, r]));
+    entries.forEach(({ w, key }) => {
+      const row = key && byKey.get(key);
+      if (!row || !(row.locked || row.times_seen >= MEMORY_MIN_SEEN)) return;
+      const settled = Math.round(Number(row.quality_score));
+      if (!(settled >= 1 && settled <= 10) || settled === w.quality_score) return;
+      if (w.quality_score != null && w.value_score != null) {
+        w.value_score = Math.max(1, Math.min(10, w.value_score + (settled - w.quality_score)));
+      }
+      w.quality_score = settled;
+      w.score_from_memory = true;
+      changed = true;
+    });
+  } catch (e) {
+    console.warn("score memory: lookup skipped:", e.message);
+    return toSave;
+  }
+
+  if (changed) {
+    const next = picksByScores(result, mode, budget, want, loyaltyCard);
+    if (next.length) {
+      const reasonOf = new Map(result.picks.map((p) => [p.wine_id, p.reason]));
+      result.picks = next.map((id) => reasonOf.get(id)
+        ? { wine_id: id, reason: reasonOf.get(id) }
+        : { wine_id: id, reason: "", pending: true });
+      const pickIds = new Set(next);
+      result.poor_value = result.poor_value.filter((p) => !pickIds.has(p.wine_id));
+    }
+  }
+  return toSave;
+}
+
 /* ── The scan itself ─────────────────────────────────────────── */
 
 async function handleScan(request, env, ctx) {
@@ -628,6 +721,17 @@ async function handleScan(request, env, ctx) {
   } catch (e) {
     record(data, false, "Couldn't tidy the AI's answer");
     throw e;
+  }
+  // Settled scores from earlier scans (never stops a scan: any problem is skipped)
+  try {
+    const toSave = await applyScoreMemory(env, result, mode, budget, want, body.loyaltyCard === true);
+    if (toSave.length) {
+      const save = sbService(env, "/rpc/record_wine_scores", "POST", { p_rows: toSave, p_shop: shop || result.shop || null })
+        .catch((e) => console.warn("score memory: save skipped:", e.message));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(save);
+    }
+  } catch (e) {
+    console.warn("score memory: skipped:", e.message);
   }
   record(data, true, shelfScanSummary({ ...result, shop: shop || result.shop }));
   result.photo_count = photos.length;
