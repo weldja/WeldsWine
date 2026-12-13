@@ -3578,6 +3578,22 @@ Rules:
     };
     const imageBlocks = [{ type: "image", source: { type: "base64", media_type: mimeType, data: imageBase64 } }];
     if (backImageBase64) imageBlocks.push({ type: "image", source: { type: "base64", media_type: mimeType, data: backImageBase64 } });
+    // The exact shape the answer must have. The API holds the AI to it, so the
+    // reply is always valid JSON with these fields (no more PARSE_ERROR scans).
+    const textOrNull = { anyOf: [{ type: "string" }, { type: "null" }] };
+    const LABEL_SCHEMA = {
+      type: "object",
+      additionalProperties: false,
+      required: ["name", "winery", "vintage", "country", "region", "appellation", "grape", "style", "classification", "alcohol", "vineyard", "confidence"],
+      properties: {
+        name: textOrNull, winery: textOrNull,
+        vintage: { anyOf: [{ type: "integer" }, { type: "null" }] },
+        country: textOrNull, region: textOrNull, appellation: textOrNull, grape: textOrNull,
+        style: { anyOf: [{ type: "string", enum: ["Red", "White", "Ros\xE9", "Sparkling", "Dessert", "Fortified"] }, { type: "null" }] },
+        classification: textOrNull, alcohol: textOrNull, vineyard: textOrNull,
+        confidence: { anyOf: [{ type: "string", enum: ["high", "medium", "low"] }, { type: "null" }] }
+      }
+    };
     const PROMPT = `Return ONLY a valid JSON object \u2014 no markdown, no explanation, nothing else.
 Rules:
 - Only include information clearly visible on the label \u2014 never guess
@@ -3593,7 +3609,7 @@ Return exactly:
       anthropicResp = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": anthropicKey, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 800, thinking: { type: "disabled" }, messages: [{ role: "user", content: [...imageBlocks, { type: "text", text: (backImageBase64 ? "First image = FRONT, second = BACK. Use both.\n\n" : "Examine carefully.\n\n") + PROMPT }] }] })
+        body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 800, thinking: { type: "disabled" }, output_config: { format: { type: "json_schema", schema: LABEL_SCHEMA } }, messages: [{ role: "user", content: [...imageBlocks, { type: "text", text: (backImageBase64 ? "First image = FRONT, second = BACK. Use both.\n\n" : "Examine carefully.\n\n") + PROMPT }] }] })
       });
     } catch (e) {
       recordScan(null, false, "AI unreachable");

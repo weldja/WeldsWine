@@ -4694,8 +4694,11 @@ const Scanner = (() => {
     const auth = await _authHeaders();
     if (!auth.Authorization) throw new Error('MEMBERS_ONLY');
 
-    const fB64 = strip(await resize(frontUrl));
-    const bB64 = backUrl ? strip(await resize(backUrl)) : null;
+    // 1568px on the long side: the most detail the AI uses, so small print
+    // (vintage, alcohol, appellation) stays readable. Only the copy sent for
+    // reading is this size; the photo saved with the wine is still 400px.
+    const fB64 = strip(await resize(frontUrl, 1568));
+    const bB64 = backUrl ? strip(await resize(backUrl, 1568)) : null;
 
     let resp;
     try {
