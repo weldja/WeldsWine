@@ -11023,9 +11023,9 @@ async function joinCellarViaToken(token, showErrors = true, confirmSwitch = fals
   if (!token) return 'invalid';
   const uid = _currentUser.id;
 
-  // Which cellar(s) is this person in right now? Needed so we can put things
-  // back exactly as they were if joining the new one fails.
-  const { data: currentRows, error: oe } = await _sb.from('cellar_members')
+  // Which cellar is this person in right now? Used to carry on in it if the
+  // invite can't be used. (The join itself never leaves them with no cellar.)
+  const { data: currentRows } = await _sb.from('cellar_members')
     .select('cellar_id,role').eq('user_id', uid);
   const current = currentRows || [];
   const useCurrent = async () => {
@@ -11033,87 +11033,57 @@ async function joinCellarViaToken(token, showErrors = true, confirmSwitch = fals
     window._cellarId = current[0].cellar_id; window._cellarRole = current[0].role;
     await _refreshCellarMembers(); _updateCellarPill();
   };
-  if (oe) {
-    console.error('joinCellarViaToken: could not read current membership:', oe);
-    if (showErrors) showToast('Could not check the invite link — please try it again');
-    return 'error';
+
+  // The database checks the token and does the whole move (leave the old
+  // cellar, join this one) in one step, and the browser never sees other
+  // cellars' invite tokens. See sql/2026-12-13-security-fixes.sql.
+  const callJoin = (leaveCurrent) =>
+    _sb.rpc('join_cellar', { p_token: token, p_leave_current: leaveCurrent });
+
+  // An older saved invite: ask before moving them out of a different cellar
+  let { data: res, error: je } = await callJoin(!confirmSwitch);
+  if (!je && res && res.status === 'needs_confirm') {
+    if (!confirm('You have an invite to join a shared cellar.\n\nJoin it now? You will leave your current cellar.')) {
+      await useCurrent();
+      return 'declined';
+    }
+    ({ data: res, error: je } = await callJoin(true));
   }
 
-  const { data: cellar, error: ce } = await _sb
-    .from('cellars').select('id').eq('invite_token', token).maybeSingle();
-
-  if (ce) {
-    console.error('joinCellarViaToken: invite lookup failed:', ce);
+  if (je || !res || !res.status) {
+    console.error('joinCellarViaToken: join_cellar failed:', je || res);
     if (showErrors) showToast('Could not check the invite link — please try it again');
     await useCurrent();
     return 'error';
   }
-  if (!cellar) {
+  if (res.status === 'invalid') {
     if (showErrors) showToast('Invite link not found or has expired');
-    // Fall back to existing membership
     await useCurrent();
     return 'invalid';
   }
-
-  // Check if already a member of this cellar
-  const existing = current.find(r => r.cellar_id === cellar.id);
-  if (existing) {
-    // Already in this cellar — just activate it
-    window._cellarId   = cellar.id;
-    window._cellarRole = existing.role;
+  if (res.status === 'already') {
+    // Already in this cellar: just use it
+    window._cellarId   = res.cellar_id;
+    window._cellarRole = res.role || 'member';
     await _refreshCellarMembers(); _updateCellarPill();
     return 'already';
   }
-
-  // An older saved invite, and they're in a different cellar: ask before moving them
-  if (confirmSwitch && current.length &&
-      !confirm('You have an invite to join a shared cellar.\n\nJoin it now? You will leave your current cellar.')) {
-    await useCurrent();
-    return 'declined';
-  }
-
-  // Leave any existing cellar first (single-cellar rule)
-  if (current.length) {
-    const { error: de } = await _sb.from('cellar_members').delete().eq('user_id', uid);
-    if (de) {
-      console.error('joinCellarViaToken: could not leave current cellar:', de);
-      if (showErrors) showToast('Could not join cellar — please try the link again');
-      await useCurrent();
-      return 'error';
-    }
-  }
-
-  // Join the new cellar, then confirm by re-querying
-  const { error: ie } = await _sb.from('cellar_members').insert({
-    cellar_id: cellar.id, user_id: uid, role: 'member'
-  });
-  let confirmed = null;
-  if (!ie || ie.code === '23505') {
-    const { data } = await _sb.from('cellar_members').select('cellar_id,role')
-      .eq('cellar_id', cellar.id).eq('user_id', uid).maybeSingle();
-    confirmed = data;
-  }
-  if (!confirmed) {
-    console.error('joinCellarViaToken: join failed or not confirmed in DB', ie || '');
-    // Put the person back in the cellar they were in, so they are never left with none
-    if (current.length) {
-      const { error: re } = await _sb.from('cellar_members')
-        .insert(current.map(r => ({ cellar_id: r.cellar_id, user_id: uid, role: r.role })));
-      if (re) console.error('joinCellarViaToken: could not restore previous membership:', re);
-      else await useCurrent();
-    }
+  if (res.status !== 'joined' || !res.cellar_id) {
+    console.error('joinCellarViaToken: unexpected reply:', res);
     if (showErrors) showToast('Could not join cellar — please try the link again');
+    await useCurrent();
     return 'error';
   }
 
-  console.log('[join] membership confirmed in DB for cellar=' + cellar.id.slice(0,8));
-  showToast('\u2713 You\u2019ve joined the shared cellar!');
+  const cellarId = res.cellar_id;
+  console.log('[join] membership confirmed in DB for cellar=' + cellarId.slice(0,8));
+  showToast('✓ You’ve joined the shared cellar!');
 
   // Clear the wine list saved for the cellar they just left
   try { sessionStorage.removeItem(_wineCacheKey()); sessionStorage.removeItem('wwwCache_' + uid); } catch(_) {}
-  window._cellarId   = cellar.id;
-  window._cellarRole = confirmed.role || 'member';
-  console.log('[join] cellarId set to=' + cellar.id.slice(0,8) + ' role=' + window._cellarRole);
+  window._cellarId   = cellarId;
+  window._cellarRole = res.role || 'member';
+  console.log('[join] cellarId set to=' + cellarId.slice(0,8) + ' role=' + window._cellarRole);
   await _refreshCellarMembers();
   _updateCellarPill();
   try { sessionStorage.removeItem(_wineCacheKey()); } catch(_) {}
