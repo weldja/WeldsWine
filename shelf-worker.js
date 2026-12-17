@@ -237,6 +237,110 @@ function base64Bytes(b64) {
   return Math.floor((len * 3) / 4) - pad;
 }
 
+/* ── The person's taste, from their own tasting journal ─────────
+   Read with the person's own sign-in (so row-level security applies),
+   only wines they scored themselves (scores are out of 10). Turned into
+   a few lines for the prompt: wines and grapes/regions they like and
+   don't, and what they usually pay. Wines they scored DISLIKE_AT or
+   below are also never picked (matched by name, see tasteMatch).
+   Fewer than TASTE_MIN_RATED scores, or any problem: no profile, and
+   the scan works exactly as before. */
+
+const TASTE_MIN_RATED = 3;
+const DISLIKE_AT = 5;     // a score of 5/10 or less = didn't like it
+const LIKE_AT = 7.5;      // a score of 7.5/10 or more = liked it
+
+async function loadTaste(request, userId) {
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  if (!token || !userId) return null;
+  try {
+    const me = encodeURIComponent(userId);
+    const res = await fetch(SUPABASE_URL + "/rest/v1/wines?select=name,winery,grape,region,country,style,rating,price" +
+      "&rating=not.is.null&or=(added_by.eq." + me + ",and(added_by.is.null,user_id.eq." + me + "))&order=created_at.desc&limit=1000",
+      { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token } });
+    if (!res.ok) { console.warn("taste: journal not read:", res.status); return null; }
+    const rows = (await res.json()).filter((r) => r && r.name && Number(r.rating) > 0);
+    if (rows.length < TASTE_MIN_RATED) return null;
+    return buildTaste(rows);
+  } catch (e) {
+    console.warn("taste: skipped:", e.message);
+    return null;
+  }
+}
+
+function buildTaste(rows) {
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const inName = (r, v) => v && String(r.name).toLowerCase().includes(String(v).toLowerCase());
+  const label = (r) => [r.name, r.winery && !inName(r, r.winery) ? "(" + r.winery + ")" : "",
+    [inName(r, r.grape) ? null : r.grape, inName(r, r.region || r.country) ? null : (r.region || r.country)].filter(Boolean).join(", ")]
+    .filter(Boolean).join(" ").replace(/\s+/g, " ").slice(0, 120);
+  const wines = rows.map((r) => ({ ...r, rating: Number(r.rating) }));
+  const liked = wines.filter((r) => r.rating >= LIKE_AT).sort((a, b) => b.rating - a.rating).slice(0, 12);
+  const disliked = wines.filter((r) => r.rating <= DISLIKE_AT).sort((a, b) => a.rating - b.rating).slice(0, 8);
+
+  // Grapes, regions and styles they have scored at least twice, with the average
+  const groups = (field) => {
+    const m = new Map();
+    wines.forEach((r) => {
+      const v = String(r[field] || "").trim();
+      if (!v) return;
+      const k = v.toLowerCase();
+      const g = m.get(k) || { name: v, sum: 0, n: 0 };
+      g.sum += r.rating; g.n++; m.set(k, g);
+    });
+    return [...m.values()].filter((g) => g.n >= 2).map((g) => ({ name: g.name, avg: r1(g.sum / g.n), n: g.n }));
+  };
+  const all = [...groups("grape"), ...groups("region"), ...groups("style")];
+  const fav = all.filter((g) => g.avg >= LIKE_AT).sort((a, b) => b.avg - a.avg || b.n - a.n).slice(0, 6);
+  const notFav = all.filter((g) => g.avg <= 5.5).sort((a, b) => a.avg - b.avg || b.n - a.n).slice(0, 6);
+
+  const prices = wines.map((r) => parseFloat(String(r.price || "").replace(/[^0-9.]/g, ""))).filter((p) => p >= 2 && p <= 500).sort((a, b) => a - b);
+  const mid = prices.length >= 3 ? prices[Math.floor(prices.length / 2)] : null;
+
+  const lines = [];
+  if (fav.length) lines.push("Scores highly on average: " + fav.map((g) => `${g.name} (${g.avg}/10 over ${g.n})`).join("; "));
+  if (notFav.length) lines.push("Scores low on average: " + notFav.map((g) => `${g.name} (${g.avg}/10 over ${g.n})`).join("; "));
+  if (liked.length) lines.push("Wines they loved: " + liked.map((r) => `${label(r)} ${r1(r.rating)}/10`).join("; "));
+  if (disliked.length) lines.push("Wines they did not like: " + disliked.map((r) => `${label(r)} ${r1(r.rating)}/10`).join("; "));
+  if (mid) lines.push(`They usually pay around £${mid.toFixed(2)} a bottle.`);
+  if (!lines.length) return null;
+  return {
+    text: `(${wines.length} wines scored in their journal, out of 10)\n` + lines.map((l) => "   • " + l).join("\n"),
+    dislikedTokens: wines.filter((r) => r.rating <= DISLIKE_AT).map((r) => ({ tokens: nameTokens(r.name, r.winery), rating: r.rating }))
+      .filter((d) => d.tokens.size)
+  };
+}
+
+// Words that don't help tell one wine from another (same list as shelf.html)
+const NAME_SKIP = new Set(["the", "and", "de", "du", "des", "la", "le", "les", "di", "del", "della", "da", "do", "dos", "das", "el", "et", "wine", "wines", "vin", "vino", "vinho",
+  "red", "white", "rose", "rosado", "rosato", "tinto", "blanco", "bianco", "rosso", "rouge", "blanc", "cl", "ml", "aoc", "aop", "doc", "docg", "igp", "igt", "dop",
+  "tesco", "sainsbury", "sainsburys", "asda", "aldi", "lidl", "morrisons", "waitrose", "majestic", "marks", "spencer", "coop"]);
+function nameTokens(...parts) {
+  const s = parts.filter(Boolean).join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ");
+  return new Set(s.split(" ").filter((t) => t.length > 1 && !/^\d+$/.test(t) && !NAME_SKIP.has(t)));
+}
+// Same wine by name? (The same rule as knownFor in shelf.html: most words
+// agree, and at least two, so "Malbec" alone isn't a match.)
+function tasteMatch(a, b) {
+  let both = 0;
+  a.forEach((t) => { if (b.has(t)) both++; });
+  if (!both) return false;
+  if (both === a.size && both === b.size) return true;
+  const small = Math.min(a.size, b.size), big = Math.max(a.size, b.size);
+  return both >= 2 && both / small >= 0.8 && both / big >= 0.5;
+}
+// Mark the shelf wines this person scored low before ("disliked": their score)
+function markDisliked(result, taste) {
+  if (!taste || !taste.dislikedTokens.length) return;
+  result.wines.forEach((w) => {
+    const t = nameTokens(w.name, w.producer);
+    if (!t.size) return;
+    const hit = taste.dislikedTokens.find((d) => tasteMatch(t, d.tokens));
+    if (hit) w.disliked = hit.rating;
+  });
+}
+
 /* ── The instructions given to Claude ────────────────────────── */
 
 // The colours the page can ask for, and how to name them in the prompt
@@ -263,14 +367,29 @@ function pickRules(mode, budget, priceWord) {
    - Pick the wines that give the most quality per pound. Best value is NOT the lowest price.`;
 }
 
-function buildPrompt(photoCount, hasLoyaltyCard, shop, want, mode, budget) {
+// What the AI is told about the person's own taste (task 5)
+function tasteRules(taste, mode) {
+  if (!taste) return "";
+  return `
+   - This person keeps a tasting journal. What it shows about their taste:
+${taste.text}
+   - Use their taste to choose between wines that are close: between wines within about 1 point of each other for ${mode === "treat" ? "quality" : "value"}, prefer the one that suits their taste (a grape, region or style they score highly, or a wine like ones they loved). Do not pick a much weaker wine just because it suits their taste.
+   - Never pick a wine they did not like (listed above), or the same wine from another vintage. Be wary of a grape, region or style they score low on average.
+   - Their taste must NOT change any quality_score or value_score: those are your fair judgement of the wine and its price, the same for everyone.
+   - When their taste helped decide a pick, say so briefly in its reason, for example "you score Ribera del Duero highly". Only say they have had a wine if it is listed above.`;
+}
+
+function buildPrompt(photoCount, hasLoyaltyCard, shop, want, mode, budget, taste) {
   const w = WANT_WORDS[want];   // undefined means any colour
   const priceWord = hasLoyaltyCard ? "loyalty price (or normal price if there is no loyalty price)" : "normal price";
   const colourRule = w ? `
    - IMPORTANT: the person only wants a ${w} wine today. Your picks and your poor-value wines must ALL be ${w} wines ("style": "${w === "rosé" ? "Rosé" : w[0].toUpperCase() + w.slice(1)}"). Do not pick any other style, and do not pick a wine if you cannot tell whether it is ${w}. If no ${w} wine has a readable price, leave "picks" empty.
    - Still list EVERY wine on the shelf in "wines", whatever its colour, and still give every wine a quality score and a value score.` : "";
   const pickHeading = mode === "treat" ? "Pick the best wine for a treat." : mode === "budget" ? `Pick the best value within the budget of £${budget}.` : "Pick the best value.";
-  const scoreOrderRule = mode === "value"
+  const scoreOrderRule = mode === "value" && taste
+    ? `
+   - Your picks must be among the highest value scores on the shelf, best first; only the person's taste (task 5) may put a wine ahead of one with a value score at most 1 point higher. Your poor-value wines must have the lowest scores.`
+    : mode === "value"
     ? `
    - Your picks must have the highest value scores on the shelf, in order: pick 1 the highest, then pick 2, then pick 3. Your poor-value wines must have the lowest scores.`
     : `
@@ -320,7 +439,7 @@ YOUR TASKS
    - Choose up to 3 picks, best first, each with a short reason (1 or 2 plain sentences, British English, no hype) that says why the wine is good, not just that it is cheap. Mention it if the price is worth double-checking.
    - Also list up to 3 wines that are poor value (for example, paying for a brand name), each with a short reason.
    - If you are not familiar with a wine, say so honestly in the reason rather than inventing facts about it.
-   - In reasons, call a card-only price by its scheme's name (for example "the Clubcard price" or "the Nectar price") and an offer that everyone gets "the offer price". Never call an offer price a loyalty price.${colourRule}
+   - In reasons, call a card-only price by its scheme's name (for example "the Clubcard price" or "the Nectar price") and an offer that everyone gets "the offer price". Never call an offer price a loyalty price.${tasteRules(taste, mode)}${colourRule}
 
 6. Give every wine a value score.
    - "value_score" is a whole number from 1 to 10 for how good value the wine is at the price YOU would pay here, judged as quality for the money: 10 = outstanding value, 7 = good value, 5 = fair, 3 = poor, 1 = very poor value. A cheap, ordinary wine is fair value at best, not good value.${scoreOrderRule}
@@ -415,7 +534,7 @@ function cleanLocation(loc, photoCount) {
   return { photo, x: r(x), y: r(y), w: r(w), h: r(h) };
 }
 
-function cleanResult(raw, photoCount, want, mode, budget, loyaltyCard) {
+function cleanResult(raw, photoCount, want, mode, budget, loyaltyCard, taste) {
   const overview = parseInt(raw.overview_photo, 10);
   const out = {
     shop: str(raw.shop, 60), summary: str(raw.summary, 400),
@@ -471,6 +590,8 @@ function cleanResult(raw, photoCount, want, mode, budget, loyaltyCard) {
       note: str(w.note, 200)
     });
   });
+  // Wines this person scored low in their journal are never picked
+  markDisliked(out, taste);
   const known = new Set(out.wines.map((w) => w.id));
   const used = new Set();
   // Keep only known wines, each wine once (and never both a pick and poor value)
@@ -487,7 +608,7 @@ function cleanResult(raw, photoCount, want, mode, budget, loyaltyCard) {
   // Quality floor: picks must score at least QUALITY_FLOOR for quality,
   // unless no wine that could be picked (right colour, readable price,
   // within budget) reaches it, in which case there is no floor.
-  const couldPick = out.wines.filter((w) => w.price && !wrongColour(w.id) && !overBudget(w.id));
+  const couldPick = out.wines.filter((w) => w.price && !wrongColour(w.id) && !overBudget(w.id) && !w.disliked);
   const floorOn = couldPick.some((w) => w.quality_score >= QUALITY_FLOOR);
   const belowFloor = (id) => floorOn && !(byId.get(id).quality_score >= QUALITY_FLOOR);
   const cleanList = (list, max, isPicks) => {
@@ -496,7 +617,7 @@ function cleanResult(raw, photoCount, want, mode, budget, loyaltyCard) {
       if (outList.length >= max) break;
       const id = p && String(p.wine_id);
       if (!id || !known.has(id) || used.has(id) || wrongColour(id)) continue;
-      if (isPicks && (overBudget(id) || belowFloor(id))) continue;
+      if (isPicks && (overBudget(id) || belowFloor(id) || byId.get(id).disliked)) continue;
       used.add(id);
       outList.push({ wine_id: id, reason: str(p.reason, 400) || "" });
     }
@@ -555,7 +676,7 @@ function scoreKey(w) {
 function picksByScores(result, mode, budget, want, loyaltyCard) {
   const pay = (w) => (loyaltyCard && w.loyalty_price) || w.price;
   const poor = new Set(result.poor_value.map((p) => p.wine_id));
-  let c = result.wines.filter((w) => pay(w) && !poor.has(w.id)
+  let c = result.wines.filter((w) => pay(w) && !poor.has(w.id) && !w.disliked
     && (!want || styleKey(w.style) === want)
     && (mode !== "budget" || !budget || pay(w) <= budget));
   if (c.some((w) => (w.quality_score || 0) >= QUALITY_FLOOR)) c = c.filter((w) => (w.quality_score || 0) >= QUALITY_FLOOR);
@@ -625,6 +746,8 @@ async function handleScan(request, env, ctx) {
 
   const caller = await checkCaller(request);
   if (caller.error) return reply(request, caller.status, { error: caller.error });
+  // The person's taste from their journal, read while the photos are checked
+  const tastePromise = loadTaste(request, caller.user.id);
 
   let body;
   try { body = await request.json(); }
@@ -653,7 +776,8 @@ async function handleScan(request, env, ctx) {
   const budgetNum = Number(body.budget);
   const budget = mode === "budget" && budgetNum >= 3 && budgetNum <= 500 ? Math.round(budgetNum * 100) / 100 : null;
   if (mode === "budget" && !budget) mode = "value";   // no sensible budget given
-  content.push({ type: "text", text: buildPrompt(photos.length, body.loyaltyCard === true, shop, want, mode, budget) });
+  const taste = await tastePromise;
+  content.push({ type: "text", text: buildPrompt(photos.length, body.loyaltyCard === true, shop, want, mode, budget, taste) });
 
   // Within this person's monthly shelf-scan limit?
   const claim = await claimUsage(env, caller.user.id, "shelf", request);
@@ -717,7 +841,7 @@ async function handleScan(request, env, ctx) {
 
   let result;
   try {
-    result = cleanResult(parsed, photos.length, want, mode, budget, body.loyaltyCard === true);
+    result = cleanResult(parsed, photos.length, want, mode, budget, body.loyaltyCard === true, taste);
   } catch (e) {
     record(data, false, "Couldn't tidy the AI's answer");
     throw e;
@@ -743,6 +867,8 @@ async function handleScan(request, env, ctx) {
   result.mode = mode;
   result.budget = budget;
   result.scanned_at = new Date().toISOString();
+  // The picks took the person's journal into account (the page says so)
+  result.taste_used = !!taste;
   // So the page can let the person rate this scan (rate_scan in supabase-scan-feedback.sql).
   // null when usage tracking isn't set up; the page then just doesn't ask.
   result.scan_id = claim.id || null;
@@ -784,7 +910,7 @@ async function recordReasons(env, userId, data, ok) {
   }
 }
 
-function buildReasonsPrompt(wines, mode, budget, want, hasLoyaltyCard, shop) {
+function buildReasonsPrompt(wines, mode, budget, want, hasLoyaltyCard, shop, taste) {
   const w = WANT_WORDS[want];
   const what = mode === "treat"
     ? "a treat: the best wine on the shelf for a special occasion. Each reason should say what makes the wine special. Price matters only a little."
@@ -798,7 +924,10 @@ They ${hasLoyaltyCard ? "have" : "do not have"} a loyalty card, so the price the
 The picks (quality_score and value_score are out of 10; "confidence" is how sure the price reading is):
 ${list}
 
-For EACH pick, write a short reason: 1 or 2 plain sentences, British English, no hype. Base it on what you know about the wine, its producer, region and grape. If you are not familiar with a wine, say so honestly rather than inventing facts. If its confidence is "low" or it has a note, say the price is worth double-checking.
+For EACH pick, write a short reason: 1 or 2 plain sentences, British English, no hype. Base it on what you know about the wine, its producer, region and grape. If you are not familiar with a wine, say so honestly rather than inventing facts. If its confidence is "low" or it has a note, say the price is worth double-checking.${taste ? `
+They keep a tasting journal. What it shows about their taste:
+${taste.text}
+If a pick suits their taste (a grape, region or style they score highly, or a wine like ones they loved), say so briefly, for example "you score Ribera del Duero highly". Only say they have had a wine if it is listed above.` : ""}
 "loyalty_price" is a price only for loyalty-card holders: call it by the scheme's name (for example "the Clubcard price")${shop && /aldi/i.test(shop) ? ", or \"the offer price\" here, because Aldi has no loyalty card" : ""}. If a note mentions an offer (for example "25% off"), call that price "the offer price". Never call an offer price a loyalty price.
 
 Return ONLY a valid JSON object, no markdown fences, in this shape:
@@ -836,7 +965,8 @@ async function handleReasons(request, env, ctx) {
   } : null).filter((w) => w && w.id && w.name);
   if (!wines.length) return reply(request, 400, { error: "NO_WINES" });
 
-  if ((await recentReasonCalls(env, caller.user.id)) >= REASONS_PER_HOUR) return reply(request, 429, { error: "TOO_MANY_REPICKS" });
+  const [recent, taste] = await Promise.all([recentReasonCalls(env, caller.user.id), loadTaste(request, caller.user.id)]);
+  if (recent >= REASONS_PER_HOUR) return reply(request, 429, { error: "TOO_MANY_REPICKS" });
 
   let res;
   try {
@@ -845,7 +975,7 @@ async function handleReasons(request, env, ctx) {
       headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-beta": "server-side-fallback-2026-07-01" },
       // A short writing job, so low effort keeps it to a few seconds
       body: JSON.stringify({ model: REASONS_MODEL, max_tokens: 4000, output_config: { effort: "low" }, fallbacks: "default",
-        messages: [{ role: "user", content: buildReasonsPrompt(wines, mode, budget, want, loyaltyCard, shop) }] })
+        messages: [{ role: "user", content: buildReasonsPrompt(wines, mode, budget, want, loyaltyCard, shop, taste) }] })
     });
   } catch (e) {
     return reply(request, 502, { error: "AI_UNREACHABLE" });

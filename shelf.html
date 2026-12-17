@@ -1302,7 +1302,8 @@ function ensureScanView() {
 // The best few wines for this view, chosen from the scores (same rules as the AI was given)
 function localPicks(mode, budget, want) {
   const poorIds = new Set((result.scan.poor || []).map(p => p.wine_id));
-  let c = result.wines.filter(w => payPrice(w) && !poorIds.has(w.id)
+  // w.disliked: a wine you scored 5/10 or less in your journal (set by the worker)
+  let c = result.wines.filter(w => payPrice(w) && !poorIds.has(w.id) && !w.disliked
     && (!want || styleKey(w.style) === want)
     && (mode !== 'budget' || payPrice(w) <= budget));
   // Quality floor: a cheap but dull wine shouldn't win if better ones are there
@@ -1425,6 +1426,11 @@ function renderResults(keepSelection) {
   if (noPrice) chips.appendChild(el('span', 'chip', noPrice + ' with no price visible'));
   const knownCount = wines.filter(w => knownFor(w)).length;
   if (knownCount) chips.appendChild(el('span', 'known', knownCount + (knownCount === 1 ? ' wine' : ' wines') + ' from your cellar'));
+  if (r.taste_used) {
+    const t = el('span', 'chip', 'Picks suit your taste');
+    t.title = 'Your journal scores helped choose between close picks. Wines you scored 5/10 or less are never picked.';
+    chips.appendChild(t);
+  }
   sum.appendChild(chips);
   // Say plainly what the scores are, so they aren't taken for tasting notes
   const ai = el('p', 'small ai-note');
