@@ -1219,8 +1219,11 @@ function trim_words(text, max = 155) {
 }
 __name(trim_words, "trim_words");
 
+// Search results show the description under the title. Leading with our score
+// ("Our score: 7/10.") gives people a reason to click rather than a generic summary.
 function wine_meta_desc(w, enrich) {
-  if (enrich && enrich.summary) return esc(trim_words(enrich.summary));
+  const score = w.rating != null ? `Our score: ${w.rating}/10. ` : "";
+  if (enrich && enrich.summary) return esc(trim_words(score + enrich.summary));
   const parts = [w.winery, w.name, w.vintage].filter(Boolean).join(" ");
   const extra = [w.grape, w.region, w.country].filter(Boolean).join(", ");
   const r = w.rating != null ? ` Rated ${w.rating}/10.` : "";
@@ -1670,7 +1673,7 @@ function render_wine_page(w, enrich, extra = {}) {
 
   return `<!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>${title}${w.rating != null ? " Review" : ""} — Welds Wine Wisdoms</title>
+<title>${title}${w.rating != null ? ` Review: ${esc(String(w.rating))}/10` : ""} | Welds Wine Wisdoms</title>
 <meta name="description" content="${desc}"/>
 <meta name="robots" content="${wine_is_indexable(w, wine_has_intel(enrich)) ? "index, follow" : "noindex, follow"}"/>
 <link rel="canonical" href="${esc(pageUrl)}"/>
