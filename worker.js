@@ -2142,6 +2142,28 @@ var worker_default = {
 
     if (wineMatch && request.method === "GET") {
       if (!wineIdFromPath) return new Response(render_404(), { status: 404, headers: htmlHeaders });
+      // EDGE CACHE (Supabase Disk IO): crawlers and visitors opened these pages ~1,500
+      // times, and each visit read wines + wine_enrichments with the service key. The
+      // page is the same for everyone (it never reads cookies, the Authorization header
+      // or anything personal), so the finished page (or its 301 redirect) is kept in
+      // Cloudflare's cache for an hour, keyed on the full address.
+      // Trade-off: an edited wine can take up to an hour to show on its public page.
+      const pageCache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+      const pageCacheKey = pageCache ? new Request(url.href, { method: "GET" }) : null;
+      if (pageCacheKey) {
+        try {
+          const hit = await pageCache.match(pageCacheKey);
+          if (hit) return hit;
+        } catch (e) { console.warn("wine page: cache read failed:", e.message); }
+      }
+      const cachePage = (resp) => {
+        if (pageCacheKey && (resp.status === 200 || resp.status === 301)) {
+          resp.headers.set("Cache-Control", "public, max-age=3600, s-maxage=3600");
+          const put = pageCache.put(pageCacheKey, resp.clone()).catch((e) => console.warn("wine page: cache write failed:", e.message));
+          if (ctx && ctx.waitUntil) ctx.waitUntil(put);
+        }
+        return resp;
+      };
       try {
         const encId = encodeURIComponent(wineIdFromPath);
         // Started now, used below: the duplicate check and the "similar wines" links.
@@ -2166,7 +2188,7 @@ var worker_default = {
         // A permanent (301) redirect tells Google to move the page's ranking to the new address.
         const canonical = new URL(wine_url(w));
         if (canonical.pathname !== url.pathname) {
-          return new Response(null, { status: 301, headers: { "Location": canonical.href + url.search, "Cache-Control": "public, max-age=3600" } });
+          return cachePage(new Response(null, { status: 301, headers: { "Location": canonical.href + url.search, "Cache-Control": "public, max-age=3600" } }));
         }
         const enrich = (enrichRows && enrichRows.length) ? enrichRows[0] : null;
         const extra = {};
@@ -2185,7 +2207,7 @@ var worker_default = {
             if (count >= HUB_MIN_WINES) extra.grapeHub = { name: firstGrape, url: hub_url("grape", firstGrape), count };
           }
         }
-        return new Response(render_wine_page(w, enrich, extra), { status: 200, headers: htmlHeaders });
+        return cachePage(new Response(render_wine_page(w, enrich, extra), { status: 200, headers: { ...htmlHeaders } }));
       } catch (e) {
         console.error("public wine page error:", e.message);
         return new Response(render_404(), { status: 500, headers: htmlHeaders });

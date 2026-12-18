@@ -7433,8 +7433,14 @@ async function handleSave(e) {
   const id=document.getElementById('wineId').value||generateId();
 
   // Compress photos to ~400px before storing (prevents localStorage quota errors)
-  const storedFront = await compressForStorage(currentPhotoFront);
-  const storedBack  = await compressForStorage(currentPhotoBack);
+  // A photo left untouched in an edit is kept as loaded: re-compressing it made
+  // slightly different bytes every time, so each edit re-sent both photos.
+  const editingWine = wines.find(w => w.id === id);
+  const keptPhoto = (cur, loaded) => !!(editingWine && cur && cur === loaded);
+  const storedFront = keptPhoto(currentPhotoFront, editingWine && (editingWine.photoFront || editingWine.photo))
+    ? currentPhotoFront : await compressForStorage(currentPhotoFront);
+  const storedBack  = keptPhoto(currentPhotoBack, editingWine && editingWine.photoBack)
+    ? currentPhotoBack : await compressForStorage(currentPhotoBack);
 
   const entry={
     id, name,
@@ -8932,6 +8938,7 @@ async function loadWinesFromDB(cacheKey) {
       addedBy:      row.added_by  || row.user_id || null,
       formerMember: row.former_member_name || null, // set when the person who added it was deleted
       userId:       row.user_id   || null,
+      cellarId:     row.cellar_id || null, // so saveWineToDB only sends cellar_id when it really changes
       isFavourite:  row.is_favourite || false,
       buyAgain:     row.buy_again    || false,
       photoFront:   photoMap[row.id]?.photo_front || null,
@@ -9221,6 +9228,56 @@ async function saveWineToDB(entry) {
   };
   // Bottle count from the form's − 1 + control (other save paths leave it untouched)
   if (entry.bottleCount != null) row.bottle_count = Math.max(1, parseInt(entry.bottleCount, 10) || 1);
+
+  // Fire-and-forget: enrich wine in background (no delay).
+  // Pass the wine itself: a brand-new wine isn't in the wines list yet at this
+  // point, so looking it up by id would find nothing and the research would
+  // silently never start.
+  // Already holding this wine's research? Then /enrich would only hand back the
+  // same saved copy (a service-key read of wine_enrichments), so it is skipped.
+  const startEnrichment = () => { if (Scanner.hasUrl() && !_intelCache[row.id]) fireEnrichment(row.id, entry); };
+
+  // EDIT of a wine already loaded: send only the columns that changed, and make no
+  // database call at all if nothing did. The full upsert rewrote every column on
+  // each save (photos, added_by, user_id, cellar_id...). user_id and added_by are
+  // never sent in an update: who added a wine does not change.
+  const existing = wines.find(w => w.id === row.id);
+  if (existing) {
+    const before = {
+      name: existing.name, winery: existing.winery, vintage: existing.vintage,
+      country: existing.country, region: existing.region, grape: existing.grape,
+      style: existing.style, price: existing.price, purchased_from: existing.purchasedFrom,
+      date_tasted: existing.dateTasted, notes: existing.notes, rating: existing.rating,
+      is_favourite: !!existing.isFavourite, buy_again: !!existing.buyAgain,
+      photo_front: existing.photoFront || existing.photo || null, photo_back: existing.photoBack || null,
+      loc_lat: existing.locLat, loc_lng: existing.locLng, loc_label: existing.locLabel,
+      shared_by: existing.sharedBy || null, bottle_count: existing.bottleCount,
+      cellar_id: existing.cellarId || null
+    };
+    // null, undefined and '' all mean "empty"; numbers and strings compare as text
+    const norm = v => (v == null || v === '') ? '' : String(v);
+    const changes = {};
+    for (const col of Object.keys(before)) {
+      if (!(col in row)) continue;                               // e.g. bottle_count not on this form
+      if (col === 'cellar_id' && !row.cellar_id) continue;       // never clear a wine's cellar
+      if (norm(row[col]) !== norm(before[col])) changes[col] = row[col];
+    }
+    if (!Object.keys(changes).length) { startEnrichment(); return true; }
+    // .select('id') so an edit the database refuses (0 rows updated) still shows as failed
+    const { data, error } = await _sb.from('wines').update(changes).eq('id', row.id).select('id');
+    if (error || !data || !data.length) {
+      console.error('saveWineToDB FAILED (update)', error ? {
+        code: error.code, message: error.message, details: error.details,
+        hint: error.hint, status: error.status, row_id: row.id, columns: Object.keys(changes)
+      } : { row_id: row.id, reason: 'no row updated', columns: Object.keys(changes) });
+      return false;
+    }
+    if (changes.cellar_id) existing.cellarId = changes.cellar_id;
+    startEnrichment();
+    return true;
+  }
+
+  // NEW wine (or one not in the loaded list): unchanged full upsert
   const { error } = await _sb.from('wines').upsert(row, { onConflict: 'id' });
   if (error) {
     console.error('saveWineToDB FAILED', {
@@ -9230,11 +9287,7 @@ async function saveWineToDB(entry) {
     });
     return false;
   }
-  // Fire-and-forget: enrich wine in background (no delay).
-  // Pass the wine itself: a brand-new wine isn't in the wines list yet at this
-  // point, so looking it up by id would find nothing and the research would
-  // silently never start.
-  if (Scanner.hasUrl()) fireEnrichment(row.id, entry);
+  startEnrichment();
   return true;
 }
 
@@ -10790,7 +10843,10 @@ async function _bootstrapInner() {
   if (memberships && memberships.length > 0) {
     const pick = memberships[0];
     window._cellarId = pick.cellar_id; window._cellarRole = pick.role;
-    _backfillExistingWines();   // wines saved before they had a cellar join this one (background)
+    // No backfill here: it ran an UPDATE on wines on every app load (most of the
+    // UPDATEs in pg_stat_statements), almost always matching nothing. Wines load by
+    // user_id, so a missing cellar_id never hides a wine; any stragglers are fixed
+    // by a one-off SQL update instead. (A new cellar still backfills once, below.)
     await _refreshCellarMembers(); _updateCellarPill();
     setTimeout(_subscribeRealtime, 500);
     return;
