@@ -13,6 +13,9 @@
                    rose), and then the picks only come from that colour.
      GET  /health  Says "ok" — handy to check it is deployed.
 
+   After each scan it also keeps the top 3 picks, the shop and the
+   scores in shelf_picks (sql/run-in-order/7-shelf-picks.sql).
+
    Setup (secrets: Cloudflare → this worker → Settings → Variables
    and Secrets → Add → type "Secret"):
      ANTHROPIC_API_KEY     your Claude API key
@@ -125,12 +128,13 @@ const AI_PRICES = {
 };
 const WEB_SEARCH_PRICE = 0.01;
 
-async function sbService(env, path, method, body) {
+// prefer: "return=minimal" when nothing needs to come back (a smaller, quicker write)
+async function sbService(env, path, method, body, prefer = "return=representation") {
   const key = env && env.SUPABASE_SERVICE_KEY;
   if (!key) throw new Error("SUPABASE_SERVICE_KEY not set on the shelf worker");
   const res = await fetch(SUPABASE_URL + "/rest/v1" + path, {
     method,
-    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation" },
+    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: prefer },
     body: body ? JSON.stringify(body) : undefined
   });
   if (!res.ok) throw new Error("Supabase " + res.status + ": " + (await res.text().catch(() => "")).slice(0, 200));
@@ -738,6 +742,58 @@ async function applyScoreMemory(env, result, mode, budget, want, loyaltyCard) {
   return toSave;
 }
 
+/* ── Picks log (sql/run-in-order/7-shelf-picks.sql) ─────────────
+   After each successful scan, one small row goes into shelf_picks: the
+   shop, what was asked for, and the top 3 picks with their prices,
+   scores and reasons. No photos and nothing about the person; the row
+   is linked only to the scan's api_usage record. Saved after the reply
+   has gone back (ctx.waitUntil), so it adds no waiting, and any problem
+   (for example the table not created yet) is only logged. */
+
+function picksRecord(result, scanId) {
+  const byId = new Map(result.wines.map((w) => [w.id, w]));
+  const picks = [];
+  result.picks.forEach((p) => {
+    const w = byId.get(p.wine_id);
+    if (!w || picks.length >= 3) return;
+    picks.push({
+      rank: picks.length + 1,
+      key: scoreKey(w),
+      name: w.name, producer: w.producer, style: w.style, grape: w.grape,
+      region: w.region, country: w.country, vintage: w.vintage,
+      price: w.price, loyalty_price: w.loyalty_price,
+      quality_score: w.quality_score, value_score: w.value_score,
+      confidence: w.confidence, from_memory: !!w.score_from_memory,
+      note: w.note,
+      // Empty when the reason is still being written (pending): see applyScoreMemory
+      reason: p.reason || null
+    });
+  });
+  return {
+    scan_id: scanId,
+    shop: result.shop || null,
+    shop_guessed: !!result.shop_guessed,
+    mode: result.mode,
+    want: result.want,
+    budget: result.budget,
+    loyalty_card: !!result.loyalty_card,
+    taste_used: !!result.taste_used,
+    wine_count: Math.min(result.wines.length, 32767),
+    priced_count: Math.min(result.wines.filter((w) => w.price).length, 32767),
+    summary: result.summary,
+    picks
+  };
+}
+
+function savePicks(env, ctx, result, scanId) {
+  // Only when usage tracking is on (the row hangs off the scan's record) and there is something to keep
+  if (!scanId || !(env && env.SUPABASE_SERVICE_KEY) || !result.wines.length) return;
+  const p = sbService(env, "/shelf_picks?on_conflict=scan_id", "POST", picksRecord(result, scanId),
+    "return=minimal,resolution=ignore-duplicates")
+    .catch((e) => console.warn("picks log: not saved (run 7-shelf-picks.sql?):", e.message));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(p);
+}
+
 /* ── The scan itself ─────────────────────────────────────────── */
 
 async function handleScan(request, env, ctx) {
@@ -872,6 +928,8 @@ async function handleScan(request, env, ctx) {
   // So the page can let the person rate this scan (rate_scan in supabase-scan-feedback.sql).
   // null when usage tracking isn't set up; the page then just doesn't ask.
   result.scan_id = claim.id || null;
+  // Keep the top 3 picks for the picks log (after the reply, never blocks it)
+  savePicks(env, ctx, result, result.scan_id);
   return reply(request, 200, result);
 }
 

@@ -1411,6 +1411,7 @@ function renderResults(keepSelection) {
     result.shop_guessed = false;
     saveResult();
     renderResults();
+    sendShopCorrection(result.shop);
   });
   shopLine.appendChild(shopSel);
   sum.appendChild(shopLine);
@@ -1549,6 +1550,20 @@ async function sendRating(verdict, note) {
   } catch (e) {
     console.warn('[shelf] rating not saved:', e && e.message);
     return false;
+  }
+}
+
+// ── Shop correction ──────────────────────────────────────────
+// When the shop is put right on the results page, the picks log
+// (shelf_picks, sql/run-in-order/7-shelf-picks.sql) is corrected too,
+// so it records the right shop. Best effort: never blocks or warns.
+async function sendShopCorrection(shop) {
+  if (!result || !result.scan_id || !sb) return;
+  try {
+    const { error } = await sb.rpc('correct_scan_shop', { p_scan: result.scan_id, p_shop: shop || null });
+    if (error) throw error;
+  } catch (e) {
+    console.warn('[shelf] shop correction not saved:', e && e.message);
   }
 }
 
