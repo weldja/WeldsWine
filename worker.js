@@ -1208,12 +1208,23 @@ __name(adminActivity, "adminActivity");
 function esc(s) { return (s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 __name(esc, "esc");
 
+// Shorten text to about `max` characters, ending on a whole word with "…",
+// so Google never shows a description cut off in the middle of a word.
+function trim_words(text, max = 155) {
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return (space > 60 ? cut.slice(0, space) : cut).replace(/[\s,.;:–—-]+$/, "") + "…";
+}
+__name(trim_words, "trim_words");
+
 function wine_meta_desc(w, enrich) {
-  if (enrich && enrich.summary) return esc(enrich.summary.slice(0, 160));
+  if (enrich && enrich.summary) return esc(trim_words(enrich.summary));
   const parts = [w.winery, w.name, w.vintage].filter(Boolean).join(" ");
   const extra = [w.grape, w.region, w.country].filter(Boolean).join(", ");
   const r = w.rating != null ? ` Rated ${w.rating}/10.` : "";
-  return esc((parts + (extra ? " — " + extra : "") + "." + r).slice(0, 160));
+  return esc(trim_words(parts + (extra ? " — " + extra : "") + "." + r));
 }
 __name(wine_meta_desc, "wine_meta_desc");
 
@@ -1460,10 +1471,135 @@ function wine_is_indexable(w, hasIntel) {
 }
 __name(wine_is_indexable, "wine_is_indexable");
 
-function render_wine_page(w, enrich) {
+/* ── The same wine tasted more than once ───────────────────────
+   When the same wine (same producer, name and vintage) has been scanned
+   twice, it gets two pages with near-identical content. Google then picks
+   one itself, or indexes neither ("Duplicate" or "Crawled – currently not
+   indexed"). So one entry is chosen as the MAIN page and the others point
+   their canonical tag at it and are left out of the sitemap.
+   Nothing is deleted: every entry keeps its own page for visitors.
+   Different vintages are different wines, so they stay separate.          */
+
+// Wines that share this key are the same wine. It is the same text as the
+// wine's address (e.g. "louis-jadot-couvent-des-jacobins-2023").
+function wine_dedupe_key(w) {
+  if (!String(w.name || "").trim()) return null;
+  return slugify(wine_plain_name(w)) || null;
+}
+__name(wine_dedupe_key, "wine_dedupe_key");
+
+// For each group of duplicates, the entry that should be the main page:
+// one Google would index (rated, with real words on it) first, then the
+// oldest, so the main page stays the same over time.
+// intelIds: Set of wine ids with a Wine Intel write-up, or null if unknown.
+function wine_primaries(wines, intelIds) {
+  const rank = (w) => [
+    wine_is_indexable(w, intelIds ? intelIds.has(String(w.id)) : false) ? 0 : 1,
+    String(w.created_at || ""),
+    String(w.id || "")
+  ];
+  const better = (a, b) => {   // true if a should be the main page rather than b
+    const ra = rank(a), rb = rank(b);
+    for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] < rb[i];
+    return false;
+  };
+  const best = new Map();
+  for (const w of wines) {
+    const key = wine_dedupe_key(w);
+    if (!key) continue;
+    const current = best.get(key);
+    if (!current || better(w, current)) best.set(key, w);
+  }
+  return best;
+}
+__name(wine_primaries, "wine_primaries");
+
+// True if this wine is the main page for its group (or has no duplicates)
+function wine_is_primary(w, primaries) {
+  const key = wine_dedupe_key(w);
+  const main = key ? primaries.get(key) : null;
+  return !main || String(main.id) === String(w.id);
+}
+__name(wine_is_primary, "wine_is_primary");
+
+// Up to `max` other wines to suggest on a wine page: same grape first, then the
+// same region, then the same country; best rated first. Only main pages, and only
+// pages Google is allowed to index, so the links help Google find good pages.
+function related_wines(w, wines, intelIds, primaries, max = 6) {
+  const selfKey = wine_dedupe_key(w);
+  const grapes = new Set(wine_grapes(w).map(slugify).filter(Boolean));
+  const region = slugify(wine_main_region(w));
+  const country = slugify(w.country);
+  const scored = [];
+  for (const x of wines) {
+    if (String(x.id) === String(w.id)) continue;
+    if (selfKey && wine_dedupe_key(x) === selfKey) continue;          // the same wine again
+    if (!wine_is_primary(x, primaries)) continue;
+    if (intelIds && !wine_is_indexable(x, intelIds.has(String(x.id)))) continue;
+    let score = 0;
+    if (wine_grapes(x).some(g => grapes.has(slugify(g)))) score += 3;
+    if (region && slugify(wine_main_region(x)) === region) score += 2;
+    if (country && slugify(x.country) === country) score += 1;
+    if (score > 0) scored.push({ x, score });
+  }
+  scored.sort((a, b) => b.score - a.score
+    || (Number(b.x.rating) || 0) - (Number(a.x.rating) || 0)
+    || String(b.x.created_at || "").localeCompare(String(a.x.created_at || "")));
+  return scored.slice(0, max).map(s => s.x);
+}
+__name(related_wines, "related_wines");
+
+/* All rated wines in the public cellar (no photos, so a small read), plus the
+   ids of wines with a Wine Intel write-up. Used by the sitemap and by every
+   wine page (for the duplicate check and the "similar wines" links).
+   Kept in Cloudflare's edge cache for PUBLIC_INDEX_TTL seconds, so busy
+   pages don't each read the database (kinder to the Supabase Disk IO budget).
+   A newly added wine can take up to that long to appear in the suggestions.  */
+const PUBLIC_INDEX_TTL = 600;
+const PUBLIC_INDEX_FIELDS = "id,name,winery,vintage,created_at,grape,region,country,rating,notes";
+
+async function load_public_wine_index(env, ctx, cellarId) {
+  const cache = (typeof caches !== "undefined" && caches.default) ? caches.default : null;
+  const cacheKey = cache ? new Request(APP_URL + "/__public-wine-index/v1") : null;
+  if (cacheKey) {
+    try {
+      const hit = await cache.match(cacheKey);
+      if (hit) {
+        const d = await hit.json();
+        if (d && Array.isArray(d.wines)) return { wines: d.wines, intelIds: Array.isArray(d.intelIds) ? new Set(d.intelIds) : null };
+      }
+    } catch (e) { console.warn("wine index: cache read failed:", e.message); }
+  }
+  const [wines, intelRows] = await Promise.all([
+    sb_fetch(env,
+      "/wines?cellar_id=eq." + encodeURIComponent(cellarId) + "&rating=not.is.null&select=" + PUBLIC_INDEX_FIELDS + "&order=created_at.desc",
+      { prefer: "return=representation" }),
+    // Just the ids of wines with a Wine Intel write-up (small read). null if it fails.
+    sbAll(env, "/wine_enrichments?select=wine_id&or=(summary.not.is.null,tasting_notes.not.is.null)", 5)
+      .catch((e) => { console.warn("wine index: intel lookup failed:", e.message); return null; })
+  ]);
+  const list = Array.isArray(wines) ? wines : [];
+  const ids = Array.isArray(intelRows) ? intelRows.map(r => String(r.wine_id)) : null;
+  // Only a complete answer is cached, so a passing hiccup isn't remembered for 10 minutes
+  if (cacheKey && ids) {
+    const put = cache.put(cacheKey, new Response(JSON.stringify({ wines: list, intelIds: ids }), {
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + PUBLIC_INDEX_TTL }
+    })).catch((e) => console.warn("wine index: cache write failed:", e.message));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(put);
+  }
+  return { wines: list, intelIds: ids ? new Set(ids) : null };
+}
+__name(load_public_wine_index, "load_public_wine_index");
+
+// extra (all optional, from the public wine index):
+//   primary: the main entry if this wine has been tasted more than once
+//   related: other wines to suggest;  grapeHub: { name, url, count } for an "all X wines" link
+function render_wine_page(w, enrich, extra = {}) {
   const title = wine_title(w);
   const desc = wine_meta_desc(w, enrich);
-  const pageUrl = wine_url(w);
+  // A duplicate entry points Google at the main entry's page instead of its own
+  const primary = (extra.primary && String(extra.primary.id) !== String(w.id)) ? extra.primary : null;
+  const pageUrl = wine_url(primary || w);
   const accent = style_colour(w.style);
   const frontUrl = wine_photo_url(w, "front");
   const backUrl = wine_photo_url(w, "back");
@@ -1498,13 +1634,39 @@ function render_wine_page(w, enrich) {
   const ratingHtml = w.rating != null ? `<div class="rating"><span class="rating-num">${w.rating}</span><span class="rating-of">/10</span></div>` : "";
   const notesHtml = w.notes ? `<div class="notes"><h2>Tasting Notes</h2><p>${esc(w.notes)}</p></div>` : "";
   const intelHtml = render_intel(enrich);
-  const schema = JSON.stringify({
+  // Product markup only when there is a rating: Google rejects a Product with no
+  // review, rating or offer (and unrated pages are kept out of Google anyway).
+  const schema = w.rating != null ? JSON.stringify({
     "@context": "https://schema.org", "@type": "Product", "name": wine_plain_name(w),
+    "category": "Wine",
     "description": desc.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"'),
     "brand": w.winery ? { "@type": "Brand", "name": w.winery } : undefined,
     "image": hasFront ? frontUrl : undefined, "url": pageUrl,
-    ...(w.rating != null ? { "review": { "@type": "Review", "reviewRating": { "@type": "Rating", "ratingValue": w.rating, "bestRating": 10 }, "author": { "@type": "Organization", "name": "Welds Wine Wisdoms" } } } : {})
-  });
+    "review": { "@type": "Review",
+      "reviewRating": { "@type": "Rating", "ratingValue": w.rating, "bestRating": 10, "worstRating": 0 },
+      "author": { "@type": "Organization", "name": "Welds Wine Wisdoms" } }
+  }) : "";
+
+  // The H1 is the full name people search for, e.g. "Les Caillottes Sancerre 2025",
+  // not just "Sancerre". The producer still shows as the small gold line above.
+  const wineryInName = w.winery && String(w.name || "").toLowerCase().startsWith(String(w.winery).toLowerCase());
+  const h1Html = `<h1 class="wine-name">` +
+    (w.winery && !wineryInName ? `<span class="wine-winery">${esc(w.winery)}</span> ` : "") +
+    esc(w.name || "Unnamed Wine") +
+    (w.vintage ? ` <span class="wine-vintage">${esc(String(w.vintage))}</span>` : "") +
+    `</h1>`;
+
+  // This wine has been tasted more than once: point visitors at the main review too
+  const dupeHtml = primary
+    ? `<p class="dupe-note">We’ve tasted this wine more than once. <a href="${esc(pageUrl)}">See our main review of ${esc(wine_plain_name(primary))}</a>.</p>`
+    : "";
+
+  // "Similar wines we've rated": links that help visitors and Google find more wine pages
+  const related = Array.isArray(extra.related) ? extra.related : [];
+  const hub = extra.grapeHub;
+  const relatedHtml = related.length ? `<section class="related"><h2>Similar wines we’ve rated</h2><ul>${
+    related.map(r => `<li><a href="${esc(wine_url(r))}">${esc(wine_plain_name(r))}</a>${r.rating != null ? `<span class="related-score">${esc(String(r.rating))}/10</span>` : ""}</li>`).join("")
+  }</ul>${hub ? `<a class="related-all" href="${esc(hub.url)}">All ${esc(String(hub.count))} ${esc(hub.name)} wines we’ve rated →</a>` : ""}</section>` : "";
 
   return `<!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
@@ -1519,7 +1681,7 @@ function render_wine_page(w, enrich) {
 <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${title}"/>
 <meta name="twitter:description" content="${desc}"/>
 <meta name="twitter:image" content="${hasFront ? esc(frontUrl) : APP_URL + "/og-image.png"}"/>
-<script type="application/ld+json">${schema.replace(/</g, "\\u003c")}</script>
+${schema ? `<script type="application/ld+json">${schema.replace(/</g, "\\u003c")}</script>` : ""}
 <script type="application/ld+json">${crumbSchema}</script>
 <link rel="icon" href="/favicon.ico" sizes="32x32"/>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1536,8 +1698,19 @@ body{background:#F9F5F0;color:#2C2420;font-family:Inter,system-ui,sans-serif;min
 .wine-header{margin-bottom:20px}
 .wine-winery{font-family:Inter,sans-serif;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#C9A34A;margin-bottom:4px;font-weight:600}
 .wine-name{font-family:Lora,Georgia,serif;font-size:1.6rem;font-weight:600;color:#2C0A16;line-height:1.25}
-h1.wine-name{display:inline}
-.wine-vintage{font-family:Lora,Georgia,serif;font-size:1.1rem;color:#8B7355;margin-left:6px;font-weight:500}
+h1.wine-name{display:block}
+h1.wine-name .wine-winery{display:block}
+.wine-vintage{font-family:Lora,Georgia,serif;font-size:1.1rem;color:#8B7355;margin-left:2px;font-weight:500}
+.dupe-note{background:#fff;border:1px solid rgba(0,0,0,.06);border-left:3px solid #C9A34A;border-radius:8px;padding:10px 14px;font-size:.88rem;color:#5A4E44;margin:0 0 20px}
+.dupe-note a{color:#8B2439}
+.related{margin-top:28px;padding-top:20px;border-top:1px solid rgba(0,0,0,.08)}
+.related h2{font-family:Lora,Georgia,serif;font-size:1rem;font-weight:600;color:#2C0A16;margin-bottom:10px}
+.related ul{list-style:none}
+.related li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid rgba(0,0,0,.05)}
+.related li a{color:#2C0A16;text-decoration:none;font-size:.92rem;padding:10px 0}
+.related li a:hover{color:#8B2439;text-decoration:underline}
+.related-score{flex-shrink:0;background:#2C0A16;color:#F5EDE2;padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:600}
+.related-all{display:inline-block;margin-top:12px;color:#8B2439;font-size:.88rem;font-weight:500;text-decoration:none}
 .rating{display:inline-flex;align-items:baseline;gap:2px;background:#2C0A16;color:#F5EDE2;padding:8px 16px;border-radius:8px;margin:12px 0 20px}
 .rating-num{font-family:Lora,Georgia,serif;font-size:1.6rem;font-weight:600}
 .rating-of{font-family:Inter,sans-serif;font-size:.8rem;color:#C9A34A}
@@ -1579,14 +1752,15 @@ h1.wine-name{display:inline}
 <div class="container">
 ${crumbHtml}
 <div class="wine-header">
-${w.winery ? `<div class="wine-winery">${esc(w.winery)}</div>` : ""}
-<h1 class="wine-name">${esc(w.name || "Unnamed Wine")}</h1>${w.vintage ? `<span class="wine-vintage">${esc(String(w.vintage))}</span>` : ""}
+${h1Html}
 </div>
+${dupeHtml}
 ${ratingHtml}
 ${photoHtml}
 <div class="details">${details}</div>
 ${notesHtml}
 ${intelHtml}
+${relatedHtml}
 ${site_cta()}
 ${site_footer()}
 </div></body></html>`;
@@ -1794,7 +1968,10 @@ function render_sitemap(wines, intelIds = null) {
   const newest = (list) => list.length ? list.map(day).sort().pop() : today;
   const url = (loc, lastmod) => `  <url><loc>${esc(loc)}</loc><lastmod>${lastmod}</lastmod></url>`;
   // Only the wine pages that say "index" (see wine_is_indexable) go in the sitemap
-  const listed = intelIds ? wines.filter(w => wine_is_indexable(w, intelIds.has(String(w.id)))) : wines;
+  // A wine tasted more than once is listed once, under its main page (see wine_primaries)
+  const primaries = wine_primaries(wines, intelIds);
+  const listed = (intelIds ? wines.filter(w => wine_is_indexable(w, intelIds.has(String(w.id)))) : wines)
+    .filter(w => wine_is_primary(w, primaries));
   const entries = listed.map(w => url(wine_url(w), day(w))).join("\n");
   // Grape, region and country pages with enough wines to be worth showing in Google
   const hubs = build_hubs(wines);
@@ -1888,8 +2065,12 @@ var worker_default = {
     // GET /wine/:id?photo=front|back -- label image bytes (query param keeps it
     // under the same Worker route that already serves /wine/:id)
     const photoSide = (wineMatch && request.method === "GET") ? url.searchParams.get("photo") : null;
+    // Note: Search Console lists these photo addresses under "Crawled – currently not
+    // indexed". That is expected: they are images, not pages, so they can never be indexed
+    // as pages (validation will always "fail"). Real label photos can still appear in
+    // Google Images. Only the stand-in glass picture is kept out of Google.
     if (photoSide === "front" || photoSide === "back") {
-      const svgHeaders = { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600" };
+      const svgHeaders = { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff" };
       try {
         const encId = encodeURIComponent(wineIdFromPath);
         const col = "photo_" + photoSide;
@@ -1960,6 +2141,10 @@ var worker_default = {
       if (!wineIdFromPath) return new Response(render_404(), { status: 404, headers: htmlHeaders });
       try {
         const encId = encodeURIComponent(wineIdFromPath);
+        // Started now, used below: the duplicate check and the "similar wines" links.
+        // Any problem just means the page shows without them.
+        const indexPromise = load_public_wine_index(env, ctx, CELLAR_ID)
+          .catch((e) => { console.warn("wine page: index unavailable:", e.message); return null; });
         const [rows, enrichRows] = await Promise.all([
           sb_fetch(env,
             "/wines?id=eq." + encId + "&cellar_id=eq." + CELLAR_ID + "&select=" + PUBLIC_WINE_FIELDS_SIG,
@@ -1981,7 +2166,23 @@ var worker_default = {
           return new Response(null, { status: 301, headers: { "Location": canonical.href + url.search, "Cache-Control": "public, max-age=3600" } });
         }
         const enrich = (enrichRows && enrichRows.length) ? enrichRows[0] : null;
-        return new Response(render_wine_page(w, enrich), { status: 200, headers: htmlHeaders });
+        const extra = {};
+        const index = await indexPromise;
+        if (index && index.wines.length) {
+          const primaries = wine_primaries(index.wines, index.intelIds);
+          const key = wine_dedupe_key(w);
+          const main = key ? primaries.get(key) : null;
+          if (main && String(main.id) !== String(w.id)) extra.primary = main;
+          extra.related = related_wines(w, index.wines, index.intelIds, primaries);
+          // "All N Shiraz wines" link, when that grape has its own page in Google
+          const firstGrape = wine_grapes(w)[0];
+          if (firstGrape) {
+            const g = slugify(firstGrape);
+            const count = index.wines.filter(x => wine_grapes(x).some(y => slugify(y) === g)).length;
+            if (count >= HUB_MIN_WINES) extra.grapeHub = { name: firstGrape, url: hub_url("grape", firstGrape), count };
+          }
+        }
+        return new Response(render_wine_page(w, enrich, extra), { status: 200, headers: htmlHeaders });
       } catch (e) {
         console.error("public wine page error:", e.message);
         return new Response(render_404(), { status: 500, headers: htmlHeaders });
@@ -2006,14 +2207,9 @@ var worker_default = {
       try {
         // The sitemap is a file for search engines, not a page, so ask Google not to list it as one
         const sitemapHeaders = { "Content-Type": "application/xml;charset=UTF-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=3600, s-maxage=86400" };
-        const [wines, intelRows] = await Promise.all([
-          sb_fetch(env,
-            "/wines?cellar_id=eq." + CELLAR_ID + "&rating=not.is.null&select=id,name,winery,vintage,created_at,grape,region,country,rating,notes&order=created_at.desc",
-            { prefer: "return=representation" }),
-          // Just the ids of wines with a Wine Intel write-up (small read, 1000 per request). null if it fails.
-          sbAll(env, "/wine_enrichments?select=wine_id&or=(summary.not.is.null,tasting_notes.not.is.null)", 5).catch((e) => { console.warn("sitemap: intel lookup failed:", e.message); return null; })
-        ]);
-        const intelIds = Array.isArray(intelRows) ? new Set(intelRows.map(r => String(r.wine_id))) : null;
+        // Same list the wine pages use (shared edge cache), so the sitemap and the
+        // pages' canonical tags always agree on which entry is the main page
+        const { wines, intelIds } = await load_public_wine_index(env, ctx, CELLAR_ID);
         return new Response(render_sitemap(wines || [], intelIds), { status: 200, headers: sitemapHeaders });
       } catch (e) {
         console.error("sitemap error:", e.message);
